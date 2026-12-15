@@ -301,24 +301,3 @@ func make_cast_shadow_sprite(src: Sprite2D, profile: Dictionary) -> Sprite2D:
 	cs.set_meta("is_cast_shadow", true)
 	cs.set_meta("shadow_tint", [scol.r, scol.g, scol.b, scol.a])
 	return cs
-
-
-func add_paper_grain_overlay(parent: Node) -> CanvasLayer:
-	## Subtle unified cold-press watercolor paper grain over BOTH background and sprites!
-	var cl := CanvasLayer.new()
-	cl.name = "PaperGrainOverlay"
-	cl.layer = 5
-	parent.add_child(cl)
-	var tr := TextureRect.new()
-	tr.name = "PaperGrainTex"
-	tr.texture = load_tex("res://assets/ui/watercolor_paper_grain.png")
-	tr.stretch_mode = TextureRect.STRETCH_TILE
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-	tr.material = mat
-	tr.modulate = Color(1.0, 1.0, 1.0, 1.0)
-	tr.set_meta("is_paper_grain", true)
-	cl.add_child(tr)
-	return cl

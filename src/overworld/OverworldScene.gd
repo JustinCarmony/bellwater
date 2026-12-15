@@ -83,8 +83,6 @@ func _build_layers() -> void:
 	_camera.position_smoothing_speed = 6.5
 	add_child(_camera)
 
-	ThemeHelper.add_paper_grain_overlay(self)
-
 	# Minimalist Unobtrusive Overworld HUD (hidden cleanly during cutscenes!)
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.name = "OverworldHUD"

@@ -88,8 +88,6 @@ func _build_visual_arena() -> void:
 	_arena_layer.y_sort_enabled = true
 	add_child(_arena_layer)
 
-	ThemeHelper.add_paper_grain_overlay(self)
-
 	# Glowing Brass Ground Ring marking the currently acting combatant above the cobblestones (-10) & below boots!
 	_active_ring = Sprite2D.new()
 	_active_ring.name = "ActiveTurnRing"

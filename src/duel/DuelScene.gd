@@ -97,8 +97,6 @@ func _build_arena() -> void:
 	_arena.name = "DuelArena"
 	add_child(_arena)
 
-	ThemeHelper.add_paper_grain_overlay(self)
-
 	var shadow_tex := ThemeHelper.load_tex("res://assets/ui/shadow_ellipse.png")
 
 	# Tomas (Right side on open walkway flagstones, facing left)
