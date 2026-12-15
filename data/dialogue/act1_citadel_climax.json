@@ -137,6 +137,11 @@
           "value": true
         },
         {
+          "type": "set_flag",
+          "flag": "nadia_parley_equal",
+          "value": false
+        },
+        {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
@@ -181,6 +186,11 @@
           "type": "set_flag",
           "flag": "nadia_parley_equal",
           "value": true
+        },
+        {
+          "type": "set_flag",
+          "flag": "nadia_parley_keys",
+          "value": false
         },
         {
           "type": "say",

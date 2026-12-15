@@ -642,10 +642,10 @@ func _layout_arena() -> void:
 		h["home_pos"] = pos
 		(h["node"] as Node2D).position = pos
 
-	# Generously spaced enemy slots on left half of cobblestone quay (ZERO plaque or limb overlap!)
+	# Generously spaced enemy slots on left half of cobblestone quay (ZERO plaque or HUD tray clipping!)
 	var e_slots := [
-		Vector2(0.24, 0.24), Vector2(0.36, 0.88), Vector2(0.20, 0.90),
-		Vector2(0.12, 0.30), Vector2(0.14, 0.78), Vector2(0.34, 0.34)
+		Vector2(0.24, 0.22), Vector2(0.36, 0.64), Vector2(0.20, 0.68),
+		Vector2(0.12, 0.28), Vector2(0.14, 0.62), Vector2(0.34, 0.30)
 	]
 	for i in range(_enemies.size()):
 		var e: Dictionary = _enemies[i]

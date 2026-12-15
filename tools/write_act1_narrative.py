@@ -673,6 +673,7 @@ def build_act1_citadel_climax():
             "id": "nadia_parley_keys",
             "steps": [
                 flag("nadia_parley_keys", True),
+                flag("nadia_parley_equal", False),
                 say("Tomas", "tomas_determined", "left",
                     "If Oakhaven signs away the floodgate keys today, every bad harvest inland becomes our famine tomorrow. Neighbors trade — they don't kneel."),
                 say("Nadia", "nadia_troubled", "right",
@@ -689,6 +690,7 @@ def build_act1_citadel_climax():
             "id": "nadia_parley_equal",
             "steps": [
                 flag("nadia_parley_equal", True),
+                flag("nadia_parley_keys", False),
                 say("Tomas", "tomas_warm", "left",
                     "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — three free harbors stand behind you."),
                 say("Nadia", "nadia_troubled", "right",

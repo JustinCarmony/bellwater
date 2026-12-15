@@ -226,7 +226,7 @@ func _build_hud() -> void:
 	bot_p.anchor_right = 0.97
 	bot_p.anchor_top = 1.0
 	bot_p.anchor_bottom = 1.0
-	bot_p.offset_top = -176
+	bot_p.offset_top = -192
 	bot_p.offset_bottom = -16
 	bot_p.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(12))
 	root.add_child(bot_p)

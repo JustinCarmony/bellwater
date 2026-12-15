@@ -84,7 +84,11 @@ func _build_ui() -> void:
 
 	var thb := HBoxContainer.new()
 	thb.add_theme_constant_override("separation", 18)
-	top_p.add_child(thb)
+	var tm := MarginContainer.new()
+	tm.add_theme_constant_override("margin_left", 10)
+	tm.add_theme_constant_override("margin_right", 14)
+	top_p.add_child(tm)
+	tm.add_child(thb)
 
 	_header_title = Label.new()
 	_header_title.text = str(war_data.get("title", "War Table")).to_upper()
