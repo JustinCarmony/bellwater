@@ -8,21 +8,21 @@
           "speaker": "Dario",
           "portrait": "dario_neutral",
           "side": "right",
-          "text": "Veren's quartermaster laid fifty silver crowns right on my bellows and asked for forty iron padlock links — thick enough to snap a tug-hook."
+          "text": "Every time a Veren quartermaster inspects my anvil, he talks like iron has no memory — like a shackle and a hinge are the same metal."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "Fifty crowns is two months of good coal and pig-iron, Dario. Most smiths would've taken the coin and looked down."
+          "text": "Leaving your own shop behind on Sluice-Gate Road couldn't have been easy, Dario."
         },
         {
           "type": "say",
           "speaker": "Dario",
           "portrait": "dario_determined",
           "side": "right",
-          "text": "My grandfather forged the brass hinges on Oakhaven's canal doors sixty years back. I wasn't about to forge the chain that strangled them."
+          "text": "My grandfather forged the brass hinges on Oakhaven's canal doors sixty years back. I wasn't about to forge the chains that strangled them."
         },
         {
           "type": "say",
@@ -746,17 +746,10 @@
         },
         {
           "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_warm",
-          "side": "left",
-          "text": "Wait until the harbor opens again. You two can settle it with a fair race from Bellwater to Highbridge Bridge."
-        },
-        {
-          "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "left",
-          "text": "Deal. Loser scrubs salt barnacles off both keels come April."
+          "text": "Wait until the harbor opens again. Race me from Bellwater Pier to Highbridge Wharf and loser scrubs barnacles off both keels."
         },
         {
           "type": "say",
@@ -800,24 +793,17 @@
         },
         {
           "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_warm",
-          "side": "left",
-          "text": "My uncle still greased those exact bolts every Sunday morning. Never jammed in a gale."
-        },
-        {
-          "type": "say",
           "speaker": "Goran",
-          "portrait": "goran_determined",
+          "portrait": "goran_neutral",
           "side": "right",
-          "text": "Hmph. Fair enough, smith. Cut me twelve oiled iron tie-rods for the east bastion and I'll admit metal has its uses."
+          "text": "Hmph. Still say stone outlives every smith who ever swung tongs. Cut me twelve oiled tie-rods for the east bastion and we'll see."
         },
         {
           "type": "say",
           "speaker": "Dario",
           "portrait": "dario_determined",
           "side": "left",
-          "text": "Draw the measurements on a slate and leave it by the anvil. Better yet — bring your own chalk so you can't blame my eyes."
+          "text": "Draw the measurements on slate and bring your own chalk — I won't have a mason blaming my eyes when his wall settles."
         }
       ]
     },
@@ -1063,17 +1049,17 @@
         },
         {
           "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_warm",
-          "side": "left",
-          "text": "Between your marsh eyes and Noemi's oars, Veren's harbor cutters might as well drop anchor and go home."
-        },
-        {
-          "type": "say",
           "speaker": "Noemi",
           "portrait": "noemi_neutral",
           "side": "left",
-          "text": "Wait till Clara sees this inked onto the strategy chart. She might actually crack a smile."
+          "text": "First good tide chart anybody's handed me since October. Still betting you ten coppers I clear the reed bend faster than your dory."
+        },
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_determined",
+          "side": "right",
+          "text": "Keep your ten coppers dry, pilot — you'll need them when my pole beats your oars to the outer buoy."
         }
       ]
     },
@@ -1110,17 +1096,17 @@
         },
         {
           "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_warm",
-          "side": "left",
-          "text": "Feels good hearing coastal trades bargain without a Veren bailiff standing over the scale."
-        },
-        {
-          "type": "say",
           "speaker": "Farid",
           "portrait": "farid_determined",
           "side": "left",
-          "text": "Honest haggling is the heartbeat of a free harbor, Tomas. Never let a nobleman tell you otherwise."
+          "text": "Only three casks until I hear that ratchet purr like a kitten, engineer. Not a drop more!"
+        },
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_neutral",
+          "side": "right",
+          "text": "Three casks and a pouch of dry tallow, merchant — you're still robbing me blind."
         }
       ]
     },
@@ -1555,7 +1541,7 @@
           "speaker": "Pietro",
           "portrait": "pietro_neutral",
           "side": "right",
-          "text": "Good. When we push into Sluice Harbor, hang tight to the lee of the stone breakwater until Dario's sappers cut the iron link."
+          "text": "Good. When we push into Sluice Harbor, hang tight to the lee of the stone breakwater until our sappers cut the iron link."
         },
         {
           "type": "say",

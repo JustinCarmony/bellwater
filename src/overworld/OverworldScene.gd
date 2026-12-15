@@ -302,6 +302,8 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 	if spawn_id == "__saved__" and not _is_blocked(GameState.player_pos):
 		start_pos = GameState.player_pos
 		_player_facing = GameState.player_facing
+	elif spawn_id == "__return__" and SceneRouter.return_pos != Vector2.ZERO and not _is_blocked(SceneRouter.return_pos):
+		start_pos = SceneRouter.return_pos
 	GameState.player_pos = start_pos
 	GameState.player_facing = _player_facing
 	_spawn_actor("player", "Tomas", "res://assets/art/sprites/tomas_overworld.png", start_pos, _player_facing, "")

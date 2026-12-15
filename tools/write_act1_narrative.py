@@ -374,7 +374,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Tessa:", [
                     {"label": "Ask about tending bruised dockhands in Highbridge", "next_scene": "banter_tessa_mail"},
                     {"label": "Ask how Sera's sling practice is going", "next_scene": "banter_tessa_sera"},
-                    {"label": "Watch Tessa and Sera mix sage poultice", "next_scene": "pair_sera_tessa"},
+                    {"label": "Watch Tessa and Sera mix sage poultice", "next_scene": "pair_sera_tessa", "require_recruited": "sera"},
                     {"label": "Stay safe, Tessa", "action": "close"}
                 ])
             ]
@@ -642,11 +642,11 @@ def build_act1_citadel_climax():
                 shake(7.0, 0.30),
                 sfx("hit_heavy"),
                 say("Margrave Aldric", "aldric_stern", "right",
-                    "Roll out the Iron Sluice-Ram! If three harbor towns insist on settling grain charters with boat-hooks, test yourselves against Veren steel!"),
+                    "Roll out the Iron Sluice-Ram! Drive these coastal trespassers off the outer causeway before they touch my lock-wheel!"),
                 say("Tomas", "tomas_determined", "left",
-                    "He's driving that ram straight toward the brass gear-house — if those gears shatter, nobody sails till summer!"),
+                    "That armored ram fills the whole stone arch — if it pushes us back off the bridge deck, we lose the approach!"),
                 say("Bram", "bram_stern", "right",
-                    "All six of us together! Smash the ram's iron brace-pins before it reaches the sluice wheel!"),
+                    "Every blade we brought — together! Smash the ram's iron wheel-chocks before it clears the bridge!"),
                 {"type": "start_battle", "encounter_id": "citadel_ram_boss"}
             ]
         },
@@ -672,6 +672,7 @@ def build_act1_citadel_climax():
         "nadia_parley_keys": {
             "id": "nadia_parley_keys",
             "steps": [
+                flag("nadia_parley_stance", "keys"),
                 say("Tomas", "tomas_determined", "left",
                     "If Oakhaven signs away the floodgate keys today, every bad harvest inland becomes our famine tomorrow. Neighbors trade — they don't kneel."),
                 say("Nadia", "nadia_troubled", "right",
@@ -687,8 +688,9 @@ def build_act1_citadel_climax():
         "nadia_parley_equal": {
             "id": "nadia_parley_equal",
             "steps": [
+                flag("nadia_parley_stance", "equal"),
                 say("Tomas", "tomas_warm", "left",
-                    "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — eighteen crafts stand behind you."),
+                    "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — three free harbors stand behind you."),
                 say("Nadia", "nadia_troubled", "right",
                     "And if I step aside right now and let you face Aldric, can you really hold your nerve when he threatens three regiments in spring?"),
                 sfx("steel_draw"),
@@ -707,6 +709,21 @@ def build_act1_citadel_climax():
                     "Hah... you still dip your left shoulder before a low hook. And you still won't budge an inch."),
                 say("Tomas", "tomas_warm", "left",
                     "And you still strike like someone who practiced sabre footwork behind the magistrate's orchard wall."),
+                {"type": "jump_if_flag", "flag": "nadia_parley_stance", "scene": "after_duel_nadia_callback"},
+                {"type": "jump_scene", "scene": "after_duel_nadia_join"}
+            ]
+        },
+        "after_duel_nadia_callback": {
+            "id": "after_duel_nadia_callback",
+            "steps": [
+                say("Nadia", "nadia_neutral", "right",
+                    "You meant what you said on this bridge — no kneeling for winter bread, and no bargaining behind closed doors."),
+                {"type": "jump_scene", "scene": "after_duel_nadia_join"}
+            ]
+        },
+        "after_duel_nadia_join": {
+            "id": "after_duel_nadia_join",
+            "steps": [
                 say("Nadia", "nadia_neutral", "right",
                     "I was terrified Oakhaven would freeze if I let you fight, Tomas. Seeing all those harbor sails down there — maybe I underestimated our neighbors."),
                 say("Tomas", "tomas_warm", "left",
@@ -765,6 +782,10 @@ def build_act1_citadel_climax():
         "aldric_final_seal": {
             "id": "aldric_final_seal",
             "steps": [
+                say("Margrave Aldric", "aldric_stern", "right",
+                    "My upland barons will call me soft for signing on the outer bridge with half a harbor fleet staring up my walls."),
+                say("Tomas", "tomas_determined", "left",
+                    "Your barons eat salt-cured fish in February too, Margrave. They'll thank you when the winter wagons actually arrive instead of burning on a toll road."),
                 say("Margrave Aldric", "aldric_neutral", "right",
                     "Ten years ago the three harbors couldn't agree on the paint for a channel buoy. Now you bring me a unified fleet and an honest ledger."),
                 say("Margrave Aldric", "aldric_stern", "right",
@@ -943,8 +964,15 @@ def build_companions_recruitment():
                     "Wait — you're an Oakhaven lock-hand? Test question: when the upper sluice jams at flood tide, do you pry the gate or bleed the relief weir first?"),
                 choice("How do you answer Lukas?", [
                     {"label": "Bleed the relief weir first — prying under pressure snaps the bronze gears.", "next_scene": "recruit_lukas_yes"},
-                    {"label": "Ease the brass counterweight pin while bleeding the side channel.", "next_scene": "recruit_lukas_yes"}
+                    {"label": "Pry the main gate straight up with an iron lever.", "next_scene": "recruit_lukas_wrong"}
                 ])
+            ]
+        },
+        "recruit_lukas_wrong": {
+            "id": "recruit_lukas_wrong",
+            "steps": [
+                say("Lukas", "lukas_neutral", "right",
+                    "Pry under full flood pressure?! That's how you shear forty teeth off a brass wheel and drown the lower lock. Think it over and talk to me again.")
             ]
         },
         "recruit_lukas_yes": {
@@ -980,8 +1008,15 @@ def build_companions_recruitment():
                     "When your shiny new coastal charter passes, what's the harbor tariff — free charity that lets the locks crumble, or a fair upkeep rate?"),
                 choice("What do you tell Farid?", [
                     {"label": "Two crowns a hull in an open public ledger — zero Veren stamps.", "next_scene": "recruit_farid_yes"},
-                    {"label": "Two crowns for lock upkeep, audited by all three harbors together.", "next_scene": "recruit_farid_yes"}
+                    {"label": "Zero tolls forever — locks can repair themselves on goodwill.", "next_scene": "recruit_farid_wrong"}
                 ])
+            ]
+        },
+        "recruit_farid_wrong": {
+            "id": "recruit_farid_wrong",
+            "steps": [
+                say("Farid", "farid_neutral", "right",
+                    "Goodwill doesn't buy oak planks or bronze bolts when winter storms crack a lock-sill. Come back when you've got numbers that keep a harbor standing.")
             ]
         },
         "recruit_farid_yes": {
@@ -1045,11 +1080,11 @@ def build_keep_hearth_banter():
             "id": "banter_dario_chains",
             "steps": [
                 say("Dario", "dario_neutral", "right",
-                    "Veren's quartermaster laid fifty silver crowns right on my bellows and asked for forty iron padlock links — thick enough to snap a tug-hook."),
+                    "Every time a Veren quartermaster inspects my anvil, he talks like iron has no memory — like a shackle and a hinge are the same metal."),
                 say("Tomas", "tomas_neutral", "left",
-                    "Fifty crowns is two months of good coal and pig-iron, Dario. Most smiths would've taken the coin and looked down."),
+                    "Leaving your own shop behind on Sluice-Gate Road couldn't have been easy, Dario."),
                 say("Dario", "dario_determined", "right",
-                    "My grandfather forged the brass hinges on Oakhaven's canal doors sixty years back. I wasn't about to forge the chain that strangled them."),
+                    "My grandfather forged the brass hinges on Oakhaven's canal doors sixty years back. I wasn't about to forge the chains that strangled them."),
                 say("Tomas", "tomas_warm", "left",
                     "When this settles, three harbors will need fresh hinges for every lock on the coast. You'll have honest work for ten years."),
                 say("Dario", "dario_neutral", "right",

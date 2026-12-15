@@ -52,21 +52,21 @@
           "speaker": "Margrave Aldric",
           "portrait": "aldric_stern",
           "side": "right",
-          "text": "Roll out the Iron Sluice-Ram! If three harbor towns insist on settling grain charters with boat-hooks, test yourselves against Veren steel!"
+          "text": "Roll out the Iron Sluice-Ram! Drive these coastal trespassers off the outer causeway before they touch my lock-wheel!"
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "He's driving that ram straight toward the brass gear-house — if those gears shatter, nobody sails till summer!"
+          "text": "That armored ram fills the whole stone arch — if it pushes us back off the bridge deck, we lose the approach!"
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_stern",
           "side": "right",
-          "text": "All six of us together! Smash the ram's iron brace-pins before it reaches the sluice wheel!"
+          "text": "Every blade we brought — together! Smash the ram's iron wheel-chocks before it clears the bridge!"
         },
         {
           "type": "start_battle",
@@ -132,6 +132,11 @@
       "id": "nadia_parley_keys",
       "steps": [
         {
+          "type": "set_flag",
+          "flag": "nadia_parley_stance",
+          "value": "keys"
+        },
+        {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
@@ -173,11 +178,16 @@
       "id": "nadia_parley_equal",
       "steps": [
         {
+          "type": "set_flag",
+          "flag": "nadia_parley_stance",
+          "value": "equal"
+        },
+        {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — eighteen crafts stand behind you."
+          "text": "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — three free harbors stand behind you."
         },
         {
           "type": "say",
@@ -231,6 +241,36 @@
           "side": "left",
           "text": "And you still strike like someone who practiced sabre footwork behind the magistrate's orchard wall."
         },
+        {
+          "type": "jump_if_flag",
+          "flag": "nadia_parley_stance",
+          "scene": "after_duel_nadia_callback"
+        },
+        {
+          "type": "jump_scene",
+          "scene": "after_duel_nadia_join"
+        }
+      ]
+    },
+    "after_duel_nadia_callback": {
+      "id": "after_duel_nadia_callback",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_neutral",
+          "side": "right",
+          "text": "You meant what you said on this bridge — no kneeling for winter bread, and no bargaining behind closed doors."
+        },
+        {
+          "type": "jump_scene",
+          "scene": "after_duel_nadia_join"
+        }
+      ]
+    },
+    "after_duel_nadia_join": {
+      "id": "after_duel_nadia_join",
+      "steps": [
         {
           "type": "say",
           "speaker": "Nadia",
@@ -390,6 +430,20 @@
     "aldric_final_seal": {
       "id": "aldric_final_seal",
       "steps": [
+        {
+          "type": "say",
+          "speaker": "Margrave Aldric",
+          "portrait": "aldric_stern",
+          "side": "right",
+          "text": "My upland barons will call me soft for signing on the outer bridge with half a harbor fleet staring up my walls."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Your barons eat salt-cured fish in February too, Margrave. They'll thank you when the winter wagons actually arrive instead of burning on a toll road."
+        },
         {
           "type": "say",
           "speaker": "Margrave Aldric",

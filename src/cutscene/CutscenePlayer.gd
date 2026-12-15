@@ -456,10 +456,16 @@ func _finish() -> void:
 	cutscene_finished.emit(_pending_action)
 
 
+func advance_dialogue() -> void:
+	if not _running or not _waiting_advance or _waiting_choice:
+		return
+	_waiting_advance = false
+	_run_next_step()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _running or not _waiting_advance or _waiting_choice:
 		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-		_waiting_advance = false
 		get_viewport().set_input_as_handled()
-		_run_next_step()
+		advance_dialogue()

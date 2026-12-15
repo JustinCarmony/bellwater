@@ -447,6 +447,33 @@ func _redraw_board() -> void:
 	_update_enemy_intent_preview()
 
 
+func _bfs_next_step_and_dist(start_id: String, goal_id: String, u: Dictionary) -> Dictionary:
+	if start_id == goal_id or not _nodes.has(goal_id):
+		return {"step": "", "dist": 999}
+	var queue: Array = [[start_id, "", 0]]
+	var visited := {start_id: true}
+	while not queue.is_empty():
+		var cur: Array = queue.pop_front()
+		var cid: String = str(cur[0])
+		var first_step: String = str(cur[1])
+		var dist: int = int(cur[2])
+		var nd: Dictionary = _nodes.get(cid, {})
+		for nb in nd.get("neighbors", []):
+			var nbs := str(nb)
+			if visited.has(nbs) or not _nodes.has(nbs):
+				continue
+			if not _can_unit_enter_node(u, nbs):
+				continue
+			if nbs != goal_id and not _unit_at(nbs).is_empty():
+				continue
+			var step_id := nbs if first_step == "" else first_step
+			if nbs == goal_id:
+				return {"step": step_id, "dist": dist + 1}
+			visited[nbs] = true
+			queue.append([nbs, step_id, dist + 1])
+	return {"step": "", "dist": 999}
+
+
 func _compute_enemy_intent(u: Dictionary) -> Dictionary:
 	## Shared AI planner used by BOTH the live Enemy Intent Preview and _end_player_phase().
 	var goal_node := str(war_data.get("defeat_node", ""))
@@ -475,12 +502,19 @@ func _compute_enemy_intent(u: Dictionary) -> Dictionary:
 		var nxt := _bfs_next_step(str(u["node"]), goal_node, u)
 		if nxt != "" and _unit_at(nxt).is_empty():
 			return {"action": "move", "node": nxt, "desc": "Advance -> %s" % str(_nodes[nxt]["name"])}
-	# 4. Fallback when goal route is blocked: advance toward nearest reachable ally, else Fortify!
+	# 4. Fallback when goal route is blocked: advance toward the genuinely NEAREST reachable ally, else Fortify!
+	var best_step := ""
+	var best_dist := 999
 	for ally in _units:
 		if str(ally["faction"]) == "ally" and int(ally["hp"]) > 0:
-			var step := _bfs_next_step(str(u["node"]), str(ally["node"]), u)
-			if step != "" and _unit_at(step).is_empty():
-				return {"action": "move", "node": step, "desc": "Flank -> %s" % str(_nodes[step]["name"])}
+			var res := _bfs_next_step_and_dist(str(u["node"]), str(ally["node"]), u)
+			var st := str(res["step"])
+			var d := int(res["dist"])
+			if st != "" and _unit_at(st).is_empty() and d < best_dist:
+				best_dist = d
+				best_step = st
+	if best_step != "":
+		return {"action": "move", "node": best_step, "desc": "Flank -> %s" % str(_nodes[best_step]["name"])}
 	return {"action": "fortify", "desc": "Fortify (+2 DEF)"}
 
 
@@ -493,8 +527,6 @@ func _update_enemy_intent_preview() -> void:
 			continue
 		var plan := _compute_enemy_intent(u)
 		lines.append("• %s: %s" % [str(u["name"]), str(plan["desc"])])
-		if lines.size() >= 2:
-			break
 	if lines.is_empty():
 		_enemy_intent_lbl.text = ""
 	else:
@@ -662,6 +694,10 @@ func _end_player_phase() -> void:
 	if not _player_phase or _resolving_clash or _battle_over:
 		return
 	_player_phase = false
+	# Clear prior enemy fortifications at the START of the enemy phase (so Fortify persists through the player's turn!)
+	for u in _units:
+		if str(u["faction"]) == "enemy":
+			u["fortified"] = false
 	_redraw_board()
 
 	for u in _units:
@@ -674,6 +710,9 @@ func _end_player_phase() -> void:
 			if dest != "" and _unit_at(dest).is_empty():
 				u["node"] = dest
 				AudioManager.play_sfx("wood_token")
+				_redraw_board()
+				if DisplayServer.get_name() != "headless":
+					await get_tree().create_timer(0.26).timeout
 		elif act == "attack":
 			var tgt: Dictionary = plan.get("target", {})
 			if not tgt.is_empty() and int(tgt.get("hp", 0)) > 0:
@@ -681,13 +720,16 @@ func _end_player_phase() -> void:
 		elif act == "fortify":
 			u["fortified"] = true
 			AudioManager.play_sfx("wood_token")
+			_redraw_board()
+			if DisplayServer.get_name() != "headless":
+				await get_tree().create_timer(0.24).timeout
 		if _check_war_end():
 			return
 
 	_turn_num += 1
 	_player_phase = true
 	for u in _units:
-		if int(u["hp"]) > 0:
+		if int(u["hp"]) > 0 and str(u["faction"]) == "ally":
 			u["acted"] = false
 			u["fortified"] = false
 	_redraw_board()

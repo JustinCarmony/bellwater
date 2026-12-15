@@ -301,7 +301,11 @@ def composite_shot(json_path: Path) -> Path:
 
     PNG_DIR.mkdir(parents=True, exist_ok=True)
     out_png = PNG_DIR / f"{data['shot_name']}.png"
-    canvas.convert("RGB").save(out_png)
+    out_img = canvas.convert("RGB")
+    out_vp = data.get("output_viewport")
+    if out_vp and (int(out_vp[0]) != vw or int(out_vp[1]) != vh):
+        out_img = out_img.resize((int(out_vp[0]), int(out_vp[1])), Image.Resampling.LANCZOS)
+    out_img.save(out_png)
     print(f"RENDERED: {out_png.relative_to(ROOT)}")
     return out_png
 

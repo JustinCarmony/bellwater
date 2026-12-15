@@ -421,10 +421,22 @@
               "next_scene": "recruit_lukas_yes"
             },
             {
-              "label": "Ease the brass counterweight pin while bleeding the side channel.",
-              "next_scene": "recruit_lukas_yes"
+              "label": "Pry the main gate straight up with an iron lever.",
+              "next_scene": "recruit_lukas_wrong"
             }
           ]
+        }
+      ]
+    },
+    "recruit_lukas_wrong": {
+      "id": "recruit_lukas_wrong",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_neutral",
+          "side": "right",
+          "text": "Pry under full flood pressure?! That's how you shear forty teeth off a brass wheel and drown the lower lock. Think it over and talk to me again."
         }
       ]
     },
@@ -516,10 +528,22 @@
               "next_scene": "recruit_farid_yes"
             },
             {
-              "label": "Two crowns for lock upkeep, audited by all three harbors together.",
-              "next_scene": "recruit_farid_yes"
+              "label": "Zero tolls forever — locks can repair themselves on goodwill.",
+              "next_scene": "recruit_farid_wrong"
             }
           ]
+        }
+      ]
+    },
+    "recruit_farid_wrong": {
+      "id": "recruit_farid_wrong",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_neutral",
+          "side": "right",
+          "text": "Goodwill doesn't buy oak planks or bronze bolts when winter storms crack a lock-sill. Come back when you've got numbers that keep a harbor standing."
         }
       ]
     },

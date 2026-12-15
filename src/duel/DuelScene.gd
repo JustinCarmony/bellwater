@@ -112,7 +112,7 @@ func _build_arena() -> void:
 	_tomas_sp.hframes = 3
 	_tomas_sp.vframes = 2
 	_tomas_sp.frame = 0
-	_tomas_sp.scale = Vector2(1.18, 1.18)
+	_tomas_sp.scale = Vector2(1.28, 1.28)
 	_tomas_sp.offset = Vector2(0, -96)
 	_tomas_node.add_child(_tomas_sp)
 
@@ -134,7 +134,7 @@ func _build_arena() -> void:
 	_rival_sp.vframes = 2
 	_rival_sp.frame = 0
 	_rival_sp.flip_h = true
-	_rival_sp.scale = Vector2(1.18, 1.18)
+	_rival_sp.scale = Vector2(1.28, 1.28)
 	_rival_sp.offset = Vector2(0, -96)
 	_rival_node.add_child(_rival_sp)
 
@@ -272,20 +272,26 @@ func _build_hud() -> void:
 
 	var cmd_vb := VBoxContainer.new()
 	cmd_vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	cmd_vb.add_theme_constant_override("separation", 8)
+	cmd_vb.add_theme_constant_override("separation", 4)
 	cmd_wrap.add_child(cmd_vb)
+
+	var tri_hint := Label.new()
+	tri_hint.text = "Strike > Break > Defend > Strike"
+	tri_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ThemeHelper.style_label(tri_hint, 13, ThemeHelper.INK_MUTED, "italic")
+	cmd_vb.add_child(tri_hint)
 
 	_cmd_buttons.clear()
 	for spec in [
-		["strike", "Strike  (Interrupt Wild Break)"],
-		["guard", "Defend  (Parry & Counter Strike)"],
-		["break", "Wild Break  (Shatter Defend)"]
+		["strike", "Strike"],
+		["guard", "Defend"],
+		["break", "Wild Break"]
 	]:
 		var act_id: String = spec[0]
 		var b := Button.new()
 		b.name = "DuelBtn_" + act_id
 		b.text = spec[1]
-		b.custom_minimum_size = Vector2(320, 36)
+		b.custom_minimum_size = Vector2(300, 28)
 		ThemeHelper.style_button(b, 16, true)
 		b.pressed.connect(func(): _on_pick_stance(act_id))
 		cmd_vb.add_child(b)
@@ -358,10 +364,10 @@ func _layout_fighters() -> void:
 	var vp := get_viewport_rect().size
 	if vp.x < 100.0:
 		vp = Vector2(1280, 720)
-	# Both duelists planted cleanly on the open sunlit stone bridge flagstones (ZERO winch or balustrade overlap!)
-	var ground_y := vp.y - 196.0
+	# Both duelists planted solidly on the flat stone bridge flagstones (cleanly clear of balustrade & winches!)
+	var ground_y := vp.y - 210.0
 	_rival_node.position = Vector2(vp.x * 0.41, ground_y)
-	_tomas_node.position = Vector2(vp.x * 0.59, ground_y)
+	_tomas_node.position = Vector2(vp.x * 0.56, ground_y)
 
 
 func _refresh_bars() -> void:
@@ -380,6 +386,10 @@ func _prepare_round() -> void:
 	var attempt_flag := "%s_attempted" % duel_id
 	var is_rematch := GameState.has_flag(attempt_flag)
 
+	var forbid_intent := ""
+	if _last_intents.size() >= 2 and _last_intents[_last_intents.size() - 1] == _last_intents[_last_intents.size() - 2]:
+		forbid_intent = _last_intents[_last_intents.size() - 1]
+
 	var tell: Dictionary = {}
 	if _round_idx == 0:
 		if is_rematch and duel_data.has("rematch_tell"):
@@ -392,17 +402,20 @@ func _prepare_round() -> void:
 		_phase2_triggered = true
 		_clash_banner.text = str(duel_data.get("phase2_banner", "The tempo sharpens!"))
 		AudioManager.play_sfx("steel_draw")
-		tell = phase2_tells[0]
-		_last_tell_idx = 100
+		# Respect repetition guard even on Phase 2 opening tell!
+		var p2_pick := 0
+		for i in range(phase2_tells.size()):
+			if forbid_intent == "" or str(phase2_tells[i].get("intent", "")) != forbid_intent:
+				p2_pick = i
+				break
+		tell = phase2_tells[p2_pick]
+		_last_tell_idx = 100 + p2_pick
 	else:
 		# Combine Phase 1 + Phase 2 tells once momentum shifts; never repeat same line or 3 identical intents in a row!
 		var active_pool: Array = tells.duplicate()
 		if in_phase2:
 			active_pool.append_array(phase2_tells)
 		var candidates: Array[int] = []
-		var forbid_intent := ""
-		if _last_intents.size() >= 2 and _last_intents[_last_intents.size() - 1] == _last_intents[_last_intents.size() - 2]:
-			forbid_intent = _last_intents[_last_intents.size() - 1]
 		for i in range(active_pool.size()):
 			if i == _last_tell_idx:
 				continue
@@ -457,11 +470,11 @@ func _on_pick_stance(player_choice: String) -> void:
 		r_dmg = 38 + _tomas_atk_bonus
 		verdict = "Tomas shatters the guard!"
 	elif player_choice == _current_intent:
-		p_dmg = 16
+		p_dmg = 22 if _phase2_triggered else 16
 		r_dmg = 16 + (_tomas_atk_bonus / 2)
 		verdict = "Steel rings against steel!"
 	else:
-		p_dmg = 36
+		p_dmg = 44 if _phase2_triggered else 36
 		verdict = "%s reads Tomas's stance!" % str(duel_data.get("rival_name", "Rival"))
 
 	_clash_banner.text = verdict

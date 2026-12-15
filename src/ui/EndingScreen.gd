@@ -20,7 +20,7 @@ const EPILOGUES := {
 	"tessa": "Trained six young apothecaries in Bellwater's herb terrace to travel with every winter supply convoy.",
 	"goran": "Repaired the crumbling limestone sea-wall at Oakhaven with dry-fitted blocks and refused to bill the town.",
 	"noemi": "Commands the fastest courier skiff fleet between Oakhaven, Mire, and Highbridge — fog or gale.",
-	"henrik": "Resigned his Margrave commission to lead the joint harbor watch — at two crowns a hull, no more."
+	"henrik": "Resigned his Margrave commission to lead the three-harbor canal watch — at two crowns a hull, no more."
 }
 
 const EPILOGUES_JOINT_WATCH := {
@@ -126,7 +126,7 @@ func _ready() -> void:
 	vb.add_child(body)
 
 	var ep_hdr := Label.new()
-	ep_hdr.text = "THE EIGHTEEN OF BELLWATER — WHERE THEY WENT" if rec_count >= 14 else "COMPANIONS OF BELLWATER — WHERE THEY WENT"
+	ep_hdr.text = "THE EIGHTEEN OF BELLWATER — WHERE THEY WENT" if rec_count == 18 else ("COMPANIONS OF BELLWATER (%d / 18) — WHERE THEY WENT" % rec_count)
 	ep_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ThemeHelper.style_label(ep_hdr, 15, ThemeHelper.AEGEAN_TEAL, "display")
 	vb.add_child(ep_hdr)

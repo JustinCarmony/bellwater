@@ -37,6 +37,10 @@ func _run_all() -> void:
 		{"name": "10_salt_pans_720p", "vp": Vector2i(1280, 720), "kind": "salt_pans"},
 		{"name": "11_boss_matriarch_6hero_720p", "vp": Vector2i(1280, 720), "kind": "boss_matriarch"},
 		{"name": "11_boss_matriarch_6hero_16x10", "vp": Vector2i(1280, 800), "kind": "boss_matriarch"},
+		{"name": "11b_boss_matriarch_3f3b_720p", "vp": Vector2i(1280, 720), "kind": "boss_matriarch_3f3b"},
+		{"name": "11c_boss_matriarch_6f0b_720p", "vp": Vector2i(1280, 720), "kind": "boss_matriarch_6f0b"},
+		{"name": "11d_boss_matriarch_0f6b_720p", "vp": Vector2i(1280, 720), "kind": "boss_matriarch_0f6b"},
+		{"name": "11d_boss_matriarch_0f6b_16x10", "vp": Vector2i(1280, 800), "kind": "boss_matriarch_0f6b"},
 		{"name": "12_duel_nadia_720p", "vp": Vector2i(1280, 720), "kind": "duel_nadia"},
 		{"name": "12_duel_nadia_16x10", "vp": Vector2i(1280, 800), "kind": "duel_nadia"},
 		{"name": "13_warroom_table_720p", "vp": Vector2i(1280, 720), "kind": "warroom"},
@@ -45,14 +49,17 @@ func _run_all() -> void:
 		{"name": "15_sluice_citadel_720p", "vp": Vector2i(1280, 720), "kind": "citadel"},
 		{"name": "16_ending_compact_720p", "vp": Vector2i(1280, 720), "kind": "ending"},
 		{"name": "16_ending_compact_16x10", "vp": Vector2i(1280, 800), "kind": "ending"},
-		{"name": "01_title_1080p", "vp": Vector2i(1920, 1080), "kind": "title"},
-		{"name": "02_oakhaven_pier_1080p", "vp": Vector2i(1920, 1080), "kind": "pier"},
-		{"name": "07b_pause_6hero_1080p", "vp": Vector2i(1920, 1080), "kind": "pause_6hero"},
-		{"name": "08_bellwater_keep_tier3_1080p", "vp": Vector2i(1920, 1080), "kind": "keep_tier3"},
-		{"name": "11_boss_matriarch_6hero_1080p", "vp": Vector2i(1920, 1080), "kind": "boss_matriarch"},
-		{"name": "12_duel_nadia_1080p", "vp": Vector2i(1920, 1080), "kind": "duel_nadia"},
-		{"name": "13_warroom_table_1080p", "vp": Vector2i(1920, 1080), "kind": "warroom"},
-		{"name": "16_ending_compact_1080p", "vp": Vector2i(1920, 1080), "kind": "ending"},
+		# True canvas_items + expand shipping parity captures (1080p = 1280x720 scaled 1.5x; MacBook Pro 16" = 1280x827 scaled 1.35x -> 1728x1117!)
+		{"name": "01_title_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "title"},
+		{"name": "02_oakhaven_pier_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "pier"},
+		{"name": "07b_pause_6hero_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "pause_6hero"},
+		{"name": "08_bellwater_keep_tier3_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "keep_tier3"},
+		{"name": "11_boss_matriarch_6hero_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "boss_matriarch"},
+		{"name": "12_duel_nadia_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "duel_nadia"},
+		{"name": "13_warroom_table_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "warroom"},
+		{"name": "16_ending_compact_1080p", "vp": Vector2i(1280, 720), "out_vp": Vector2i(1920, 1080), "kind": "ending"},
+		{"name": "11_boss_matriarch_mbp16", "vp": Vector2i(1280, 827), "out_vp": Vector2i(1728, 1117), "kind": "boss_matriarch"},
+		{"name": "13_warroom_table_mbp16", "vp": Vector2i(1280, 827), "out_vp": Vector2i(1728, 1117), "kind": "warroom"},
 	]
 
 	for s in shots:
@@ -123,11 +130,20 @@ func _capture_shot(spec: Dictionary) -> void:
 			SceneRouter.pending_map_id = "salt_pans"
 			SceneRouter.pending_spawn_id = "after_battle"
 			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
-		"boss_matriarch":
+		"boss_matriarch", "boss_matriarch_3f3b", "boss_matriarch_6f0b", "boss_matriarch_0f6b":
 			GameState.story_lock_hero("nadia")
 			GameState.recruit_hero("dario", true)
 			GameState.recruit_hero("clara", true)
 			GameState.recruit_hero("pietro", true)
+			if kind == "boss_matriarch_3f3b":
+				for i in range(6):
+					GameState.get_hero(GameState.active_party[i])["row"] = "front" if i < 3 else "back"
+			elif kind == "boss_matriarch_6f0b":
+				for i in range(6):
+					GameState.get_hero(GameState.active_party[i])["row"] = "front"
+			elif kind == "boss_matriarch_0f6b":
+				for i in range(6):
+					GameState.get_hero(GameState.active_party[i])["row"] = "back"
 			SceneRouter.pending_encounter_id = "salt_pans_boss"
 			scene_node = (load("res://src/battle/BattleScene.tscn") as PackedScene).instantiate()
 		"duel_nadia":
@@ -177,6 +193,9 @@ func _capture_shot(spec: Dictionary) -> void:
 	var dump := _serialize_tree(scene_node, vp)
 	dump["shot_name"] = str(spec["name"])
 	dump["viewport"] = [vp.x, vp.y]
+	if spec.has("out_vp"):
+		var ovp: Vector2i = spec["out_vp"]
+		dump["output_viewport"] = [ovp.x, ovp.y]
 
 	var out_path := "%s/%s.json" % [_out_dir, str(spec["name"])]
 	var f := FileAccess.open(out_path, FileAccess.WRITE)

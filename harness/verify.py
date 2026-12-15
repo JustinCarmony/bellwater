@@ -205,8 +205,59 @@ def check_map_geometry_and_sprites():
                 cnt = int(mag.sum())
                 if cnt > 5:
                     errors.append(f"{img_p.relative_to(ROOT)}: {cnt} trapped #FF00FF magenta chroma pixels")
+
+        # 3. Pixel-exact opaque alpha-mask Battle 6-Hero collision audit across ALL 7 splits (6F/0B..0F/6B)
+        #    at BOTH 1280x720 and 1280x800, across BOTH idle frames (0 and 1)!
+        test_heroes = ["tomas", "bram", "sera", "pietro", "clara", "dario"]
+        hero_masks = {}
+        for hid in test_heroes:
+            im = Image.open(ASSETS_DIR / "art" / "sprites" / f"{hid}_battle.png").convert("RGBA")
+            fw, fh = im.width // 3, im.height // 2
+            hero_masks[hid] = []
+            for f in (0, 1):
+                sub = im.crop((f * fw, 0, (f + 1) * fw, fh))
+                sw, sh = int(round(fw * 0.78)), int(round(fh * 0.78))
+                rs = sub.resize((sw, sh), Image.Resampling.BILINEAR)
+                hero_masks[hid].append(np.array(rs)[:, :, 3] > 127)
+
+        for vw, vh in [(1280, 720), (1280, 800)]:
+            quay_top = vh * 0.535
+            quay_bot = vh - 196.0
+            for f_cnt in range(7):
+                b_cnt = 6 - f_cnt
+                if f_cnt >= 5:
+                    f_slots = [(0.47, 0.02), (0.61, 0.02), (0.75, 0.02), (0.51, 0.98), (0.65, 0.98), (0.79, 0.98)]
+                    b_slots = [(0.92, 0.48)]
+                elif b_cnt >= 4:
+                    f_slots = [(0.47, 0.02), (0.51, 0.98)]
+                    b_slots = [(0.64, 0.02), (0.78, 0.02), (0.92, 0.02), (0.67, 0.98), (0.80, 0.98), (0.93, 0.98)]
+                else:
+                    f_slots = [(0.48, 0.02), (0.64, 0.02), (0.54, 0.98), (0.70, 0.98)]
+                    b_slots = [(0.81, 0.02), (0.93, 0.02), (0.87, 0.98)]
+                positions = []
+                for idx in range(f_cnt):
+                    u, v = f_slots[idx]
+                    positions.append((test_heroes[idx], vw * u, quay_top + (quay_bot - quay_top) * v))
+                for idx in range(b_cnt):
+                    u, v = b_slots[idx]
+                    positions.append((test_heroes[f_cnt + idx], vw * u, quay_top + (quay_bot - quay_top) * v))
+                for frame_idx in (0, 1):
+                    canvas = np.zeros((vh, vw), dtype=np.int16)
+                    for hid, px, py in positions:
+                        m = hero_masks[hid][frame_idx]
+                        mh, mw = m.shape
+                        # Sprite2D centered=true, offset=(0,-96), scale=0.78 -> center at (px, py - 96*0.78)
+                        x0 = int(round(px - mw * 0.5))
+                        y0 = int(round(py - 96.0 * 0.78 - mh * 0.5))
+                        cx0, cy0 = max(0, x0), max(0, y0)
+                        cx1, cy1 = min(vw, x0 + mw), min(vh, y0 + mh)
+                        if cx1 > cx0 and cy1 > cy0:
+                            canvas[cy0:cy1, cx0:cx1] += m[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0].astype(np.int16)
+                    overlap_px = int((canvas > 1).sum())
+                    if overlap_px > 0:
+                        errors.append(f"Battle formation {f_cnt}F/{b_cnt}B @ {vw}x{vh} f{frame_idx}: {overlap_px} overlapping opaque hero pixels!")
     except Exception as exc:
-        errors.append(f"Sprite chroma check failed: {exc}")
+        errors.append(f"Sprite chroma / battle formation check failed: {exc}")
     return errors
 
 

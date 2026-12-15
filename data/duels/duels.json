@@ -15,24 +15,24 @@
       "return_map": "highbridge_market",
       "post_dialogue": "after_duel_henrik",
       "victory_summary": "Henrik lowered his partisan with a sharp nod. He saw discipline in Tomas — not a harbor rabble.",
-      "phase2_banner": "Henrik plants his heel — a veteran's pace!",
+      "phase2_banner": "Henrik shifts to a veteran's tempo (+8 Power)!",
       "rematch_tell": {
         "intent": "guard",
         "expr": "neutral",
-        "line": "You came back to the bridge, boy. Good. My iron is braced — prove you learned how to crack a shield wall."
+        "line": "You came back to the bridge, boy. Good. My heels are set in the stone — test my stance."
       },
       "tells": [
         {"intent": "strike", "expr": "stern", "line": "Keep your boots under you, apprentice — I'm driving straight through your center!"},
-        {"intent": "guard", "expr": "neutral", "line": "I'm bracing my shaft across the stone. Let's see if you know how to shatter a soldier's guard."},
-        {"intent": "break", "expr": "stern", "line": "Hiding behind that oak pole? I'll wrench the boat-hook straight out of your palms!"},
-        {"intent": "strike", "expr": "stern", "line": "Too slow on the recovery — here comes the pike, straight ahead!"},
-        {"intent": "guard", "expr": "neutral", "line": "Steady hands, boy. My iron is braced — come break through if you mean what you say."},
-        {"intent": "break", "expr": "stern", "line": "Don't bother parrying — I'm putting my whole shoulder into this swing!"}
+        {"intent": "guard", "expr": "neutral", "line": "My iron shaft sits level across the arch. Come try to shift a veteran off his mark."},
+        {"intent": "break", "expr": "stern", "line": "Hiding behind that oak pole? I'm wrenching the boat-hook clean out of your palms!"},
+        {"intent": "strike", "expr": "stern", "line": "Too slow on the recovery — here comes the pike-tip, straight ahead!"},
+        {"intent": "guard", "expr": "neutral", "line": "Steady breath, lowered chin, boots planted wide. Show me how Oakhaven opens a locked gate."},
+        {"intent": "break", "expr": "stern", "line": "Don't bother catching this edge — I'm putting my whole shoulder into an overhead cleave!"}
       ],
       "phase2_tells": [
-        {"intent": "break", "expr": "stern", "line": "You earned a real soldier's blow — my whole weight comes down on that oak shaft!"},
-        {"intent": "strike", "expr": "determined", "line": "Watch the tip, boy — quick thrust straight for your ribs!"},
-        {"intent": "guard", "expr": "neutral", "line": "Breathing hard? I can hold this archway all afternoon — come move me."}
+        {"intent": "break", "expr": "stern", "line": "Enough light sparring — both hands high, full weight coming down like a harbor maul!"},
+        {"intent": "strike", "expr": "determined", "line": "Your left flank just opened half an inch — quick thrust, straight in!"},
+        {"intent": "guard", "expr": "neutral", "line": "Catching your breath? I'll wait right on this flagstone and let you come to me."}
       ]
     },
     "duel_nadia_walkway": {
@@ -50,24 +50,24 @@
       "return_map": "sluice_citadel",
       "post_dialogue": "after_duel_nadia",
       "victory_summary": "Nadia's sabre tipped down as the bronze harbor bell rang across the dusk water. Neither of them wanted the other broken.",
-      "phase2_banner": "Nadia shifts her grip — no holding back now!",
+      "phase2_banner": "Nadia sharpens her rhythm (+8 Power)!",
       "rematch_tell": {
         "intent": "strike",
         "expr": "determined",
         "line": "You didn't run far, Tomas. Raise your hook — I'm coming straight down the center!"
       },
       "tells": [
-        {"intent": "guard", "expr": "troubled", "line": "I won't swing first, Tomas. My blade is up — prove you can break through my guard."},
-        {"intent": "strike", "expr": "determined", "line": "Then stop talking and parry my steel! I'm coming straight in!"},
-        {"intent": "break", "expr": "determined", "line": "I've watched you hold that high guard since we were ten — I'm smashing straight through it!"},
-        {"intent": "guard", "expr": "troubled", "line": "I'm holding my ground on these stones, Tomas. Shatter my stance if you still think we can stand alone."},
-        {"intent": "strike", "expr": "determined", "line": "No more hesitation — here comes my blade straight down the bridge!"},
-        {"intent": "break", "expr": "determined", "line": "Drop your guard, Tomas! I'm throwing every ounce of weight into this cleave!"}
+        {"intent": "guard", "expr": "troubled", "line": "I won't step forward first, Tomas. My blade stays raised — move me off these stones."},
+        {"intent": "strike", "expr": "determined", "line": "Then stop arguing and meet my steel! Straight down the walkway!"},
+        {"intent": "break", "expr": "determined", "line": "I've watched you hide behind that high shaft since we were ten — I'm smashing straight through it!"},
+        {"intent": "guard", "expr": "troubled", "line": "Heels braced against the parapet, blade angled low. You'll have to force the opening yourself."},
+        {"intent": "strike", "expr": "determined", "line": "No more hesitation — watch the tip, I'm lunging straight in!"},
+        {"intent": "break", "expr": "determined", "line": "Standing stiff won't save you! I'm throwing every ounce of momentum into this heavy arc!"}
       ],
       "phase2_tells": [
-        {"intent": "break", "expr": "determined", "line": "Stop blocking and answer me — I'm tearing that boat-hook wide open!"},
-        {"intent": "guard", "expr": "troubled", "line": "My heels are set against the parapet. Push me back if Bellwater truly has a way through."},
-        {"intent": "strike", "expr": "determined", "line": "Quick footwork, just like Oakhaven — catch this straight lunge if you can!"}
+        {"intent": "break", "expr": "determined", "line": "Two hands on the hilt — I'm tearing that boat-hook wide open right now!"},
+        {"intent": "guard", "expr": "troubled", "line": "Quiet breath, weight on my back heel. Let's see how badly you want past this arch."},
+        {"intent": "strike", "expr": "determined", "line": "Quick footwork off the cobbles — fast cut straight for your ribs!"}
       ]
     }
   }

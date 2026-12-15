@@ -27,10 +27,8 @@ def build_pair_vignettes():
                     "Funny — last winter I hauled your copper penny off the Mire mudflat with my ugly oak tugboat."),
                 say("Pietro", "pietro_neutral", "right",
                     "That was an unmarked eel-weir and you swore on two jugs of cider you'd stop telling apprentices."),
-                say("Tomas", "tomas_warm", "left",
-                    "Wait until the harbor opens again. You two can settle it with a fair race from Bellwater to Highbridge Bridge."),
                 say("Bram", "bram_warm", "left",
-                    "Deal. Loser scrubs salt barnacles off both keels come April."),
+                    "Wait until the harbor opens again. Race me from Bellwater Pier to Highbridge Wharf and loser scrubs barnacles off both keels."),
                 say("Pietro", "pietro_determined", "right",
                     "Bring a stiff wire brush, old man — my sloop already has the wind.")
             ]
@@ -46,12 +44,10 @@ def build_pair_vignettes():
                     "Salt eats iron every tide. A quarry block only gets tougher once brine cures the pores."),
                 say("Dario", "dario_determined", "left",
                     "Not if you quench the hinge in olive oil and pack the pin with tallow. My grandfather's lock-bolts at Oakhaven never rusted once."),
-                say("Tomas", "tomas_warm", "left",
-                    "My uncle still greased those exact bolts every Sunday morning. Never jammed in a gale."),
-                say("Goran", "goran_determined", "right",
-                    "Hmph. Fair enough, smith. Cut me twelve oiled iron tie-rods for the east bastion and I'll admit metal has its uses."),
+                say("Goran", "goran_neutral", "right",
+                    "Hmph. Still say stone outlives every smith who ever swung tongs. Cut me twelve oiled tie-rods for the east bastion and we'll see."),
                 say("Dario", "dario_determined", "left",
-                    "Draw the measurements on a slate and leave it by the anvil. Better yet — bring your own chalk so you can't blame my eyes.")
+                    "Draw the measurements on slate and bring your own chalk — I won't have a mason blaming my eyes when his wall settles.")
             ]
         },
         "pair_maren_rosa": {
@@ -139,10 +135,10 @@ def build_pair_vignettes():
                     "That cuts twenty minutes off every night run to Highbridge — and keeps my keel clear of the main watch lantern."),
                 say("Ines", "ines_neutral", "right",
                     "Just pole past the crooked willow stump on the port side. Two feet right of it sits an old sunken salt-barge."),
-                say("Tomas", "tomas_warm", "left",
-                    "Between your marsh eyes and Noemi's oars, Veren's harbor cutters might as well drop anchor and go home."),
                 say("Noemi", "noemi_neutral", "left",
-                    "Wait till Clara sees this inked onto the strategy chart. She might actually crack a smile.")
+                    "First good tide chart anybody's handed me since October. Still betting you ten coppers I clear the reed bend faster than your dory."),
+                say("Ines", "ines_determined", "right",
+                    "Keep your ten coppers dry, pilot — you'll need them when my pole beats your oars to the outer buoy.")
             ]
         },
         "pair_farid_lukas": {
@@ -156,10 +152,10 @@ def build_pair_vignettes():
                     "Hmm. Bitter dregs or not, I still haul four oak casks uphill. Throw in a tune-up for my pier hoist winch and we have a deal."),
                 say("Lukas", "lukas_determined", "right",
                     "Done — and I'll shim your cracked brass ratchet so it stops waking half of Highbridge every morning."),
-                say("Tomas", "tomas_warm", "left",
-                    "Feels good hearing coastal trades bargain without a Veren bailiff standing over the scale."),
                 say("Farid", "farid_determined", "left",
-                    "Honest haggling is the heartbeat of a free harbor, Tomas. Never let a nobleman tell you otherwise.")
+                    "Only three casks until I hear that ratchet purr like a kitten, engineer. Not a drop more!"),
+                say("Lukas", "lukas_neutral", "right",
+                    "Three casks and a pouch of dry tallow, merchant — you're still robbing me blind.")
             ]
         },
         "pair_bram_henrik": {
@@ -319,7 +315,7 @@ def build_pair_vignettes():
                 say("Noemi", "noemi_determined", "left",
                     "Dry as a hearth-loaf all the way past the outer channel buoys. Veren's heavy cutters couldn't touch her wake even with twelve oars."),
                 say("Pietro", "pietro_neutral", "right",
-                    "Good. When we push into Sluice Harbor, hang tight to the lee of the stone breakwater until Dario's sappers cut the iron link."),
+                    "Good. When we push into Sluice Harbor, hang tight to the lee of the stone breakwater until our sappers cut the iron link."),
                 say("Tomas", "tomas_warm", "left",
                     "The two of you make crossing an armed blockade sound like an afternoon regatta."),
                 say("Noemi", "noemi_determined", "left",

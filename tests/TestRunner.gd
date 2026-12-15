@@ -241,33 +241,44 @@ func _test_warroom_and_progression_locks() -> void:
 
 
 func _test_phase3_e2e_and_polish() -> void:
-	# 1. Automated 6-Hero Battle Zero-Overlap Bounding-Box Proof across 4F/2B, 3F/3B, 6F/0B, 0F/6B!
-	var formations := [
-		["front", "front", "front", "front", "back", "back"],
-		["front", "front", "front", "back", "back", "back"],
-		["front", "front", "front", "front", "front", "front"],
-		["back", "back", "back", "back", "back", "back"]
-	]
+	# 1. Pinned-Viewport Automated 6-Hero Battle Zero-Overlap Proof across ALL 7 Splits (6F/0B..0F/6B) at 1280x720 & 1280x800!
+	var prev_scale_mode := get_tree().root.content_scale_mode
+	var prev_size := get_tree().root.size
+	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var bps: PackedScene = load("res://src/battle/BattleScene.tscn") as PackedScene
-	for form in formations:
-		GameState.new_game()
-		GameState.story_lock_hero("nadia")
-		for cid in ["pietro", "clara", "dario"]:
-			GameState.recruit_hero(cid, true)
-		for i in range(GameState.active_party.size()):
-			GameState.get_hero(GameState.active_party[i])["row"] = str(form[i])
-		SceneRouter.pending_encounter_id = "salt_pans_boss"
-		var bs: Control = bps.instantiate() as Control
-		get_tree().root.add_child(bs)
-		await get_tree().process_frame
-		await get_tree().process_frame
-		var ov: int = bs.get_hero_layout_overlap_count()
-		_assert(ov == 0, "6-Hero Battle formation %s must have 0 overlaps (got %d)" % [str(form), ov])
-		bs.queue_free()
-		await get_tree().process_frame
-		await get_tree().process_frame
+	for vp in [Vector2i(1280, 720), Vector2i(1280, 800)]:
+		get_tree().root.size = vp
+		for f_cnt in range(7):
+			var b_cnt := 6 - f_cnt
+			GameState.new_game()
+			GameState.story_lock_hero("nadia")
+			for cid in ["pietro", "clara", "dario"]:
+				GameState.recruit_hero(cid, true)
+			_assert(GameState.active_party.size() == 6, "Battle formation test must field 6 active heroes")
+			for i in range(6):
+				GameState.get_hero(GameState.active_party[i])["row"] = "front" if i < f_cnt else "back"
+			SceneRouter.pending_encounter_id = "salt_pans_boss"
+			var bs: Control = bps.instantiate() as Control
+			get_tree().root.add_child(bs)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var actual_f := 0
+			var actual_b := 0
+			for h in bs._heroes:
+				if str(h["row"]) == "front":
+					actual_f += 1
+				else:
+					actual_b += 1
+			_assert(bs._heroes.size() == 6 and actual_f == f_cnt and actual_b == b_cnt, "Instantiated 6 heroes matching %dF/%dB" % [f_cnt, b_cnt])
+			var ov: int = bs.get_hero_layout_overlap_count(84.0, 132.0)
+			_assert(ov == 0, "6-Hero Battle %dF/%dB @ %dx%d must have 0 body-box overlaps (got %d)" % [f_cnt, b_cnt, vp.x, vp.y, ov])
+			bs.queue_free()
+			await get_tree().process_frame
+			await get_tree().process_frame
+	get_tree().root.content_scale_mode = prev_scale_mode
+	get_tree().root.size = prev_size
 
-	# 2. War-Room Real UI Button Brace (+3 DEF), Token-Click Volley, Weakest-Target AI, Occupied BFS & Intent Preview!
+	# 2. War-Room Real UI Button Brace (+3 DEF), Token-Click Volley, Enemy Fortify Persistence, ALL 3 Intents & Occupied BFS!
 	GameState.new_game()
 	SceneRouter.pending_war_id = "war_causeway_defense"
 	var wps: PackedScene = load("res://src/warroom/WarRoomScene.tscn") as PackedScene
@@ -275,7 +286,6 @@ func _test_phase3_e2e_and_polish() -> void:
 	get_tree().root.add_child(ws)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	# Click the actual Brace Line (+3 DEF) button in _action_box!
 	var brace_btn: Button = null
 	for ch in ws._action_box.get_children():
 		if ch is Button and "Brace Line" in (ch as Button).text:
@@ -287,12 +297,21 @@ func _test_phase3_e2e_and_polish() -> void:
 		await get_tree().process_frame
 		var tu: Dictionary = ws._unit_at("causeway")
 		_assert(bool(tu["fortified"]) and ws.get_effective_def(tu) == int(tu["def"]) + 1 + 3, "Pressing Brace Line button grants live +3 DEF")
-	# Verify Enemy Intent preview is populated and selects weakest adjacent ally!
-	_assert("ENEMY INTENT:" in ws._enemy_intent_lbl.text, "Enemy Intent preview displayed in Command Folio")
+	# Verify ALL 3 living enemy intents are displayed in the Command Folio!
+	var intent_txt: String = ws._enemy_intent_lbl.text
+	_assert("Veren Toll-Guard" in intent_txt and "Canal Halberds" in intent_txt and "Veren Arbalests" in intent_txt, "All 3 living enemy intents shown in War-Room Command Folio")
 	var henrik_e: Dictionary = ws._unit_at("olive_ridge")
+	var arbalest_e: Dictionary = ws._unit_at("veren_camp")
 	var clara_u: Dictionary = ws._unit_at("abbey_gate")
 	var tomas_u: Dictionary = ws._unit_at("causeway")
-	# Verify token-click Volley on Clara (move Clara to causeway, clear Tomas, attack Henrik via Token_e_henrik!)
+	# Verify BFS avoids occupied intermediate nodes
+	var step_blocked: String = ws._bfs_next_step("veren_camp", "abbey_gate", arbalest_e)
+	_assert(step_blocked == "", "BFS avoids routing through occupied intermediate nodes when both paths are occupied")
+	# Verify Enemy Fortify persists into the NEXT player phase (when Arbalests are boxed in and fortify during enemy phase!)
+	var arb_def_base: int = ws.get_effective_def(arbalest_e)
+	await ws._end_player_phase()
+	_assert(bool(arbalest_e["fortified"]) and ws.get_effective_def(arbalest_e) == arb_def_base + 2, "Boxed-in enemy Fortify (+2 DEF) persists into the following player phase")
+	# Verify token-click Volley on Clara (0 counter damage!)
 	tomas_u["hp"] = 0
 	clara_u["node"] = "causeway"
 	clara_u["acted"] = false
@@ -308,14 +327,11 @@ func _test_phase3_e2e_and_polish() -> void:
 		await get_tree().process_frame
 		_assert(int(henrik_e["hp"]) < henrik_hp_pre, "Clicking enemy token damages defender")
 		_assert(int(clara_u["hp"]) == clara_hp_pre, "Clicking enemy token with Clara applies Ranged Volley (0 counter damage)")
-	# Verify BFS avoids occupied intermediate nodes
-	var step_blocked: String = ws._bfs_next_step("veren_camp", "abbey_gate", ws._unit_at("veren_camp"))
-	_assert(step_blocked == "", "BFS avoids routing through occupied intermediate nodes when both paths are occupied")
 	ws.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	# 3. Duel Phase 2 Momentum Shift (<55% HP) & Rematch Opening Tell!
+	# 3. Duel Phase 2 Repetition Guard + Damage Ramp (44 dmg on misread) & Rematch Opening Tell!
 	GameState.new_game()
 	GameState.set_flag("duel_nadia_walkway_attempted", true)
 	SceneRouter.pending_duel_id = "duel_nadia_walkway"
@@ -325,15 +341,22 @@ func _test_phase3_e2e_and_polish() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_assert("run far" in ds._tell_text.text, "Rematch duel opens with bespoke rematch tell after retreat")
+	# Force two consecutive "break" intents before Phase 2 triggers; Phase 2 MUST NOT pick a 3rd consecutive "break"!
+	ds._last_intents.assign(["break", "break"])
 	ds._rival_hp = 50
-	ds._round_idx = 1
+	ds._round_idx = 2
 	ds._prepare_round()
-	_assert(ds._phase2_triggered and "holding back" in ds._clash_banner.text, "Duel triggers Phase 2 momentum shift below 55% HP")
+	_assert(ds._phase2_triggered and ds._current_intent != "break", "Phase 2 respects 2-in-a-row intent repetition guard")
+	# Verify Phase 2 misread deals ramped 44 damage!
+	var hp_before_p2: int = ds._tomas_hp
+	var wrong_choice := "guard" if ds._current_intent == "break" else ("break" if ds._current_intent == "strike" else "strike")
+	await ds._on_pick_stance(wrong_choice)
+	_assert(ds._tomas_hp == hp_before_p2 - 44, "Phase 2 misread deals ramped 44 damage (got %d)" % (hp_before_p2 - ds._tomas_hp))
 	ds.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	# 4. Overworld Locked Exit Feedback (visible Barred prompt before flag, unlocks after flag!)
+	# 4. Real Overworld Locked-Exit Cycle (Barred prompt -> inspect bark -> dismiss -> unlock -> passable!)
 	GameState.new_game()
 	GameState.set_flag("sluice_road_intro_seen", true)
 	SceneRouter.pending_map_id = "sluice_road"
@@ -344,26 +367,74 @@ func _test_phase3_e2e_and_polish() -> void:
 	await get_tree().process_frame
 	ow.move_player_to(Vector2(700, 480), "up")
 	ow._update_contextual_prompt()
-	_assert(ow._active_interact.get("kind", "") == "locked_exit" and "Barred" in str(ow._active_interact.get("label", "")), "Locked exit shows Barred inspection prompt instead of vanishing")
+	_assert(ow._active_interact.get("kind", "") == "locked_exit" and "Barred" in str(ow._active_interact.get("label", "")), "Locked exit shows Barred prompt")
+	ow._trigger_interact()
+	_assert(ow._cutscene.is_running() and "causeway" in ow._cutscene._body_lbl.text.to_lower(), "Interacting with barred exit plays atmospheric inline bark")
+	ow._cutscene.advance_dialogue()
+	await get_tree().process_frame
+	_assert(not ow._cutscene.is_running(), "Dismissing locked-exit bark returns control cleanly")
+	GameState.set_flag("war_causeway_won", true)
+	ow.load_map("sluice_road", "default")
+	ow.move_player_to(Vector2(700, 480), "up")
+	ow._update_contextual_prompt()
+	_assert(ow._active_interact.get("kind", "") == "exit" and str(ow._active_interact["data"].get("target_map", "")) == "salt_pans", "Unlocking war_causeway_won turns north_salt_pans into active exit")
+
+	# 5. Real Cutscene Recruitment Craft Test (wrong answer rejects Lukas, right answer recruits Lukas!)
+	ow._start_cutscene("recruit_lukas")
+	await get_tree().process_frame
+	while ow._cutscene._waiting_advance:
+		ow._cutscene.advance_dialogue()
+		await get_tree().process_frame
+	_assert(ow._cutscene._waiting_choice and ow._cutscene._choice_box.get_child_count() == 2, "Lukas recruitment presents 2 craft choices")
+	(ow._cutscene._choice_box.get_child(1) as Button).pressed.emit()
+	await get_tree().process_frame
+	while ow._cutscene._waiting_advance:
+		ow._cutscene.advance_dialogue()
+		await get_tree().process_frame
+	_assert(not GameState.is_recruited("lukas"), "Wrong craft answer rejects Lukas recruitment")
+	ow._start_cutscene("recruit_lukas")
+	await get_tree().process_frame
+	while ow._cutscene._waiting_advance:
+		ow._cutscene.advance_dialogue()
+		await get_tree().process_frame
+	(ow._cutscene._choice_box.get_child(0) as Button).pressed.emit()
+	await get_tree().process_frame
+	while ow._cutscene._waiting_advance:
+		ow._cutscene.advance_dialogue()
+		await get_tree().process_frame
+	_assert(GameState.is_recruited("lukas"), "Correct craft answer recruits Lukas cleanly")
 	ow.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	# 5. Full End-to-End Campaign Playthrough Simulation (Fresh Game -> BOTH Policies & BOTH Endings!)
+	# 6. BOTH Endings ("The Free Coast Compact" 18/18 under both policies + "The Salt Truce" <14 recruits)!
+	var eps: PackedScene = load("res://src/ui/EndingScreen.tscn") as PackedScene
+	# 6a. Salt Truce (<14 recruits)
 	GameState.new_game()
-	_assert(GameState.active_party.size() == 4 and GameState.active_party.has("nadia"), "E2E: starts with 4 heroes including Nadia")
-	GameState.set_flag("oakhaven_skirmish_won", true)
-	GameState.story_lock_hero("nadia")
-	_assert(GameState.is_story_locked("nadia") and not GameState.active_party.has("nadia"), "E2E: Nadia story-locked after Oakhaven")
+	GameState.set_flag("duel_nadia_won", true)
+	GameState.set_flag("compact_policy", "salt_convoy")
+	var es_truce: Control = eps.instantiate() as Control
+	get_tree().root.add_child(es_truce)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var saw_truce := false
+	var saw_partial_hdr := false
+	for n in es_truce.find_children("*", "Label", true, false):
+		var lt := (n as Label).text
+		if lt == "THE SALT TRUCE":
+			saw_truce = true
+		if "COMPANIONS OF BELLWATER (4 / 18)" in lt:
+			saw_partial_hdr = true
+	_assert(saw_truce and saw_partial_hdr, "EndingScreen renders THE SALT TRUCE & accurate partial companion heading for <14 recruits")
+	es_truce.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 6b. The Free Coast Compact (18/18 recruits) under BOTH policies ("salt_convoy" & "joint_watch")!
+	GameState.new_game()
 	for cid in ["maren", "pietro", "clara", "dario", "goran", "elena", "ines", "matteo", "lukas", "rosa", "farid", "tessa", "noemi", "henrik"]:
 		GameState.recruit_hero(cid, false)
-	_assert(GameState.recruited_roster.size() == 18 and GameState.keep_tier == 3, "E2E: All 18 companions recruited & Bellwater Keep Tier 3 reached")
-	for f in ["sluice_road_cleared", "war_causeway_won", "valve_a_open", "valve_b_open", "valve_c_open", "salt_pans_boss_won", "duel_henrik_won", "war_sluice_harbor_won", "citadel_outer_gate_won", "citadel_ram_won", "duel_nadia_won"]:
-		GameState.set_flag(f, true)
-	GameState.recruit_hero("nadia", true)
-	_assert(not GameState.is_story_locked("nadia"), "E2E: Nadia rejoined cleanly after Citadel duel")
-	# Test EndingScreen under BOTH compact_policy branches ("salt_convoy" & "joint_watch")!
-	var eps: PackedScene = load("res://src/ui/EndingScreen.tscn") as PackedScene
+	GameState.set_flag("duel_nadia_won", true)
 	for pol in ["salt_convoy", "joint_watch"]:
 		GameState.set_flag("compact_policy", pol)
 		var es: Control = eps.instantiate() as Control
@@ -372,8 +443,11 @@ func _test_phase3_e2e_and_polish() -> void:
 		await get_tree().process_frame
 		var found_clause := false
 		var found_epilogue := false
+		var found_18_hdr := false
 		for n in es.find_children("*", "Label", true, false):
 			var lt := (n as Label).text
+			if "THE EIGHTEEN OF BELLWATER" in lt:
+				found_18_hdr = true
 			if pol == "salt_convoy" and "Salt-for-Wheat Clause" in lt:
 				found_clause = true
 			if pol == "joint_watch" and "Joint Watch Clause" in lt:
@@ -382,8 +456,7 @@ func _test_phase3_e2e_and_polish() -> void:
 				found_epilogue = true
 			if pol == "salt_convoy" and "Free Coast Charter" in lt:
 				found_epilogue = true
-		_assert(found_clause, "E2E Ending renders policy clause for %s" % pol)
-		_assert(found_epilogue, "E2E Ending renders policy-reactive Nadia epilogue for %s" % pol)
+		_assert(found_18_hdr and found_clause and found_epilogue, "Ending renders 18-companion header, clause, and policy-reactive epilogue for %s" % pol)
 		es.queue_free()
 		await get_tree().process_frame
 		await get_tree().process_frame

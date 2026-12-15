@@ -890,7 +890,8 @@
             },
             {
               "label": "Watch Tessa and Sera mix sage poultice",
-              "next_scene": "pair_sera_tessa"
+              "next_scene": "pair_sera_tessa",
+              "require_recruited": "sera"
             },
             {
               "label": "Stay safe, Tessa",

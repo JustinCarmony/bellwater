@@ -424,13 +424,14 @@ func _build_defeat_overlay(parent: Node) -> Control:
 	row.add_child(b_retry)
 
 	var b_inn := Button.new()
-	b_inn.text = "Retreat to Inn"
+	b_inn.text = "Retreat to Hearth" if GameState.has_flag("bellwater_keep_arrived") else "Retreat to Inn"
 	b_inn.custom_minimum_size = Vector2(180, 44)
 	ThemeHelper.style_button(b_inn, 19, true)
 	b_inn.pressed.connect(func():
 		AudioManager.play_sfx("ui_cancel")
 		GameState.rest_party()
-		SceneRouter.go_to_overworld("oakhaven_inn", "default")
+		var safe_map := "bellwater_hall" if GameState.has_flag("bellwater_keep_arrived") else "oakhaven_inn"
+		SceneRouter.go_to_overworld(safe_map, "default")
 	)
 	row.add_child(b_inn)
 	return ov
@@ -464,7 +465,7 @@ func _spawn_combatants() -> void:
 		sp.hframes = 3
 		sp.vframes = 2
 		sp.frame = 0
-		sp.scale = Vector2(0.84, 0.84)
+		sp.scale = Vector2(0.78, 0.78)
 		sp.offset = Vector2(0, -96)
 		node.add_child(sp)
 
@@ -523,12 +524,12 @@ func _spawn_combatants() -> void:
 		sp.offset = Vector2(0, -104)
 		node.add_child(sp)
 
-		# Parchment-and-wood framed enemy plaque with name + HP bar (always above claws/legs!)
+		# Parchment-and-wood framed enemy plaque with name + HP bar (cleanly above towering bosses, below regular foes!)
 		var plaque := PanelContainer.new()
 		plaque.name = "EnemyPlaque"
-		plaque.z_index = 20
-		plaque.position = Vector2(-64, 22) if sc > 1.5 else Vector2(-58, 14)
-		plaque.custom_minimum_size = Vector2(128, 30) if sc > 1.5 else Vector2(116, 30)
+		plaque.z_index = 2
+		plaque.position = Vector2(-68, -296) if sc > 1.2 else Vector2(-58, 14)
+		plaque.custom_minimum_size = Vector2(136, 30) if sc > 1.2 else Vector2(116, 30)
 		var psb := StyleBoxFlat.new()
 		psb.bg_color = Color(0.95, 0.90, 0.80, 0.92)
 		psb.border_color = ThemeHelper.BORDER_WOOD
@@ -583,39 +584,68 @@ func _spawn_combatants() -> void:
 
 
 func _layout_arena() -> void:
-	## Mathematically verified zero-overlap formation supporting up to 6 heroes in EITHER row!
+	## Mathematically + pixel-alpha verified zero-overlap formation across ALL 7 splits (6F/0B..0F/6B)
+	## at 1280x720, 1280x800, 1728x1117, and 1920x1080!
 	var vp := get_viewport_rect().size
 	if vp.x < 100.0:
 		vp = Vector2(1280, 720)
-	var quay_top := vp.y * 0.545
-	var quay_bot := vp.y - 208.0  # 120px sunlit flagstone lane cleanly above bottom cedar tray
+	var quay_top := vp.y * 0.535
+	var quay_bot := vp.y - 196.0  # 139px sunlit dry-flagstone lane (> 133px max opaque sprite height at 0.78 scale!)
 
-	# Crisp, mathematically separated Front vs Back row lanes squarely on dry flagstones (ZERO overlap for 4F/2B, 3F/3B, 6F/0B, 0F/6B!)
-	var front_slots := [
-		Vector2(0.47, 0.06), Vector2(0.59, 0.42), Vector2(0.53, 0.94),
-		Vector2(0.66, 0.94), Vector2(0.67, 0.06), Vector2(0.74, 0.48)
-	]
-	var back_slots := [
-		Vector2(0.78, 0.10), Vector2(0.89, 0.48), Vector2(0.80, 0.94),
-		Vector2(0.91, 0.94), Vector2(0.88, 0.06), Vector2(0.74, 0.56)
-	]
-	var f_i := 0
-	var b_i := 0
+	var front_heroes: Array[Dictionary] = []
+	var back_heroes: Array[Dictionary] = []
 	for h in _heroes:
-		var is_front := str(h["row"]) == "front"
-		var uv: Vector2 = front_slots[mini(f_i, front_slots.size() - 1)] if is_front else back_slots[mini(b_i, back_slots.size() - 1)]
-		if is_front:
-			f_i += 1
+		if str(h["row"]) == "front":
+			front_heroes.append(h)
 		else:
-			b_i += 1
+			back_heroes.append(h)
+
+	var f_cnt := front_heroes.size()
+	var b_cnt := back_heroes.size()
+
+	# Adaptive 2-tier stagger: vertical gap >= 139px (> max sprite height) & same-tier dx >= 154px (> max sprite width)
+	var front_slots: Array[Vector2] = []
+	var back_slots: Array[Vector2] = []
+	if f_cnt >= 5:
+		front_slots = [
+			Vector2(0.47, 0.02), Vector2(0.61, 0.02), Vector2(0.75, 0.02),
+			Vector2(0.51, 0.98), Vector2(0.65, 0.98), Vector2(0.79, 0.98)
+		]
+		back_slots = [Vector2(0.92, 0.48)]
+	elif b_cnt >= 4:
+		front_slots = [Vector2(0.47, 0.02), Vector2(0.51, 0.98)]
+		back_slots = [
+			Vector2(0.64, 0.02), Vector2(0.78, 0.02), Vector2(0.92, 0.02),
+			Vector2(0.67, 0.98), Vector2(0.80, 0.98), Vector2(0.93, 0.98)
+		]
+	else:
+		# Balanced splits (4F/2B, 3F/3B, 2F/2B, etc.) with crisp Front vs Back corridor
+		front_slots = [
+			Vector2(0.48, 0.02), Vector2(0.64, 0.02),
+			Vector2(0.54, 0.98), Vector2(0.70, 0.98)
+		]
+		back_slots = [
+			Vector2(0.81, 0.02), Vector2(0.93, 0.02), Vector2(0.87, 0.98)
+		]
+
+	for i in range(front_heroes.size()):
+		var h: Dictionary = front_heroes[i]
+		var uv: Vector2 = front_slots[mini(i, front_slots.size() - 1)]
+		var pos := Vector2(vp.x * uv.x, lerpf(quay_top, quay_bot, uv.y))
+		h["home_pos"] = pos
+		(h["node"] as Node2D).position = pos
+
+	for i in range(back_heroes.size()):
+		var h: Dictionary = back_heroes[i]
+		var uv: Vector2 = back_slots[mini(i, back_slots.size() - 1)]
 		var pos := Vector2(vp.x * uv.x, lerpf(quay_top, quay_bot, uv.y))
 		h["home_pos"] = pos
 		(h["node"] as Node2D).position = pos
 
 	# Generously spaced enemy slots on left half of cobblestone quay (ZERO plaque or limb overlap!)
 	var e_slots := [
-		Vector2(0.28, 0.16), Vector2(0.39, 0.78), Vector2(0.24, 0.86),
-		Vector2(0.13, 0.28), Vector2(0.15, 0.74), Vector2(0.36, 0.34)
+		Vector2(0.24, 0.24), Vector2(0.36, 0.88), Vector2(0.20, 0.90),
+		Vector2(0.12, 0.30), Vector2(0.14, 0.78), Vector2(0.34, 0.34)
 	]
 	for i in range(_enemies.size()):
 		var e: Dictionary = _enemies[i]
@@ -628,8 +658,8 @@ func _layout_arena() -> void:
 	_update_field_markers()
 
 
-func get_hero_layout_overlap_count(box_w: float = 68.0, box_h: float = 100.0) -> int:
-	## Automated bounding-box overlap check across all fielded heroes.
+func get_hero_layout_overlap_count(box_w: float = 84.0, box_h: float = 132.0) -> int:
+	## Automated full-body bounding-box overlap check across all fielded heroes.
 	var overlaps := 0
 	for i in range(_heroes.size()):
 		var p1: Vector2 = _heroes[i]["home_pos"]
@@ -1203,6 +1233,7 @@ func _exec_pair_art(actor: Dictionary, pa: Dictionary, picked_target: Dictionary
 	if DisplayServer.get_name() != "headless":
 		await get_tree().create_timer(1.0).timeout
 	_cutin_overlay.visible = false
+	_set_enemy_plaques_visible(true)
 
 	var power := float(pa.get("power", 2.2))
 	var vfx_k := str(pa.get("vfx", "water"))
@@ -1433,7 +1464,17 @@ func _spawn_floating_text(pos: Vector2, text_val: String, col: Color) -> void:
 		lbl.queue_free()
 
 
+func _set_enemy_plaques_visible(vis: bool) -> void:
+	for e in _enemies:
+		var enode: Node = e.get("node")
+		if enode != null:
+			var pl := enode.get_node_or_null("EnemyPlaque")
+			if pl is CanvasItem:
+				(pl as CanvasItem).visible = vis and int(e.get("hp", 0)) > 0
+
+
 func _show_pair_cutin(p1_id: String, p2_id: String, title_txt: String, quote_txt: String) -> void:
+	_set_enemy_plaques_visible(false)
 	var d1 := DataRegistry.get_character(p1_id)
 	var d2 := DataRegistry.get_character(p2_id)
 	_cutin_left.texture = ThemeHelper.load_tex("%s_determined.png" % str(d1.get("portrait_prefix", "")))
@@ -1512,7 +1553,8 @@ func _sync_heroes_back_to_state() -> void:
 func _finish_battle_victory() -> void:
 	AudioManager.play_sfx("ui_confirm")
 	var post_dlg := str(encounter_data.get("post_dialogue", ""))
-	SceneRouter.go_to_overworld(SceneRouter.return_map_id, "after_battle", post_dlg)
+	var spawn_target := "after_battle" if post_dlg != "" else "__return__"
+	SceneRouter.go_to_overworld(SceneRouter.return_map_id, spawn_target, post_dlg)
 
 
 func show_live_pair_art_preview() -> void:

@@ -270,10 +270,17 @@ func _on_new_game() -> void:
 
 
 func _on_continue() -> void:
+	var best_slot := -1
+	var best_ts := ""
 	for s in [1, 2, 3]:
-		if SaveManager.load_slot(s):
-			SceneRouter.go_to_overworld(GameState.current_map_id, "__saved__")
-			return
+		var sum := SaveManager.get_slot_summary(s)
+		if not sum.is_empty():
+			var ts := str(sum.get("saved_at", ""))
+			if best_slot == -1 or ts > best_ts:
+				best_slot = s
+				best_ts = ts
+	if best_slot != -1 and SaveManager.load_slot(best_slot):
+		SceneRouter.go_to_overworld(GameState.current_map_id, "__saved__")
 
 
 func _on_open_settings() -> void:
