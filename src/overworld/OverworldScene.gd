@@ -258,9 +258,11 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 			add_child(msp)
 			_mote_nodes.append({"node": msp, "vx": randf_range(5.0, 12.0), "vy": randf_range(-8.0, -3.0), "phase": randf_range(0.0, TAU)})
 
-	# Y-Sorted Buildings, Occlusion Masks & Props
+	# Y-Sorted Buildings, Occlusion Masks & Dynamic Bellwater Keep Tier Props!
 	var shadow_tex := ThemeHelper.load_tex("res://assets/ui/shadow_ellipse.png")
 	for prop in map_data.get("props", []):
+		if not _passes_visibility_rules(prop):
+			continue
 		var pnode := Node2D.new()
 		pnode.name = "Prop_" + str(prop.get("id", "prop"))
 		var pos_arr: Array = prop.get("pos", [0, 0])
@@ -301,10 +303,9 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 	_player_node = _actors["player"]["root"]
 	_player_sprite = _actors["player"]["sprite"]
 
-	# Spawn NPCs
+	# Spawn NPCs (with dynamic Keep Tier & recruitment visibility rules!)
 	for npc in map_data.get("npcs", []):
-		var hflag := str(npc.get("hide_if_flag", ""))
-		if hflag != "" and GameState.has_flag(hflag):
+		if not _passes_visibility_rules(npc):
 			continue
 		var npos: Array = npc.get("pos", [0, 0])
 		_spawn_actor(
@@ -317,8 +318,7 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		)
 
 	for ex in map_data.get("exits", []):
-		var hflag := str(ex.get("hide_if_flag", ""))
-		if hflag != "" and GameState.has_flag(hflag):
+		if not _passes_visibility_rules(ex):
 			continue
 		_exits.append(ex)
 
@@ -579,14 +579,45 @@ func _start_cutscene(scene_id: String) -> void:
 	_cutscene.start_scene(scene_id, self)
 
 
+func _passes_visibility_rules(entry: Dictionary) -> bool:
+	var hflag := str(entry.get("hide_if_flag", ""))
+	if hflag != "" and GameState.has_flag(hflag):
+		return false
+	var rflag := str(entry.get("require_flag", ""))
+	if rflag != "" and not GameState.has_flag(rflag):
+		return false
+	var min_tier := GameState.safe_int(entry.get("min_tier", 0), 0)
+	if min_tier > 0 and GameState.keep_tier < min_tier:
+		return false
+	var req_rec := str(entry.get("require_recruited", ""))
+	if req_rec != "" and not GameState.is_recruited(req_rec):
+		return false
+	var hide_rec := str(entry.get("hide_if_recruited", ""))
+	if hide_rec != "" and GameState.is_recruited(hide_rec):
+		return false
+	return true
+
+
 func _on_cutscene_finished(action: Dictionary) -> void:
 	_emote_panel.visible = false
 	_emote_actor_id = ""
 	if action.is_empty():
+		# Refresh dynamic props/NPCs in case a companion was recruited or a sluice valve turned!
+		if _player_node != null:
+			var cur_p := _player_node.position
+			var cur_f := _player_facing
+			load_map(map_id, "default")
+			move_player_to(cur_p, cur_f)
 		return
 	var atype := str(action.get("type", ""))
 	if atype == "battle":
 		SceneRouter.go_to_battle(str(action.get("encounter_id", "")), map_id, _player_node.position)
+	elif atype == "duel":
+		SceneRouter.go_to_duel(str(action.get("duel_id", "")), map_id)
+	elif atype == "warroom":
+		SceneRouter.go_to_warroom(str(action.get("war_id", "")))
+	elif atype == "ending":
+		SceneRouter.go_to_ending()
 	elif atype == "map":
 		SceneRouter.go_to_overworld(str(action.get("map_id", "oakhaven_pier")), str(action.get("spawn_id", "default")))
 

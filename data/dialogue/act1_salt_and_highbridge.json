@@ -1,0 +1,454 @@
+{
+  "scenes": {
+    "intro_salt_pans": {
+      "id": "intro_salt_pans",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_neutral",
+          "side": "right",
+          "text": "Look at that standing water. Veren shut the lower weir and backed the whole canal straight into the Mire salt pans."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_stern",
+          "side": "right",
+          "text": "Three days of brackish floodwater will spoil the curing beds for a whole season. Half the coast preserves fish with Mire salt."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "See the three iron sluice wheels on the outer dikes? West, North, and East. If we crack all three, the central basin drains."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_determined",
+          "side": "right",
+          "text": "Watch the reeds too — I see three folks stranded on the dry limestone islands. Could be Mire workers or lock-hands."
+        },
+        {
+          "type": "set_flag",
+          "flag": "salt_pans_intro_seen",
+          "value": true
+        },
+        {
+          "type": "set_objective",
+          "text": "Open all three sluice valves (West, North, East) in the Salt Pans of Mire to drain the central basin."
+        }
+      ]
+    },
+    "salt_valve_a": {
+      "id": "salt_valve_a",
+      "steps": [
+        {
+          "type": "jump_if_flag",
+          "flag": "valve_a_open",
+          "scene": "salt_valve_already_open"
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "valve_turn"
+        },
+        {
+          "type": "shake",
+          "intensity": 4.0,
+          "duration": 0.25
+        },
+        {
+          "type": "set_flag",
+          "flag": "valve_a_open",
+          "value": true
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "West sluice wheel broke free! Hear that rush? The outer brine trench is already dropping two inches."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_neutral",
+          "side": "right",
+          "text": "One down. Crack the North and East wheels before the tide turns back in."
+        }
+      ]
+    },
+    "salt_valve_b": {
+      "id": "salt_valve_b",
+      "steps": [
+        {
+          "type": "jump_if_flag",
+          "flag": "valve_b_open",
+          "scene": "salt_valve_already_open"
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "valve_turn"
+        },
+        {
+          "type": "shake",
+          "intensity": 4.5,
+          "duration": 0.25
+        },
+        {
+          "type": "set_flag",
+          "flag": "valve_b_open",
+          "value": true
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "North valve is spinning clean! Wait — did you feel the stone dike shudder under our boots?"
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_determined",
+          "side": "right",
+          "text": "Something massive just rolled in the central basin. Whatever Veren dropped down there isn't happy about losing cover."
+        }
+      ]
+    },
+    "salt_valve_c": {
+      "id": "salt_valve_c",
+      "steps": [
+        {
+          "type": "jump_if_flag",
+          "flag": "valve_c_open",
+          "scene": "salt_valve_already_open"
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "valve_turn"
+        },
+        {
+          "type": "shake",
+          "intensity": 5.0,
+          "duration": 0.3
+        },
+        {
+          "type": "set_flag",
+          "flag": "valve_c_open",
+          "value": true
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "East valve is wide open! The central stone causeway is surfacing — check all three valves and clear the main basin!"
+        }
+      ]
+    },
+    "salt_valve_already_open": {
+      "id": "salt_valve_already_open",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_neutral",
+          "side": "left",
+          "text": "This brass sluice wheel is already latched wide open. Water's racing clean through the spillway."
+        }
+      ]
+    },
+    "event_salt_pans_boss": {
+      "id": "event_salt_pans_boss",
+      "steps": [
+        {
+          "type": "jump_if_all_flags",
+          "flags": [
+            "valve_a_open",
+            "valve_b_open",
+            "valve_c_open"
+          ],
+          "scene": "event_salt_pans_boss_ready"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_neutral",
+          "side": "left",
+          "text": "The central brine basin is still flooded waist-deep. We need to open all three outer sluice valves — West, North, and East — first."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_neutral",
+          "side": "right",
+          "text": "Once all three wheels are turning, the stone causeway will surface and we can haul whatever's blocking the culvert clear."
+        }
+      ]
+    },
+    "event_salt_pans_boss_ready": {
+      "id": "event_salt_pans_boss_ready",
+      "steps": [
+        {
+          "type": "shake",
+          "intensity": 8.0,
+          "duration": 0.35
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "hit_heavy"
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_stern",
+          "side": "right",
+          "text": "Gods above — that's the old Brine-Shell Matriarch! Veren's sunken chain-anchors got tangled straight across her shell!"
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_determined",
+          "side": "right",
+          "text": "No wonder she's thrashing the culvert walls! She's panicked and bleeding salt foam."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Aim for the iron links binding her shell, everyone — snap Veren's chains and drive her safely back toward deep water!"
+        },
+        {
+          "type": "start_battle",
+          "encounter_id": "salt_pans_boss"
+        }
+      ]
+    },
+    "after_salt_pans_boss": {
+      "id": "after_salt_pans_boss",
+      "steps": [
+        {
+          "type": "play_sfx",
+          "sfx": "bell_toll"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "The last iron shackle snapped clean. Look at her glide back through the sea-arch — she didn't even snap at the dike."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_warm",
+          "side": "right",
+          "text": "And listen to the pans draining! By tomorrow noon the salt-rakers can save the whole autumn crust."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_warm",
+          "side": "right",
+          "text": "That's two favors the Brine Coast won't forget. Ready to march east to Highbridge Market, Tomas?"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Ready. Nadia went up that bridge thinking Veren's pen was gentler than their halberds. Let's talk to her before she signs."
+        },
+        {
+          "type": "set_objective",
+          "text": "Travel east along Sluice-Gate Road into Highbridge Market."
+        }
+      ]
+    },
+    "intro_highbridge": {
+      "id": "intro_highbridge",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_neutral",
+          "side": "left",
+          "text": "Red Veren banners on every limestone arch. Half the flour booths are boarded up in broad daylight."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_stern",
+          "side": "right",
+          "text": "Look at the fishmongers' faces — nobody's shouting prices, nobody's laughing. A quiet market is a scared town."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_determined",
+          "side": "right",
+          "text": "There, up on the center bridge span. Nadia's standing beside Captain Henrik with a rolled wax charter under her arm."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Let's hear what Highbridge folk are saying along the quay first, then walk right up to that bridge."
+        },
+        {
+          "type": "set_flag",
+          "flag": "highbridge_intro_seen",
+          "value": true
+        },
+        {
+          "type": "set_objective",
+          "text": "Speak with Highbridge townsfolk and confront Nadia and Captain Henrik on the center span."
+        }
+      ]
+    },
+    "event_highbridge_duel": {
+      "id": "event_highbridge_duel",
+      "steps": [
+        {
+          "type": "face",
+          "actor": "nadia_bridge",
+          "dir": "left"
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "left",
+          "text": "Tomas... don't reach for your polearm. Please just listen for thirty seconds."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "left",
+          "text": "Margrave Aldric signed a winter grain guarantee this morning. Five hundred sacks for Oakhaven and Highbridge the hour the councils ratify."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Five hundred sacks of our own inland wheat, paid for with every lock-key on the coast? Look at the shuttered stalls behind you, Nadia."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_determined",
+          "side": "left",
+          "text": "I DO look at them! I also looked at the winter ledger in my father's study. Oakhaven has eleven days of flour left."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "left",
+          "text": "If Veren sends siege barges next week, shuttered stalls turn into burned roofs. I won't watch our neighbors die for pride."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "It isn't pride when you hand a tax-man the padlock to your pantry. Three coves already rallied at Bellwater Keep — we broke his roadblock and saved the salt pans!"
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "left",
+          "text": "Then you've already forced Aldric's hand. I'm riding with Captain Henrik to the Sluice Citadel to negotiate before a real army marches."
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "steel_draw"
+        },
+        {
+          "type": "emote",
+          "actor": "henrik_bridge",
+          "icon": "!"
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_stern",
+          "side": "right",
+          "text": "She asked for safe conduct, lock-keeper, and she has my word. You don't cross this bridge past my guard."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Then step out in front of your halberdiers, Captain. Just you and me on the center stones — no crossbows."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "Fair enough. Stand back, men! Let's see if Oakhaven's lock-apprentice fights as straight as he talks."
+        },
+        {
+          "type": "remove_party_member",
+          "hero_id": "nadia"
+        },
+        {
+          "type": "start_duel",
+          "duel_id": "duel_henrik_bridge"
+        }
+      ]
+    },
+    "after_duel_henrik": {
+      "id": "after_duel_henrik",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "Hmph... steady footwork, clean hook-parry, and you pulled the last blow off my collarbone. You've got real discipline, Tomas."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "left",
+          "text": "Tomas... I'm not your enemy. If Bellwater Keep can truly feed all three towns without Veren's crown, prove it before the Citadel bell rings."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Keep your eyes open inside that fortress, Nadia. When you see what Aldric really asks for, we'll be right outside the floodgate."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_stern",
+          "side": "right",
+          "text": "Let her ride, lad. She's stubborn as salted oak — she has to see Aldric's terms with her own eyes. Let's rally everyone at Bellwater Keep."
+        },
+        {
+          "type": "set_flag",
+          "flag": "henrik_respect_earned",
+          "value": true
+        },
+        {
+          "type": "set_objective",
+          "text": "Return to Bellwater Keep, unite the Eighteen of Bellwater, and assault The Sluice Citadel."
+        }
+      ]
+    }
+  }
+}

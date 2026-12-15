@@ -234,9 +234,41 @@ func _run_next_step() -> void:
 				AudioManager.play_music(str(step.get("music", "")), true)
 			"set_flag":
 				GameState.set_flag(str(step.get("flag", "")), step.get("value", true))
+			"recruit":
+				var rid := str(step.get("hero_id", ""))
+				if rid != "":
+					var add_act := GameState.is_truthy(step.get("add_to_party", true))
+					GameState.recruit_hero(rid, add_act)
+					AudioManager.play_sfx("recruit_fanfare")
+					var rname := str(DataRegistry.get_character(rid).get("name", rid))
+					GameState.add_journal("%s joined the Eighteen of Bellwater (%d / 18)." % [rname, GameState.recruited_roster.size()])
+			"remove_party_member":
+				GameState.remove_from_active(str(step.get("hero_id", "")))
+			"give_item":
+				GameState.add_item(str(step.get("item_id", "")), GameState.safe_int(step.get("qty", 1), 1))
+			"give_crowns":
+				GameState.crowns += GameState.safe_int(step.get("amount", 0), 0)
 			"set_objective":
 				GameState.objective_text = str(step.get("text", ""))
 				GameState.add_journal(GameState.objective_text)
+			"jump_if_flag":
+				if GameState.has_flag(str(step.get("flag", ""))):
+					var jsc := DataRegistry.get_dialogue(str(step.get("scene", "")))
+					if not jsc.is_empty():
+						_steps = jsc.get("steps", []).duplicate(true)
+						_step_idx = 0
+			"jump_if_all_flags":
+				var req_flags: Array = step.get("flags", [])
+				var all_ok := not req_flags.is_empty()
+				for rf in req_flags:
+					if not GameState.has_flag(str(rf)):
+						all_ok = false
+						break
+				if all_ok:
+					var asc := DataRegistry.get_dialogue(str(step.get("scene", "")))
+					if not asc.is_empty():
+						_steps = asc.get("steps", []).duplicate(true)
+						_step_idx = 0
 			"jump_scene":
 				var next_id := str(step.get("scene", ""))
 				var next_sc := DataRegistry.get_dialogue(next_id)
@@ -245,6 +277,18 @@ func _run_next_step() -> void:
 					_step_idx = 0
 			"start_battle":
 				_pending_action = {"type": "battle", "encounter_id": str(step.get("encounter_id", ""))}
+				_finish()
+				return
+			"start_duel":
+				_pending_action = {"type": "duel", "duel_id": str(step.get("duel_id", ""))}
+				_finish()
+				return
+			"start_warroom":
+				_pending_action = {"type": "warroom", "war_id": str(step.get("war_id", ""))}
+				_finish()
+				return
+			"show_ending":
+				_pending_action = {"type": "ending"}
 				_finish()
 				return
 			"transition_map":
@@ -298,6 +342,30 @@ func _on_choice_picked(opt: Dictionary) -> void:
 		}]
 		_step_idx = 0
 		_run_next_step()
+		return
+	elif act == "upgrade_weapons":
+		var umsg := GameState.upgrade_party_weapons(80)
+		AudioManager.play_sfx("hit_heavy")
+		_steps = [{"type": "say", "speaker": "Dario", "portrait": "dario_neutral", "side": "right", "text": umsg}]
+		_step_idx = 0
+		_run_next_step()
+		return
+	elif act == "buy_item":
+		var bmsg := GameState.buy_item(str(opt.get("item_id", "")), GameState.safe_int(opt.get("qty", 1), 1))
+		AudioManager.play_sfx("ui_confirm" if bmsg.begins_with("Bought") else "ui_cancel")
+		var spk := str(opt.get("speaker", "Farid"))
+		var port := str(opt.get("portrait", "farid_neutral"))
+		_steps = [{"type": "say", "speaker": spk, "portrait": port, "side": "right", "text": bmsg}]
+		_step_idx = 0
+		_run_next_step()
+		return
+	elif act == "travel":
+		_pending_action = {
+			"type": "map",
+			"map_id": str(opt.get("target_map", "oakhaven_pier")),
+			"spawn_id": str(opt.get("target_spawn", "default"))
+		}
+		_finish()
 		return
 	elif act == "close":
 		_finish()

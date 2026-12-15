@@ -8,6 +8,8 @@ var _transitioning: bool = false
 var pending_map_id: String = "oakhaven_pier"
 var pending_spawn_id: String = "default"
 var pending_encounter_id: String = ""
+var pending_duel_id: String = ""
+var pending_war_id: String = ""
 var pending_post_dialogue: String = ""
 var return_map_id: String = "oakhaven_pier"
 var return_pos: Vector2 = Vector2(520, 620)
@@ -41,6 +43,21 @@ func go_to_battle(encounter_id: String, ret_map: String, ret_pos: Vector2) -> vo
 	return_map_id = ret_map
 	return_pos = ret_pos
 	_transition("res://src/battle/BattleScene.tscn")
+
+
+func go_to_duel(duel_id: String, ret_map: String) -> void:
+	pending_duel_id = duel_id
+	return_map_id = ret_map
+	_transition("res://src/duel/DuelScene.tscn")
+
+
+func go_to_warroom(war_id: String) -> void:
+	pending_war_id = war_id
+	_transition("res://src/warroom/WarRoomScene.tscn")
+
+
+func go_to_ending() -> void:
+	_transition("res://src/ui/EndingScreen.tscn")
 
 
 func _transition(scene_path: String) -> void:

@@ -4,28 +4,10 @@
       "id": "tide_surge",
       "name": "Tide-Surge Seal",
       "element": "tide",
-      "description": "Channels canal current into a sweeping coastal strike.",
+      "description": "Channels canal current into sweeping coastal strikes.",
       "skills": [
-        {
-          "id": "ebb_lash",
-          "name": "Ebb Lash",
-          "sp_cost": 8,
-          "target": "single_enemy",
-          "power": 1.65,
-          "kind": "magic_damage",
-          "vfx": "water",
-          "desc": "Whips pressurized harbor current into one foe."
-        },
-        {
-          "id": "harbor_swell",
-          "name": "Harbor Swell",
-          "sp_cost": 16,
-          "target": "all_enemies",
-          "power": 1.25,
-          "kind": "magic_damage",
-          "vfx": "water",
-          "desc": "Sends a foaming tidal wave across every enemy."
-        }
+        {"id": "ebb_lash", "name": "Ebb Lash", "sp_cost": 8, "target": "single_enemy", "power": 1.65, "kind": "magic_damage", "vfx": "water", "desc": "Whips pressurized harbor current into one foe."},
+        {"id": "harbor_swell", "name": "Harbor Swell", "sp_cost": 16, "target": "all_enemies", "power": 1.30, "kind": "magic_damage", "vfx": "water", "desc": "Sends a foaming tidal wave across every enemy."}
       ]
     },
     "salt_ward": {
@@ -34,26 +16,8 @@
       "element": "wind",
       "description": "Wards allies with bracing sea-wind and keen ripostes.",
       "skills": [
-        {
-          "id": "gale_cut",
-          "name": "Gale Cut",
-          "sp_cost": 8,
-          "target": "single_enemy",
-          "power": 1.55,
-          "kind": "magic_damage",
-          "vfx": "wind",
-          "desc": "Slices a foe with a compressed salt-gale."
-        },
-        {
-          "id": "brine_aegis",
-          "name": "Brine Aegis",
-          "sp_cost": 12,
-          "target": "all_allies",
-          "power": 0.3,
-          "kind": "buff_def",
-          "vfx": "ward",
-          "desc": "Raises defense across the entire party for 3 turns."
-        }
+        {"id": "gale_cut", "name": "Gale Cut", "sp_cost": 8, "target": "single_enemy", "power": 1.55, "kind": "magic_damage", "vfx": "wind", "desc": "Slices a foe with a compressed salt-gale."},
+        {"id": "brine_aegis", "name": "Brine Aegis", "sp_cost": 12, "target": "all_allies", "power": 0.35, "kind": "buff_def", "vfx": "heal", "desc": "Raises defense across the entire party for 3 turns."}
       ]
     },
     "keel_brace": {
@@ -62,16 +26,7 @@
       "element": "stone",
       "description": "Anchors a fighter like oak timber against the tide.",
       "skills": [
-        {
-          "id": "anchor_slam",
-          "name": "Anchor Slam",
-          "sp_cost": 9,
-          "target": "single_enemy",
-          "power": 1.8,
-          "kind": "phys_skill",
-          "vfx": "heavy",
-          "desc": "Crushing downward blow that breaks enemy stance."
-        }
+        {"id": "anchor_slam", "name": "Anchor Slam", "sp_cost": 9, "target": "single_enemy", "power": 1.85, "kind": "phys_skill", "vfx": "heavy", "desc": "Crushing downward blow that breaks enemy stance."}
       ]
     },
     "hearth_balm": {
@@ -80,26 +35,48 @@
       "element": "hearth",
       "description": "Warms bruised bones with apothecary herbs and amber light.",
       "skills": [
-        {
-          "id": "rosemary_mend",
-          "name": "Rosemary Mend",
-          "sp_cost": 8,
-          "target": "single_ally",
-          "power": 58,
-          "kind": "heal",
-          "vfx": "heal",
-          "desc": "Restores warm vitality to one wounded companion."
-        },
-        {
-          "id": "lantern_warmth",
-          "name": "Lantern Warmth",
-          "sp_cost": 16,
-          "target": "all_allies",
-          "power": 40,
-          "kind": "heal",
-          "vfx": "heal",
-          "desc": "Mends every companion on the field."
-        }
+        {"id": "rosemary_mend", "name": "Rosemary Mend", "sp_cost": 8, "target": "single_ally", "power": 64, "kind": "heal", "vfx": "heal", "desc": "Restores warm vitality to one wounded companion."},
+        {"id": "lantern_warmth", "name": "Lantern Warmth", "sp_cost": 16, "target": "all_allies", "power": 46, "kind": "heal", "vfx": "heal", "desc": "Mends every companion on the field."}
+      ]
+    },
+    "forge_spark": {
+      "id": "forge_spark",
+      "name": "Forge-Spark Seal",
+      "element": "heavy",
+      "description": "Ignites white-hot smithy sparks along heavy iron blows.",
+      "skills": [
+        {"id": "anvil_crack", "name": "Anvil Crack", "sp_cost": 10, "target": "single_enemy", "power": 1.95, "kind": "phys_skill", "vfx": "heavy", "desc": "Shatters armor with a molten-hot hammer strike."},
+        {"id": "cinder_sweep", "name": "Cinder Sweep", "sp_cost": 16, "target": "all_enemies", "power": 1.35, "kind": "phys_skill", "vfx": "heavy", "desc": "Scatters glowing forge embers across every foe."}
+      ]
+    },
+    "gale_arrow": {
+      "id": "gale_arrow",
+      "name": "Gale-Feather Seal",
+      "element": "wind",
+      "description": "Bends marsh crosswinds around arrows and blades.",
+      "skills": [
+        {"id": "reed_piercer", "name": "Reed Piercer", "sp_cost": 9, "target": "single_enemy", "power": 1.80, "kind": "phys_skill", "vfx": "wind", "desc": "High-velocity wind-guided shot through guard."},
+        {"id": "squall_volley", "name": "Squall Volley", "sp_cost": 16, "target": "all_enemies", "power": 1.30, "kind": "phys_skill", "vfx": "wind", "desc": "Rains whistling shafts across the enemy line."}
+      ]
+    },
+    "bell_resonance": {
+      "id": "bell_resonance",
+      "name": "Bronze-Bell Seal",
+      "element": "tide",
+      "description": "Echoes Bellwater's bronze tide-bell to steady allies and shake foes.",
+      "skills": [
+        {"id": "tide_peal", "name": "Tide Peal", "sp_cost": 10, "target": "all_enemies", "power": 1.35, "kind": "magic_damage", "vfx": "water", "desc": "Resonant bronze shockwave rolling across all enemies."},
+        {"id": "vesper_choir", "name": "Vesper Choir", "sp_cost": 14, "target": "all_allies", "power": 52, "kind": "heal", "vfx": "heal", "desc": "Restores party vitality with clear abbey harmonics."}
+      ]
+    },
+    "iron_oath": {
+      "id": "iron_oath",
+      "name": "Iron-Oath Seal",
+      "element": "heavy",
+      "description": "Disciplined polearm doctrine honed along the Veren frontier.",
+      "skills": [
+        {"id": "warden_thrust", "name": "Warden's Thrust", "sp_cost": 11, "target": "single_enemy", "power": 2.05, "kind": "phys_skill", "vfx": "slash", "desc": "Precision partisan lunge breaking heavy formations."},
+        {"id": "shield_wall", "name": "Shield Wall", "sp_cost": 12, "target": "all_allies", "power": 0.40, "kind": "buff_def", "vfx": "heal", "desc": "Fortifies every companion against incoming strikes."}
       ]
     }
   },
@@ -111,7 +88,7 @@
       "sp_cost": 10,
       "target": "single_enemy",
       "power": 2.35,
-      "vfx": "pair_water",
+      "vfx": "water",
       "callout": "Low hook, high stone!",
       "desc": "Tomas snags the foe's footing with his boat-hook while Sera cracks a river stone dead-center."
     },
@@ -122,7 +99,7 @@
       "sp_cost": 12,
       "target": "all_enemies",
       "power": 1.75,
-      "vfx": "pair_heavy",
+      "vfx": "heavy",
       "callout": "Hold the pier together!",
       "desc": "Bram's maul shatters the enemy front while Tomas sweeps the whole line with his polearm."
     },
@@ -133,9 +110,65 @@
       "sp_cost": 10,
       "target": "single_enemy",
       "power": 2.45,
-      "vfx": "pair_wind",
+      "vfx": "wind",
       "callout": "Just like the old pier!",
       "desc": "Tomas vaults Nadia past the enemy guard for a flashing dual sabre-and-polearm strike."
+    },
+    "timber_and_iron": {
+      "id": "timber_and_iron",
+      "name": "Timber & Iron",
+      "partners": ["dario", "pietro"],
+      "sp_cost": 12,
+      "target": "single_enemy",
+      "power": 2.50,
+      "vfx": "heavy",
+      "callout": "Strike true on the grain!",
+      "desc": "Pietro's adze splits the shield while Dario drives his forging hammer straight through."
+    },
+    "crosswind_volley": {
+      "id": "crosswind_volley",
+      "name": "Crosswind Volley",
+      "partners": ["clara", "ines"],
+      "sp_cost": 12,
+      "target": "all_enemies",
+      "power": 1.85,
+      "vfx": "wind",
+      "callout": "Mark the range — loose!",
+      "desc": "Clara calls windage as she and Ines pepper the whole enemy line with bolts and ash arrows."
+    },
+    "hearth_and_bell": {
+      "id": "hearth_and_bell",
+      "name": "Hearth & Bell",
+      "partners": ["maren", "elena"],
+      "sp_cost": 14,
+      "target": "all_allies",
+      "power": 75,
+      "kind": "heal",
+      "vfx": "heal",
+      "callout": "Warm bread and clear bells!",
+      "desc": "Maren and Elena rally the whole squad, restoring rich vitality across all six heroes."
+    },
+    "open_locks": {
+      "id": "open_locks",
+      "name": "Open the Locks",
+      "partners": ["tomas", "henrik"],
+      "sp_cost": 14,
+      "target": "all_enemies",
+      "power": 2.10,
+      "vfx": "slash",
+      "callout": "Stand aside for the free coast!",
+      "desc": "Boat-hook and officer's partisan sweep in mirrored arcs across the battlefield."
+    },
+    "quayside_flash": {
+      "id": "quayside_flash",
+      "name": "Quayside Flash",
+      "partners": ["farid", "noemi"],
+      "sp_cost": 10,
+      "target": "single_enemy",
+      "power": 2.40,
+      "vfx": "wind",
+      "callout": "Watch the coin, miss the blade!",
+      "desc": "Farid draws the foe's eyes with his cutlass while Noemi flashes past with twin daggers."
     }
   }
 }

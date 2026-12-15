@@ -13,10 +13,7 @@
       "spd": 14,
       "exp": 28,
       "crowns": 22,
-      "ai": "front_strike",
-      "skills": [
-        {"name": "Halberd Check", "power": 1.25, "vfx": "slash"}
-      ]
+      "skills": [{"name": "Halberd Check", "power": 1.25, "vfx": "slash"}]
     },
     "veren_arbalest": {
       "id": "veren_arbalest",
@@ -31,10 +28,7 @@
       "spd": 19,
       "exp": 32,
       "crowns": 26,
-      "ai": "ranged_snipe",
-      "skills": [
-        {"name": "Quarrel Shot", "power": 1.3, "vfx": "wind"}
-      ]
+      "skills": [{"name": "Quarrel Shot", "power": 1.30, "vfx": "wind"}]
     },
     "harbor_mastiff": {
       "id": "harbor_mastiff",
@@ -49,9 +43,117 @@
       "spd": 21,
       "exp": 26,
       "crowns": 18,
-      "ai": "pack_rush",
+      "skills": [{"name": "Pinning Lunge", "power": 1.35, "vfx": "heavy"}]
+    },
+    "salt_crab": {
+      "id": "salt_crab",
+      "name": "Brine-Crust Snapper",
+      "short_name": "Snapper",
+      "sprite": "res://assets/art/sprites/enemy_salt_crab_battle.png",
+      "scale": 0.92,
+      "max_hp": 112,
+      "atk": 25,
+      "def": 18,
+      "mag": 10,
+      "spd": 13,
+      "exp": 42,
+      "crowns": 32,
+      "skills": [{"name": "Shell Clamp", "power": 1.35, "vfx": "heavy"}]
+    },
+    "marsh_heron": {
+      "id": "marsh_heron",
+      "name": "Mire Spear-Heron",
+      "short_name": "Heron",
+      "sprite": "res://assets/art/sprites/enemy_marsh_heron_battle.png",
+      "scale": 0.95,
+      "max_hp": 92,
+      "atk": 26,
+      "def": 11,
+      "mag": 14,
+      "spd": 24,
+      "exp": 40,
+      "crowns": 28,
+      "skills": [{"name": "Plunge Beak", "power": 1.35, "vfx": "wind"}]
+    },
+    "veren_lancer": {
+      "id": "veren_lancer",
+      "name": "Veren Canal Lancer",
+      "short_name": "Lancer",
+      "sprite": "res://assets/art/sprites/enemy_veren_lancer_battle.png",
+      "scale": 1.04,
+      "max_hp": 134,
+      "atk": 28,
+      "def": 18,
+      "mag": 10,
+      "spd": 17,
+      "exp": 52,
+      "crowns": 38,
+      "skills": [{"name": "Pike Wall", "power": 1.40, "vfx": "slash"}]
+    },
+    "veren_alchemist": {
+      "id": "veren_alchemist",
+      "name": "Veren Lamp-Sapper",
+      "short_name": "Sapper",
+      "sprite": "res://assets/art/sprites/enemy_veren_alchemist_battle.png",
+      "scale": 1.0,
+      "max_hp": 108,
+      "atk": 27,
+      "def": 13,
+      "mag": 24,
+      "spd": 21,
+      "exp": 56,
+      "crowns": 44,
+      "skills": [{"name": "Pitch Flask", "power": 1.45, "vfx": "heavy"}]
+    },
+    "citadel_knight": {
+      "id": "citadel_knight",
+      "name": "Margrave's Lock-Guard",
+      "short_name": "Lock-Guard",
+      "sprite": "res://assets/art/sprites/enemy_citadel_knight_battle.png",
+      "scale": 1.12,
+      "max_hp": 178,
+      "atk": 33,
+      "def": 22,
+      "mag": 14,
+      "spd": 18,
+      "exp": 75,
+      "crowns": 62,
+      "skills": [{"name": "Poleaxe Cleave", "power": 1.50, "vfx": "heavy"}]
+    },
+    "boss_brine_matriarch": {
+      "id": "boss_brine_matriarch",
+      "name": "The Brine-Shell Matriarch",
+      "short_name": "Matriarch",
+      "sprite": "res://assets/art/sprites/enemy_boss_brine_matriarch_battle.png",
+      "scale": 1.38,
+      "max_hp": 460,
+      "atk": 32,
+      "def": 19,
+      "mag": 22,
+      "spd": 16,
+      "exp": 180,
+      "crowns": 220,
       "skills": [
-        {"name": "Pinning Lunge", "power": 1.35, "vfx": "heavy"}
+        {"name": "Tidal Slam", "power": 1.45, "vfx": "water"},
+        {"name": "Chain Crush", "power": 1.55, "vfx": "heavy"}
+      ]
+    },
+    "boss_citadel_warden": {
+      "id": "boss_citadel_warden",
+      "name": "The Iron Sluice-Ram",
+      "short_name": "Sluice-Ram",
+      "sprite": "res://assets/art/sprites/enemy_boss_citadel_warden_battle.png",
+      "scale": 1.38,
+      "max_hp": 580,
+      "atk": 36,
+      "def": 22,
+      "mag": 20,
+      "spd": 15,
+      "exp": 260,
+      "crowns": 300,
+      "skills": [
+        {"name": "Bronze Battering Charge", "power": 1.55, "vfx": "heavy"},
+        {"name": "Boiler Vent", "power": 1.40, "vfx": "water"}
       ]
     }
   },
@@ -70,6 +172,76 @@
       "victory_flag": "oakhaven_skirmish_won",
       "victory_text": "Veren's toll-guard retreated up the causeway.",
       "post_dialogue": "after_oakhaven_skirmish"
+    },
+    "sluice_road_patrol": {
+      "id": "sluice_road_patrol",
+      "title": "Olive Ridge Roadblock",
+      "backdrop": "res://assets/art/backdrops/battle_sluice_road.png",
+      "music": "battle_brine",
+      "can_flee": false,
+      "enemies": [
+        {"id": "veren_levy", "slot": 0},
+        {"id": "veren_lancer", "slot": 1},
+        {"id": "veren_arbalest", "slot": 3}
+      ],
+      "victory_flag": "sluice_road_cleared",
+      "victory_text": "The roadblock scattered and Pietro's timber wagon is free!",
+      "post_dialogue": "after_sluice_road_patrol"
+    },
+    "salt_pans_skirmish": {
+      "id": "salt_pans_skirmish",
+      "title": "Salt-Marsh Crossing",
+      "backdrop": "res://assets/art/backdrops/battle_salt_pans.png",
+      "music": "battle_brine",
+      "can_flee": true,
+      "enemies": [
+        {"id": "salt_crab", "slot": 0},
+        {"id": "marsh_heron", "slot": 1},
+        {"id": "marsh_heron", "slot": 3}
+      ],
+      "victory_flag": "salt_pans_patrol_won",
+      "victory_text": "The marsh creatures retreated into the shallow pools."
+    },
+    "salt_pans_boss": {
+      "id": "salt_pans_boss",
+      "title": "Guardian of the Flooded Sluice",
+      "backdrop": "res://assets/art/backdrops/battle_salt_pans.png",
+      "music": "boss_leviathan",
+      "can_flee": false,
+      "enemies": [
+        {"id": "boss_brine_matriarch", "slot": 0}
+      ],
+      "victory_flag": "salt_pans_boss_won",
+      "victory_text": "The ancient chains snapped! The Brine-Shell Matriarch sank peacefully back into the deep channel.",
+      "post_dialogue": "after_salt_pans_boss"
+    },
+    "citadel_gate_clash": {
+      "id": "citadel_gate_clash",
+      "title": "Assault on the Sluice Gatehouse",
+      "backdrop": "res://assets/art/backdrops/battle_sluice_citadel.png",
+      "music": "battle_brine",
+      "can_flee": false,
+      "enemies": [
+        {"id": "citadel_knight", "slot": 0},
+        {"id": "veren_lancer", "slot": 1},
+        {"id": "veren_alchemist", "slot": 3}
+      ],
+      "victory_flag": "citadel_outer_gate_won",
+      "victory_text": "The outer sluice parapet belongs to Bellwater!"
+    },
+    "citadel_ram_boss": {
+      "id": "citadel_ram_boss",
+      "title": "The Iron Sluice-Ram",
+      "backdrop": "res://assets/art/backdrops/battle_sluice_citadel.png",
+      "music": "boss_leviathan",
+      "can_flee": false,
+      "enemies": [
+        {"id": "boss_citadel_warden", "slot": 0},
+        {"id": "veren_alchemist", "slot": 3}
+      ],
+      "victory_flag": "citadel_ram_won",
+      "victory_text": "The Iron Sluice-Ram ground to a halt, opening the high walkway above the floodgates!",
+      "post_dialogue": "before_nadia_duel"
     }
   }
 }

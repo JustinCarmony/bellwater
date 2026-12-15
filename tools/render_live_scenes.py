@@ -168,7 +168,15 @@ def composite_shot(json_path: Path) -> Path:
         itype = it.get("type", "")
         mod = it.get("modulate", [1.0, 1.0, 1.0, 1.0])
 
-        if itype == "sprite2d":
+        if itype == "line2d":
+            pts = [tuple(int(round(v)) for v in p) for p in it.get("points", [])]
+            if len(pts) >= 2:
+                col = rgba_tuple(it.get("color", [0.8, 0.6, 0.2, 1.0]), mod)
+                ov = Image.new("RGBA", (vw, vh), (0, 0, 0, 0))
+                dr = ImageDraw.Draw(ov)
+                dr.line(pts, fill=col, width=max(1, int(round(float(it.get("width", 3.0))))))
+                canvas.alpha_composite(ov, (0, 0))
+        elif itype == "sprite2d":
             tex = get_tex(it.get("texture", ""))
             if tex is None:
                 continue

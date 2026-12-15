@@ -93,6 +93,15 @@
       "radius": 82,
       "dialogue_id": "opening_confrontation",
       "hide_if_flag": "oakhaven_skirmish_won"
+    },
+    {
+      "id": "east_to_sluice_road",
+      "label": "Head East to Sluice-Gate Road",
+      "pos": [1890, 540],
+      "radius": 92,
+      "target_map": "sluice_road",
+      "target_spawn": "from_oakhaven",
+      "require_flag": "oakhaven_skirmish_won"
     }
   ],
   "on_enter_cutscene": {

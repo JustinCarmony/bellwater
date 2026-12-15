@@ -1,0 +1,38 @@
+{
+  "id": "sluice_citadel",
+  "name": "The Sluice Citadel",
+  "subtitle": "Twin Floodgates of the Brine Coast",
+  "music": "sluice_citadel",
+  "actor_scale": 1.10,
+  "ground_texture": "res://assets/art/maps/sluice_citadel_ground.png",
+  "map_size": [2048, 1152],
+  "walk_bounds": [340, 260, 1780, 960],
+  "ambient": {
+    "tint": [0.98, 0.94, 0.90, 1.0],
+    "particles": "sunlit_sea_mist"
+  },
+  "spawns": {
+    "default": [575, 815, "up"],
+    "from_highbridge": [575, 815, "up"],
+    "after_battle": [565, 675, "right"],
+    "after_duel": [865, 345, "up"]
+  },
+  "colliders": [],
+  "props": [
+    {"id": "cit_banner_1", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [485, 595], "scale": 0.72, "shadow_scale": [0.5, 0.3]},
+    {"id": "cit_banner_2", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [1415, 560], "scale": 0.70, "shadow_scale": [0.5, 0.3]},
+    {"id": "cit_valve", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [745, 675], "scale": 0.68, "shadow_scale": [0.7, 0.35]}
+  ],
+  "npcs": [
+    {"id": "henrik_citadel", "name": "Captain Henrik", "sprite": "res://assets/art/sprites/henrik_overworld.png", "pos": [525, 765], "facing": "right", "dialogue_id": "recruit_henrik_citadel", "hide_if_recruited": "henrik"},
+    {"id": "nadia_walkway", "name": "Nadia", "sprite": "res://assets/art/sprites/nadia_overworld.png", "pos": [665, 675], "facing": "left", "dialogue_id": "event_citadel_climax", "hide_if_flag": "duel_nadia_won"},
+    {"id": "aldric_gate", "name": "Margrave Aldric", "sprite": "res://assets/art/sprites/aldric_overworld.png", "pos": [855, 360], "facing": "down", "dialogue_id": "event_final_council"}
+  ],
+  "exits": [
+    {"id": "south_highbridge", "label": "Fall Back to Highbridge Market", "pos": [585, 920], "radius": 84, "target_map": "highbridge_market", "target_spawn": "from_citadel"}
+  ],
+  "on_enter_cutscene": {
+    "flag_not_set": "citadel_intro_seen",
+    "dialogue_id": "intro_sluice_citadel"
+  }
+}

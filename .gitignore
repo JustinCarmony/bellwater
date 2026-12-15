@@ -5,6 +5,7 @@ screenshots/
 tools/audio/midi2wav
 tools/audio/*.wav
 tools/audio/*.mid
+tools/audio/build_tmp/
 __pycache__/
 *.pyc
 .DS_Store

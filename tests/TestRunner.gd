@@ -118,19 +118,32 @@ func _test_battle_combat_correctness() -> void:
 	_assert(int(bs._get_live_hero_by_id("sera")["sp"]) == sera_sp_before, "Pair Art refuses to spend SP when partner is KO'd")
 	tomas_unit["hp"] = int(tomas_unit["max_hp"])
 
-	# 3. Guard persists across round boundary until guarding hero's own next turn
+	# 3. Guard persists across round wrap AND expires once Bram's own turn begins
 	var bram_unit: Dictionary = bs._get_live_hero_by_id("bram")
 	bram_unit["guarding"] = true
 	bs._start_next_round()
 	_assert(bool(bram_unit["guarding"]), "Slow hero Bram retains Guard across round wrap until his own turn")
+	bs._turn_queue.assign([bram_unit])
+	bs._advance_turn()
+	_assert(not bool(bram_unit["guarding"]), "Guard expires cleanly when Bram's own next turn starts")
 
-	# 4. Active ring z_index sits above backdrop (-10 < -2)
+	# 4. Active ring z_index sits above backdrop (-10 < -2) & altered time_scale resets on exit
 	_assert(bs._backdrop.z_index < bs._active_ring.z_index, "ActiveTurnRing renders above BattleBackdrop")
-
+	Engine.time_scale = 0.08
 	bs.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_assert(absf(Engine.time_scale - 1.0) < 0.001, "Engine.time_scale clean after BattleScene exit")
+	_assert(absf(Engine.time_scale - 1.0) < 0.001, "Engine.time_scale restored from 0.08 -> 1.0 on BattleScene exit")
+
+	# 5. Full 18-companion roster, Keep Tier 1->2->3 evolution, Duels, War-Room, and Ending mount cleanly
+	_assert(DataRegistry.characters.size() == 18, "All 18 Companions defined in characters.json")
+	_assert(DataRegistry.duels.size() >= 2, "Both 1v1 Duels defined")
+	_assert(DataRegistry.war_battles.size() >= 2, "Both Tabletop War-Room Battles defined")
+	GameState.new_game()
+	for cid in DataRegistry.characters.keys():
+		GameState.recruit_hero(str(cid), false)
+	_assert(GameState.recruited_roster.size() == 18, "All 18 Companions recruit cleanly")
+	_assert(GameState.keep_tier == 3, "Bellwater Keep evolves to Tier 3 at >=13 recruits")
 
 
 func _test_scene_mount_and_orphan_audit() -> void:
@@ -139,14 +152,21 @@ func _test_scene_mount_and_orphan_audit() -> void:
 		"res://src/ui/TitleScreen.tscn",
 		"res://src/overworld/OverworldScene.tscn",
 		"res://src/battle/BattleScene.tscn",
-		"res://src/ui/PauseMenu.tscn"
+		"res://src/duel/DuelScene.tscn",
+		"res://src/warroom/WarRoomScene.tscn",
+		"res://src/ui/PauseMenu.tscn",
+		"res://src/ui/EndingScreen.tscn"
 	]
+	var map_cycle := ["oakhaven_pier", "oakhaven_inn", "sluice_road", "bellwater_keep", "bellwater_hall", "salt_pans", "highbridge_market", "sluice_citadel"]
 	for cycle in range(3):
 		for spath in paths:
 			GameState.new_game()
-			GameState.set_flag("opening_pier_seen", true)
-			SceneRouter.pending_map_id = "oakhaven_pier" if cycle % 2 == 0 else "oakhaven_inn"
-			SceneRouter.pending_encounter_id = "oakhaven_lock_skirmish"
+			for flag_s in ["opening_pier_seen", "sluice_road_intro_seen", "bellwater_keep_arrived", "salt_pans_intro_seen", "highbridge_intro_seen", "citadel_intro_seen"]:
+				GameState.set_flag(flag_s, true)
+			SceneRouter.pending_map_id = map_cycle[cycle % map_cycle.size()]
+			SceneRouter.pending_encounter_id = "salt_pans_boss" if cycle == 1 else "oakhaven_lock_skirmish"
+			SceneRouter.pending_duel_id = "duel_nadia_walkway" if cycle == 1 else "duel_henrik_bridge"
+			SceneRouter.pending_war_id = "war_sluice_harbor" if cycle == 1 else "war_causeway_defense"
 			var ps: PackedScene = load(spath) as PackedScene
 			var inst: Node = ps.instantiate()
 			get_tree().root.add_child(inst)
@@ -155,6 +175,21 @@ func _test_scene_mount_and_orphan_audit() -> void:
 			inst.queue_free()
 			await get_tree().process_frame
 			await get_tree().process_frame
+
+	# Live mount audit of ALL 8 maps!
+	for mid in map_cycle:
+		GameState.new_game()
+		for flag_s in ["opening_pier_seen", "sluice_road_intro_seen", "bellwater_keep_arrived", "salt_pans_intro_seen", "highbridge_intro_seen", "citadel_intro_seen"]:
+			GameState.set_flag(flag_s, true)
+		SceneRouter.pending_map_id = mid
+		var ow_ps: PackedScene = load("res://src/overworld/OverworldScene.tscn") as PackedScene
+		var ow: Node = ow_ps.instantiate()
+		get_tree().root.add_child(ow)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		ow.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
 
 	var after := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	print("MEMORY_ORPHAN_AUDIT: %d -> %d" % [baseline, after])

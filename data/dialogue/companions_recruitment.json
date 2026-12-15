@@ -1,0 +1,538 @@
+{
+  "scenes": {
+    "recruit_maren_keep": {
+      "id": "recruit_maren_keep",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Maren",
+          "portrait": "maren_neutral",
+          "side": "right",
+          "text": "If you're turning Bellwater Keep into a shelter for the coast, someone has to keep salt pork and rosemary bread on the table."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "The abbey hearth hasn't had a proper cook in years, Maren. Glad to have you with us."
+        },
+        {
+          "type": "say",
+          "speaker": "Maren",
+          "portrait": "maren_neutral",
+          "side": "right",
+          "text": "Just make sure Bram stops sneaking crusts before supper. Count me in, Tomas!"
+        },
+        {
+          "type": "recruit",
+          "hero_id": "maren",
+          "add_to_party": true
+        }
+      ]
+    },
+    "recruit_pietro": {
+      "id": "recruit_pietro",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_neutral",
+          "side": "right",
+          "text": "Blasted Veren toll-men cracked my wheel-hub trying to commandeer seasoned cedar planks! Are you the Oakhaven lad rallying Bellwater Keep?"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "That's me. Veren's chained the locks, and we need boats fast enough to slip grain past their patrol barges."
+        },
+        {
+          "type": "choice",
+          "prompt": "What do you tell Pietro?",
+          "options": [
+            {
+              "label": "Bring your tools to Bellwater — the dry-dock is yours.",
+              "next_scene": "recruit_pietro_yes"
+            },
+            {
+              "label": "Keep your timber off the road until dusk.",
+              "action": "close"
+            }
+          ]
+        }
+      ]
+    },
+    "recruit_pietro_yes": {
+      "id": "recruit_pietro_yes",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_determined",
+          "side": "right",
+          "text": "Now you're talking! Give me Bellwater's slipway and two barrels of pine pitch, and I'll build you a sloop that laughs at Veren oars."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_warm",
+          "side": "right",
+          "text": "Just build the helm-bench wide enough for a proper sailor this time, Pietro!"
+        },
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_neutral",
+          "side": "right",
+          "text": "Hah! Still complaining about my trim, Bram? Meet me at Bellwater Pier!"
+        },
+        {
+          "type": "recruit",
+          "hero_id": "pietro",
+          "add_to_party": true
+        }
+      ]
+    },
+    "recruit_clara": {
+      "id": "recruit_clara",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Clara",
+          "portrait": "clara_neutral",
+          "side": "right",
+          "text": "Courage without tide-charts gets honest sailors drowned on the shoals, Tomas. I spent six years mapping every sound along this cape."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "There's a broad oak table inside the Abbey Hall collecting dust. Make it our war-room, Clara."
+        },
+        {
+          "type": "say",
+          "speaker": "Clara",
+          "portrait": "clara_determined",
+          "side": "right",
+          "text": "Gladly. Bring me rumors from every cove and I'll show you exactly where Veren's blockade can crack."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "clara",
+          "add_to_party": true
+        }
+      ]
+    },
+    "recruit_dario": {
+      "id": "recruit_dario",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_neutral",
+          "side": "right",
+          "text": "Veren's quartermaster marched into my shop Monday and ordered forty heavy padlock chains for Oakhaven's canals."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_determined",
+          "side": "right",
+          "text": "I threw my anvil on a pack-mule at midnight instead. My hammer makes plow-irons and ship-bolts, not harbor shackles."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Bellwater Keep has an old stone hearth in the east yard waiting for bellows. Fire it up for the free coast, Dario."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_determined",
+          "side": "right",
+          "text": "Done! Bring your crew by my forge at the Keep whenever you want fresh steel tempered."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "dario",
+          "add_to_party": true
+        }
+      ]
+    },
+    "recruit_goran": {
+      "id": "recruit_goran",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "right",
+          "text": "Heard Bellwater Keep's east sea-wall is shedding mortar into the tide. Breaks a mason's heart seeing good coastal limestone go to waste."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "We need steady hands and straight walls more than war-cries, Goran. Come shore up the abbey steps with us."
+        },
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_determined",
+          "side": "right",
+          "text": "Give me lime, sand, and a hot pot of Maren's stew. Those battlements will outlast three Margraves."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "goran",
+          "add_to_party": true
+        }
+      ]
+    },
+    "recruit_elena": {
+      "id": "recruit_elena",
+      "steps": [
+        {
+          "type": "jump_if_flag",
+          "flag": "elena_recruited",
+          "scene": "elena_keep_chat"
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_neutral",
+          "side": "right",
+          "text": "I've rung Bellwater's bronze tide-bell alone for four winters so fishing skiffs could find the channel in fog."
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_determined",
+          "side": "right",
+          "text": "My mother used to say the abbey belonged to whichever harbor needed shelter most. Tonight, that's all three towns."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "We'll take good care of these stones, Elena — and we'd be honored to have your tide-chime at our side."
+        },
+        {
+          "type": "set_flag",
+          "flag": "elena_recruited",
+          "value": true
+        },
+        {
+          "type": "recruit",
+          "hero_id": "elena",
+          "add_to_party": false
+        },
+        {
+          "type": "recruit",
+          "hero_id": "maren",
+          "add_to_party": false
+        }
+      ]
+    },
+    "elena_keep_chat": {
+      "id": "elena_keep_chat",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_neutral",
+          "side": "right",
+          "text": "Listen to the courtyard, Tomas — hammers on iron, bread in the oven, sails snapping. The bronze bell rings warmer when the abbey is alive."
+        }
+      ]
+    },
+    "recruit_ines": {
+      "id": "recruit_ines",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_neutral",
+          "side": "right",
+          "text": "You lot are splashing loud enough on these dikes to scatter every marsh-heron from Mire to Oakhaven. Fighting Veren's blockade?"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Cracking the three sluice valves before brackish water ruins the curing beds. We could use eyes that know every dry shoal."
+        },
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_determined",
+          "side": "right",
+          "text": "My yew bow's strung and I know every Veren watch-post on the reeds. Point me at the dry ground, lock-keeper."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "ines",
+          "add_to_party": false
+        }
+      ]
+    },
+    "recruit_matteo": {
+      "id": "recruit_matteo",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_neutral",
+          "side": "right",
+          "text": "Hold on — don't swing that boat-hook! I ripped Veren's toll-patch off my coat last night."
+        },
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_neutral",
+          "side": "right",
+          "text": "The inland bailiff told our squad to torch the Mire salt sheds if the elders refused the ten-crown writ. I signed on to guard bridges, not burn livelihoods."
+        },
+        {
+          "type": "choice",
+          "prompt": "What do you say to Matteo?",
+          "options": [
+            {
+              "label": "Anyone who refuses to burn bread is welcome at Bellwater.",
+              "next_scene": "recruit_matteo_yes"
+            },
+            {
+              "label": "Stay clear of the roads until the canal settles.",
+              "action": "close"
+            }
+          ]
+        }
+      ]
+    },
+    "recruit_matteo_yes": {
+      "id": "recruit_matteo_yes",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_determined",
+          "side": "right",
+          "text": "Thank you, Tomas. I know every Veren lantern signal between Highbridge and the Citadel — give me the Bellwater watch-tower."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "matteo",
+          "add_to_party": false
+        }
+      ]
+    },
+    "recruit_lukas": {
+      "id": "recruit_lukas",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_neutral",
+          "side": "right",
+          "text": "Those inland soldiers jammed oak wedges straight into the brass counterweights! One more spring tide and the whole brick culvert cracks!"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Sounds like you know these locks better than my uncle did. Come back to Bellwater Keep with us, Lukas — we'll need a real engineer at the Citadel."
+        },
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_determined",
+          "side": "right",
+          "text": "Music to my ears! Hand me my brass spanner and let's undo what heavy boots broke."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "lukas",
+          "add_to_party": false
+        }
+      ]
+    },
+    "recruit_rosa": {
+      "id": "recruit_rosa",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_neutral",
+          "side": "right",
+          "text": "Ten crowns a hull just to ferry Highbridge flour across our own river? My olive press sat dry all week while bakers scraped empty bins."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "We've opened a free harbor at Bellwater Keep, Rosa. Help us feed the coastal watch and we'll reopen every lock from Oakhaven to the Citadel."
+        },
+        {
+          "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_determined",
+          "side": "right",
+          "text": "Grab my ash staff and my cedar bread-peel. Nobody fights straight on an empty stomach while Rosa has yeast!"
+        },
+        {
+          "type": "recruit",
+          "hero_id": "rosa",
+          "add_to_party": false
+        }
+      ]
+    },
+    "recruit_farid": {
+      "id": "recruit_farid",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_neutral",
+          "side": "right",
+          "text": "Monopolies ruin spice margins, sour the olive trade, and put armed idiots at every bridge arch. Hearing whispers of a free quay at Bellwater?"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Zero Veren tariffs, open ledger, fair harbor watch. Pitch your striped awning in our courtyard, Farid."
+        },
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_determined",
+          "side": "right",
+          "text": "Now that's a civilized business proposition! My cutlass, my scales, and my best salves are yours — at a very reasonable discount."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "farid",
+          "add_to_party": false
+        }
+      ]
+    },
+    "recruit_tessa": {
+      "id": "recruit_tessa",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_neutral",
+          "side": "right",
+          "text": "Six bruised ribs and two split knuckles stitched since Tuesday — all from Veren halberd butts on the bridge steps. Taking wounded at Bellwater?"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Always. And there's a sunlit limestone terrace beside the cloister begging for rosemary and sage beds if you'll join us, Tessa."
+        },
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_determined",
+          "side": "right",
+          "text": "Pack my herb-satchel and sling-cord. Somebody has to keep you reckless lot patched together until this treaty's done."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "tessa",
+          "add_to_party": false
+        }
+      ]
+    },
+    "recruit_noemi": {
+      "id": "recruit_noemi",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_neutral",
+          "side": "right",
+          "text": "Need a pilot who can slip a flat-bottom skiff under Veren lantern-barges in dead coastal fog? I've been waiting all month for someone to push back."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Tie up at Bellwater Keep's pier, Noemi. With your skiff linking all three coves, Veren can never isolate one town again."
+        },
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_determined",
+          "side": "right",
+          "text": "Consider it done! Find me on Bellwater's pier anytime you want a fast crossing anywhere along the coast."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "noemi",
+          "add_to_party": false
+        }
+      ]
+    },
+    "recruit_henrik_citadel": {
+      "id": "recruit_henrik_citadel",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "Easy, Tomas. My Veren cloak is folded on the wall behind me. I resigned my commission twenty minutes ago."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_neutral",
+          "side": "left",
+          "text": "What happened inside the gatehouse, Captain?"
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_stern",
+          "side": "right",
+          "text": "The Margrave's council drafted an order to seal the winter floodgates until Oakhaven kneels. I swore to hold trade roads open — not starve harbor children."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Nadia's still up on that walkway trying to talk him down. Walk through the arch beside us, Henrik."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "You fought with honor on Highbridge Span, Tomas. Today my partisan stands with the Brine Coast."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "henrik",
+          "add_to_party": true
+        }
+      ]
+    }
+  }
+}

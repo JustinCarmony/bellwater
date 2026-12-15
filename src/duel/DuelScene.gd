@@ -1,0 +1,523 @@
+extends Control
+## DuelScene — Dramatic Suikoden-Spirited 1v1 Duels with Spoken Human Tells,
+## Strike / Guard / Break triangle (zero immersion-breaking tutorial walls!),
+## Animated Clashes, Hit-Stop, Watercolor Slash VFX, and Dynamic Camera Punch.
+
+var duel_id: String = "duel_henrik_bridge"
+var duel_data: Dictionary = {}
+
+var _backdrop: TextureRect
+var _arena: Node2D
+var _vfx_layer: Node2D
+var _tomas_node: Node2D
+var _tomas_sp: Sprite2D
+var _rival_node: Node2D
+var _rival_sp: Sprite2D
+
+var _tomas_hp: int = 100
+var _tomas_max_hp: int = 100
+var _rival_hp: int = 100
+var _rival_max_hp: int = 100
+var _round_idx: int = 0
+var _current_intent: String = "strike"  # strike | guard | break
+var _awaiting_choice: bool = false
+var _finished: bool = false
+var _anim_t: float = 0.0
+var _shake_amp: float = 0.0
+
+var _tomas_hp_bar: ProgressBar
+var _tomas_hp_lbl: Label
+var _rival_name_lbl: Label
+var _rival_hp_bar: ProgressBar
+var _rival_hp_lbl: Label
+var _tell_portrait: TextureRect
+var _tell_speaker: Label
+var _tell_text: Label
+var _clash_banner: Label
+var _cmd_buttons: Array[Button] = []
+var _result_overlay: Control
+var _result_title: Label
+var _result_body: Label
+
+
+func _ready() -> void:
+	if SceneRouter.pending_duel_id != "":
+		duel_id = SceneRouter.pending_duel_id
+	duel_data = DataRegistry.get_duel(duel_id)
+	if duel_data.is_empty():
+		duel_data = _fallback_duel()
+
+	_tomas_max_hp = GameState.safe_int(duel_data.get("player_hp", 120), 120)
+	_tomas_hp = _tomas_max_hp
+	_rival_max_hp = GameState.safe_int(duel_data.get("rival_hp", 110), 110)
+	_rival_hp = _rival_max_hp
+
+	_build_arena()
+	_build_hud()
+	get_viewport().size_changed.connect(_layout_fighters)
+	_layout_fighters()
+
+	var m := str(duel_data.get("music", "duel_honor"))
+	if m != "":
+		AudioManager.play_music(m, true)
+	AudioManager.play_sfx("steel_draw")
+	_prepare_round()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+func _fallback_duel() -> Dictionary:
+	return {
+		"id": "duel_henrik_bridge",
+		"title": "Duel on Highbridge Span",
+		"backdrop": "res://assets/art/backdrops/duel_highbridge.png",
+		"music": "duel_honor",
+		"rival_id": "henrik",
+		"rival_name": "Captain Henrik",
+		"rival_sprite": "res://assets/art/sprites/henrik_battle.png",
+		"rival_portrait_prefix": "res://assets/art/portraits/%s" % "henrik",
+		"player_hp": 120,
+		"rival_hp": 110,
+		"victory_flag": "duel_henrik_won",
+		"post_dialogue": "after_duel_henrik",
+		"tells": [
+			{"intent": "strike", "expr": "stern", "line": "Keep your footing, apprentice — I'm driving straight through!"},
+			{"intent": "guard", "expr": "neutral", "line": "Come on, then. Show me what Oakhaven taught you."},
+			{"intent": "break", "expr": "stern", "line": "Drop that high stance before I wrench the polearm from your hands!"}
+		]
+	}
+
+
+func _build_arena() -> void:
+	_backdrop = TextureRect.new()
+	_backdrop.name = "DuelBackdrop"
+	_backdrop.z_index = -10
+	_backdrop.texture = ThemeHelper.load_tex(str(duel_data.get("backdrop", "res://assets/art/backdrops/duel_highbridge.png")))
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
+
+	_arena = Node2D.new()
+	_arena.name = "DuelArena"
+	add_child(_arena)
+
+	var shadow_tex := ThemeHelper.load_tex("res://assets/ui/shadow_ellipse.png")
+
+	# Tomas (Right side, facing left)
+	_tomas_node = Node2D.new()
+	_tomas_node.name = "DuelistTomas"
+	_arena.add_child(_tomas_node)
+	if shadow_tex != null:
+		var sh1 := Sprite2D.new()
+		sh1.texture = shadow_tex
+		sh1.scale = Vector2(1.4, 0.72)
+		sh1.position = Vector2(0, 8)
+		sh1.z_index = -1
+		_tomas_node.add_child(sh1)
+	_tomas_sp = Sprite2D.new()
+	_tomas_sp.name = "TomasSprite"
+	_tomas_sp.texture = ThemeHelper.load_tex("res://assets/art/sprites/tomas_battle.png")
+	_tomas_sp.hframes = 3
+	_tomas_sp.vframes = 2
+	_tomas_sp.frame = 0
+	_tomas_sp.scale = Vector2(1.22, 1.22)
+	_tomas_sp.offset = Vector2(0, -96)
+	_tomas_node.add_child(_tomas_sp)
+
+	# Rival (Left side, flipped right to face Tomas!)
+	_rival_node = Node2D.new()
+	_rival_node.name = "DuelistRival"
+	_arena.add_child(_rival_node)
+	if shadow_tex != null:
+		var sh2 := Sprite2D.new()
+		sh2.texture = shadow_tex
+		sh2.scale = Vector2(1.4, 0.72)
+		sh2.position = Vector2(0, 8)
+		sh2.z_index = -1
+		_rival_node.add_child(sh2)
+	_rival_sp = Sprite2D.new()
+	_rival_sp.name = "RivalSprite"
+	_rival_sp.texture = ThemeHelper.load_tex(str(duel_data.get("rival_sprite", "res://assets/art/sprites/henrik_battle.png")))
+	_rival_sp.hframes = 3
+	_rival_sp.vframes = 2
+	_rival_sp.frame = 0
+	_rival_sp.flip_h = true
+	_rival_sp.scale = Vector2(1.22, 1.22)
+	_rival_sp.offset = Vector2(0, -96)
+	_rival_node.add_child(_rival_sp)
+
+	_vfx_layer = Node2D.new()
+	_vfx_layer.name = "DuelVFX"
+	_vfx_layer.z_index = 40
+	add_child(_vfx_layer)
+
+
+func _build_hud() -> void:
+	var hud_layer := CanvasLayer.new()
+	hud_layer.name = "DuelHUDLayer"
+	hud_layer.layer = 10
+	add_child(hud_layer)
+
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud_layer.add_child(root)
+
+	# Top Twin Vitality Bars + Clash Banner
+	var top_m := MarginContainer.new()
+	top_m.anchor_left = 0.0
+	top_m.anchor_right = 1.0
+	top_m.offset_top = 14
+	top_m.offset_bottom = 86
+	top_m.add_theme_constant_override("margin_left", 28)
+	top_m.add_theme_constant_override("margin_right", 28)
+	root.add_child(top_m)
+
+	var top_hb := HBoxContainer.new()
+	top_hb.add_theme_constant_override("separation", 18)
+	top_m.add_child(top_hb)
+
+	# Rival HP Plaque (Left)
+	var rp := PanelContainer.new()
+	rp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rp.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(10, 14))
+	top_hb.add_child(rp)
+	var rvb := VBoxContainer.new()
+	rvb.add_theme_constant_override("separation", 4)
+	rp.add_child(rvb)
+	var rh := HBoxContainer.new()
+	rvb.add_child(rh)
+	_rival_name_lbl = Label.new()
+	_rival_name_lbl.text = str(duel_data.get("rival_name", "Rival"))
+	_rival_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ThemeHelper.style_label(_rival_name_lbl, 20, ThemeHelper.INK_DARK, "display")
+	rh.add_child(_rival_name_lbl)
+	_rival_hp_lbl = Label.new()
+	ThemeHelper.style_label(_rival_hp_lbl, 17, ThemeHelper.TERRACOTTA, "bold")
+	rh.add_child(_rival_hp_lbl)
+	_rival_hp_bar = _make_hp_bar(ThemeHelper.TERRACOTTA, _rival_max_hp)
+	rvb.add_child(_rival_hp_bar)
+
+	# Center Clash Banner
+	var cp := PanelContainer.new()
+	cp.custom_minimum_size = Vector2(280, 0)
+	cp.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(10))
+	top_hb.add_child(cp)
+	_clash_banner = Label.new()
+	_clash_banner.text = str(duel_data.get("title", "1v1 Duel"))
+	_clash_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clash_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ThemeHelper.style_label(_clash_banner, 18, ThemeHelper.CREAM_TEXT, "display")
+	cp.add_child(_clash_banner)
+
+	# Tomas HP Plaque (Right)
+	var tp := PanelContainer.new()
+	tp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tp.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(10, 14))
+	top_hb.add_child(tp)
+	var tvb := VBoxContainer.new()
+	tvb.add_theme_constant_override("separation", 4)
+	tp.add_child(tvb)
+	var th := HBoxContainer.new()
+	tvb.add_child(th)
+	var tnl := Label.new()
+	tnl.text = "Tomas"
+	tnl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ThemeHelper.style_label(tnl, 20, ThemeHelper.INK_DARK, "display")
+	th.add_child(tnl)
+	_tomas_hp_lbl = Label.new()
+	ThemeHelper.style_label(_tomas_hp_lbl, 17, ThemeHelper.OLIVE_HP, "bold")
+	th.add_child(_tomas_hp_lbl)
+	_tomas_hp_bar = _make_hp_bar(ThemeHelper.OLIVE_HP, _tomas_max_hp)
+	tvb.add_child(_tomas_hp_bar)
+
+	# Bottom Tray: Left = Rival Spoken Tell (Portrait + Line), Right = 3 Clean Stance Buttons
+	var bot_p := PanelContainer.new()
+	bot_p.name = "DuelBottomTray"
+	bot_p.anchor_left = 0.03
+	bot_p.anchor_right = 0.97
+	bot_p.anchor_top = 1.0
+	bot_p.anchor_bottom = 1.0
+	bot_p.offset_top = -176
+	bot_p.offset_bottom = -16
+	bot_p.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(12))
+	root.add_child(bot_p)
+
+	var bhb := HBoxContainer.new()
+	bhb.add_theme_constant_override("separation", 14)
+	bot_p.add_child(bhb)
+
+	# Spoken Tell Parchment Card
+	var tell_card := PanelContainer.new()
+	tell_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tell_card.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(12, 16))
+	bhb.add_child(tell_card)
+
+	var thb := HBoxContainer.new()
+	thb.add_theme_constant_override("separation", 14)
+	tell_card.add_child(thb)
+
+	_tell_portrait = TextureRect.new()
+	_tell_portrait.custom_minimum_size = Vector2(110, 110)
+	_tell_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tell_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	thb.add_child(_tell_portrait)
+
+	var tell_vb := VBoxContainer.new()
+	tell_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tell_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	tell_vb.add_theme_constant_override("separation", 4)
+	thb.add_child(tell_vb)
+
+	_tell_speaker = Label.new()
+	ThemeHelper.style_label(_tell_speaker, 17, ThemeHelper.TERRACOTTA, "display")
+	tell_vb.add_child(_tell_speaker)
+
+	_tell_text = Label.new()
+	_tell_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeHelper.style_label(_tell_text, 22, ThemeHelper.INK_DARK, "italic")
+	tell_vb.add_child(_tell_text)
+
+	# 3 Tactile Duel Commands (Strike / Defend / Break) — zero bloated prose walls!
+	var cmd_wrap := PanelContainer.new()
+	cmd_wrap.custom_minimum_size = Vector2(360, 0)
+	cmd_wrap.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(10, 14))
+	bhb.add_child(cmd_wrap)
+
+	var cmd_vb := VBoxContainer.new()
+	cmd_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	cmd_vb.add_theme_constant_override("separation", 8)
+	cmd_wrap.add_child(cmd_vb)
+
+	_cmd_buttons.clear()
+	for spec in [
+		["strike", "Strike  (Press Forward)"],
+		["guard", "Defend  (Parry & Counter)"],
+		["break", "Wild Break  (Shatter Guard)"]
+	]:
+		var act_id: String = spec[0]
+		var b := Button.new()
+		b.name = "DuelBtn_" + act_id
+		b.text = spec[1]
+		b.custom_minimum_size = Vector2(320, 36)
+		ThemeHelper.style_button(b, 17, true)
+		b.pressed.connect(func(): _on_pick_stance(act_id))
+		cmd_vb.add_child(b)
+		_cmd_buttons.append(b)
+
+	# End Result Overlay
+	var res_layer := CanvasLayer.new()
+	res_layer.layer = 20
+	add_child(res_layer)
+	_result_overlay = Control.new()
+	_result_overlay.visible = false
+	_result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	res_layer.add_child(_result_overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(0.10, 0.07, 0.05, 0.62)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_overlay.add_child(dim)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_result_overlay.add_child(cc)
+	var rp_box := PanelContainer.new()
+	rp_box.custom_minimum_size = Vector2(500, 250)
+	rp_box.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(20, 24))
+	cc.add_child(rp_box)
+	var rv := VBoxContainer.new()
+	rv.add_theme_constant_override("separation", 16)
+	rp_box.add_child(rv)
+	_result_title = Label.new()
+	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ThemeHelper.style_label(_result_title, 34, ThemeHelper.INK_DARK, "display")
+	rv.add_child(_result_title)
+	_result_body = Label.new()
+	_result_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeHelper.style_label(_result_body, 20, ThemeHelper.INK_DARK, "body")
+	rv.add_child(_result_body)
+	var cont_b := Button.new()
+	cont_b.text = "Continue"
+	cont_b.custom_minimum_size = Vector2(200, 44)
+	cont_b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ThemeHelper.style_button(cont_b, 20, true)
+	cont_b.pressed.connect(_on_finish_duel)
+	rv.add_child(cont_b)
+
+	_refresh_bars()
+
+
+func _make_hp_bar(col: Color, max_v: int) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = Vector2(0, 14)
+	b.show_percentage = false
+	b.max_value = float(max_v)
+	b.value = float(max_v)
+	b.add_theme_stylebox_override("background", ThemeHelper.make_bar_style(col, true))
+	b.add_theme_stylebox_override("fill", ThemeHelper.make_bar_style(col, false))
+	return b
+
+
+func _layout_fighters() -> void:
+	var vp := get_viewport_rect().size
+	if vp.x < 100.0:
+		vp = Vector2(1280, 720)
+	var ground_y := vp.y - 210.0
+	_rival_node.position = Vector2(vp.x * 0.34, ground_y)
+	_tomas_node.position = Vector2(vp.x * 0.66, ground_y)
+
+
+func _refresh_bars() -> void:
+	_tomas_hp_bar.value = float(_tomas_hp)
+	_tomas_hp_lbl.text = "%d / %d" % [_tomas_hp, _tomas_max_hp]
+	_rival_hp_bar.value = float(_rival_hp)
+	_rival_hp_lbl.text = "%d / %d" % [_rival_hp, _rival_max_hp]
+
+
+func _prepare_round() -> void:
+	var tells: Array = duel_data.get("tells", [])
+	if tells.is_empty():
+		return
+	var tell: Dictionary = tells[_round_idx % tells.size()]
+	_current_intent = str(tell.get("intent", "strike"))
+	var expr := str(tell.get("expr", "neutral"))
+	var pref := str(duel_data.get("rival_portrait_prefix", "res://assets/art/portraits/%s" % "henrik"))
+	_tell_portrait.texture = ThemeHelper.load_tex("%s_%s.png" % [pref, expr])
+	_tell_speaker.text = str(duel_data.get("rival_name", "Rival")).to_upper()
+	_tell_text.text = "\"%s\"" % str(tell.get("line", ""))
+
+	# Subtle posture cue on rival sprite!
+	match _current_intent:
+		"strike":
+			_rival_sp.frame = 0
+		"guard":
+			_rival_sp.frame = 1
+		"break":
+			_rival_sp.frame = 3
+
+	_awaiting_choice = true
+	for b in _cmd_buttons:
+		b.disabled = false
+	if _cmd_buttons.size() > 0:
+		_cmd_buttons[0].grab_focus()
+
+
+func _on_pick_stance(player_choice: String) -> void:
+	if not _awaiting_choice or _finished:
+		return
+	_awaiting_choice = false
+	for b in _cmd_buttons:
+		b.disabled = true
+	AudioManager.play_sfx("ui_confirm")
+
+	# Suikoden 1v1 triangle: Strike beats Break, Defend counters Strike, Break shatters Defend!
+	var p_dmg := 0
+	var r_dmg := 0
+	var verdict := ""
+	if player_choice == "strike" and _current_intent == "break":
+		r_dmg = 34
+		verdict = "Tomas interrupts the wild lunge!"
+	elif player_choice == "guard" and _current_intent == "strike":
+		r_dmg = 28
+		verdict = "Clean parry — Tomas counters!"
+	elif player_choice == "break" and _current_intent == "guard":
+		r_dmg = 38
+		verdict = "Tomas shatters the guard!"
+	elif player_choice == _current_intent:
+		p_dmg = 12
+		r_dmg = 14
+		verdict = "Steel rings against steel!"
+	else:
+		p_dmg = 28
+		verdict = "%s reads Tomas's stance!" % str(duel_data.get("rival_name", "Rival"))
+
+	_clash_banner.text = verdict
+	await _animate_clash(p_dmg, r_dmg)
+
+	_tomas_hp = maxi(0, _tomas_hp - p_dmg)
+	_rival_hp = maxi(0, _rival_hp - r_dmg)
+	_refresh_bars()
+
+	if _rival_hp <= 0:
+		_finished = true
+		var vflag := str(duel_data.get("victory_flag", ""))
+		if vflag != "":
+			GameState.set_flag(vflag, true)
+		AudioManager.play_sfx("victory_chime")
+		_tomas_sp.frame = 5
+		_result_title.text = "DUEL WON"
+		_result_body.text = str(duel_data.get("victory_summary", "Tomas held his ground and won respect."))
+		_result_overlay.visible = true
+	elif _tomas_hp <= 0:
+		_finished = true
+		_result_title.text = "STANCE BROKEN"
+		_result_body.text = "Tomas was driven back. Steady your breath and face the span again."
+		_result_overlay.visible = true
+	else:
+		_round_idx += 1
+		_prepare_round()
+
+
+func _animate_clash(p_dmg: int, r_dmg: int) -> void:
+	_tomas_sp.frame = 2
+	_rival_sp.frame = 2
+	if DisplayServer.get_name() == "headless":
+		return
+	var mid_x := get_viewport_rect().size.x * 0.5
+	var t_home := _tomas_node.position
+	var r_home := _rival_node.position
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_tomas_node, "position:x", mid_x + 56.0, 0.14).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(_rival_node, "position:x", mid_x - 56.0, 0.14).set_trans(Tween.TRANS_QUAD)
+	await tw.finished
+
+	AudioManager.play_sfx("hit_heavy" if (r_dmg >= 30 or p_dmg >= 25) else "hit_slash")
+	_shake_amp = 10.0
+	var vfx := Sprite2D.new()
+	vfx.texture = ThemeHelper.load_tex("res://assets/art/vfx/vfx_slash.png")
+	vfx.position = Vector2(mid_x, t_home.y - 104.0)
+	vfx.scale = Vector2(0.92, 0.92)
+	_vfx_layer.add_child(vfx)
+	if r_dmg > 0:
+		_rival_sp.frame = 4
+	if p_dmg > 0:
+		_tomas_sp.frame = 4
+
+	Engine.time_scale = 0.08
+	await get_tree().create_timer(0.06, true, false, true).timeout
+	Engine.time_scale = 1.0
+	await get_tree().create_timer(0.22).timeout
+	vfx.queue_free()
+
+	var tw2 := create_tween()
+	tw2.set_parallel(true)
+	tw2.tween_property(_tomas_node, "position", t_home, 0.18).set_trans(Tween.TRANS_QUAD)
+	tw2.tween_property(_rival_node, "position", r_home, 0.18).set_trans(Tween.TRANS_QUAD)
+	await tw2.finished
+	_tomas_sp.frame = 0
+	_rival_sp.frame = 0
+
+
+func _on_finish_duel() -> void:
+	AudioManager.play_sfx("ui_confirm")
+	if _rival_hp <= 0:
+		var post := str(duel_data.get("post_dialogue", ""))
+		var ret_map := str(duel_data.get("return_map", SceneRouter.return_map_id))
+		SceneRouter.go_to_overworld(ret_map, "after_duel", post)
+	else:
+		SceneRouter.go_to_duel(duel_id, SceneRouter.return_map_id)
+
+
+func _process(delta: float) -> void:
+	_anim_t += delta
+	if _awaiting_choice:
+		var f := int(_anim_t * 2.0) % 2
+		_tomas_sp.frame = f
+	if _shake_amp > 0.1:
+		_arena.position = Vector2(randf_range(-_shake_amp, _shake_amp), randf_range(-_shake_amp, _shake_amp))
+		_shake_amp = maxf(0.0, _shake_amp - delta * 28.0)
+	else:
+		_arena.position = Vector2.ZERO

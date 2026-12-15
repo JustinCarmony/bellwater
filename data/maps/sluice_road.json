@@ -1,0 +1,83 @@
+{
+  "id": "sluice_road",
+  "name": "Sluice-Gate Road",
+  "subtitle": "Olive Terraces & Aqueduct Causeway",
+  "music": "sluice_road",
+  "actor_scale": 1.12,
+  "ground_texture": "res://assets/art/maps/sluice_road_ground.png",
+  "map_size": [2048, 1152],
+  "walk_bounds": [80, 220, 1968, 960],
+  "walk_polygons": [
+    [[80, 620], [1860, 260], [1960, 420], [1460, 740], [1480, 950], [1180, 950], [1160, 720], [80, 860]]
+  ],
+  "ambient": {
+    "tint": [1.0, 0.98, 0.93, 1.0],
+    "particles": "sunlit_sea_mist"
+  },
+  "spawns": {
+    "default": [230, 710, "right"],
+    "from_oakhaven": [230, 710, "right"],
+    "from_keep": [1335, 865, "up"],
+    "from_salt_pans": [680, 495, "down"],
+    "from_highbridge": [1820, 345, "left"],
+    "after_battle": [1540, 425, "right"]
+  },
+  "colliders": [
+    {"name": "lumber_cart_col", "rect": [550, 565, 165, 65]}
+  ],
+  "props": [
+    {"id": "cart_pietro", "texture": "res://assets/art/props/lumber_cart.png", "pos": [635, 635], "scale": 0.78, "shadow_scale": [1.4, 0.6]},
+    {"id": "olive_r1", "texture": "res://assets/art/props/olive_tree.png", "pos": [290, 560], "scale": 0.88, "shadow_scale": [1.3, 0.65]},
+    {"id": "olive_r2", "texture": "res://assets/art/props/olive_tree.png", "pos": [1510, 290], "scale": 0.86, "shadow_scale": [1.3, 0.65]},
+    {"id": "crates_dario", "texture": "res://assets/art/props/crates_barrels.png", "pos": [1085, 485], "scale": 0.58, "shadow_scale": [0.78, 0.38]},
+    {"id": "veren_road_banner", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [1675, 365], "scale": 0.72, "shadow_scale": [0.55, 0.3], "hide_if_flag": "sluice_road_cleared"}
+  ],
+  "npcs": [
+    {
+      "id": "pietro",
+      "name": "Pietro",
+      "sprite": "res://assets/art/sprites/pietro_overworld.png",
+      "pos": [765, 635],
+      "facing": "left",
+      "dialogue_id": "recruit_pietro",
+      "hide_if_recruited": "pietro"
+    },
+    {
+      "id": "dario",
+      "name": "Dario",
+      "sprite": "res://assets/art/sprites/dario_overworld.png",
+      "pos": [1175, 495],
+      "facing": "down",
+      "dialogue_id": "recruit_dario",
+      "hide_if_recruited": "dario"
+    },
+    {
+      "id": "goran",
+      "name": "Goran",
+      "sprite": "res://assets/art/sprites/goran_overworld.png",
+      "pos": [1465, 455],
+      "facing": "left",
+      "dialogue_id": "recruit_goran",
+      "hide_if_recruited": "goran"
+    },
+    {
+      "id": "veren_patrol",
+      "name": "Veren Toll-Guard",
+      "sprite": "res://assets/art/sprites/henrik_overworld.png",
+      "pos": [1635, 385],
+      "facing": "left",
+      "dialogue_id": "event_sluice_road_patrol",
+      "hide_if_flag": "sluice_road_cleared"
+    }
+  ],
+  "exits": [
+    {"id": "west_oakhaven", "label": "Return West to Oakhaven Pier", "pos": [135, 725], "radius": 84, "target_map": "oakhaven_pier", "target_spawn": "after_battle"},
+    {"id": "south_bellwater", "label": "Cross Bridge to Bellwater Keep", "pos": [1335, 915], "radius": 88, "target_map": "bellwater_keep", "target_spawn": "from_road"},
+    {"id": "north_salt_pans", "label": "Take Aqueduct Path to Salt Pans of Mire", "pos": [700, 460], "radius": 82, "target_map": "salt_pans", "target_spawn": "from_road"},
+    {"id": "east_highbridge", "label": "Continue East to Highbridge Market", "pos": [1895, 330], "radius": 92, "target_map": "highbridge_market", "target_spawn": "from_road", "require_flag": "sluice_road_cleared"}
+  ],
+  "on_enter_cutscene": {
+    "flag_not_set": "sluice_road_intro_seen",
+    "dialogue_id": "intro_sluice_road"
+  }
+}

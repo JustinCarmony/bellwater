@@ -125,7 +125,60 @@ func recruit_hero(cid: String, add_to_active: bool = true) -> void:
 		}
 	if add_to_active and not active_party.has(cid) and active_party.size() < 6:
 		active_party.append(cid)
+	recalculate_keep_tier()
 	state_changed.emit()
+
+
+func recalculate_keep_tier() -> void:
+	var n := recruited_roster.size()
+	if n >= 13:
+		keep_tier = 3
+	elif n >= 7:
+		keep_tier = 2
+	else:
+		keep_tier = 1
+
+
+func is_recruited(cid: String) -> bool:
+	return recruited_roster.has(cid)
+
+
+func remove_from_active(cid: String) -> void:
+	if cid == "tomas":
+		return
+	active_party.erase(cid)
+	state_changed.emit()
+
+
+func toggle_active_member(cid: String) -> String:
+	if cid == "tomas":
+		return "Tomas must lead the active squad."
+	if not recruited_roster.has(cid):
+		return ""
+	if active_party.has(cid):
+		if active_party.size() <= 1:
+			return "Keep at least one companion active."
+		active_party.erase(cid)
+		state_changed.emit()
+		return "Moved %s to Bellwater Keep reserve." % str(DataRegistry.get_character(cid).get("name", cid))
+	else:
+		if active_party.size() >= 6:
+			return "Active squad is full (6/6). Move someone to reserve first."
+		active_party.append(cid)
+		state_changed.emit()
+		return "Added %s to active squad." % str(DataRegistry.get_character(cid).get("name", cid))
+
+
+func upgrade_party_weapons(cost: int = 80) -> String:
+	if crowns < cost:
+		return "Need %d Crowns for Dario's forge tempering." % cost
+	crowns -= cost
+	for cid in active_party:
+		if hero_state.has(cid):
+			hero_state[cid]["atk"] = safe_int(hero_state[cid]["atk"], 20) + 4
+	set_flag("weapons_tempered_count", safe_int(flags.get("weapons_tempered_count", 0), 0) + 1)
+	state_changed.emit()
+	return "Dario tempered every active companion's weapon (+4 ATK)!"
 
 
 func get_hero(cid: String) -> Dictionary:
@@ -138,6 +191,31 @@ func toggle_hero_row(cid: String) -> void:
 	var cur := str(hero_state[cid].get("row", "front"))
 	hero_state[cid]["row"] = "back" if cur == "front" else "front"
 	state_changed.emit()
+
+
+func equip_seal(cid: String, seal_id: String) -> String:
+	if not hero_state.has(cid):
+		return ""
+	var sdef := DataRegistry.get_seal(seal_id)
+	if sdef.is_empty():
+		return ""
+	hero_state[cid]["seal_id"] = seal_id
+	state_changed.emit()
+	return "%s attuned to %s." % [str(DataRegistry.get_character(cid).get("name", cid)), str(sdef.get("name", seal_id))]
+
+
+func buy_item(item_id: String, qty: int = 1) -> String:
+	var idef := DataRegistry.get_item(item_id)
+	if idef.is_empty() or qty <= 0:
+		return "That supply is out of stock."
+	var unit_cost := safe_int(idef.get("price", 20), 20)
+	var total := unit_cost * qty
+	if crowns < total:
+		return "Need %d Crowns for %s (you have %d)." % [total, str(idef.get("name", item_id)), crowns]
+	crowns -= total
+	add_item(item_id, qty)
+	state_changed.emit()
+	return "Bought %dx %s for %d Crowns." % [qty, str(idef.get("name", item_id)), total]
 
 
 func set_flag(flag_name: String, val: Variant = true) -> void:

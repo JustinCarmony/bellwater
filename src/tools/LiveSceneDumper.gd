@@ -31,6 +31,20 @@ func _run_all() -> void:
 		{"name": "06_battle_pair_art_16x10", "vp": Vector2i(1280, 800), "kind": "pair_art"},
 		{"name": "07_pause_party_720p", "vp": Vector2i(1280, 720), "kind": "pause_party"},
 		{"name": "07_pause_party_16x10", "vp": Vector2i(1280, 800), "kind": "pause_party"},
+		{"name": "07b_pause_6hero_720p", "vp": Vector2i(1280, 720), "kind": "pause_6hero"},
+		{"name": "08_bellwater_keep_tier3_720p", "vp": Vector2i(1280, 720), "kind": "keep_tier3"},
+		{"name": "09_bellwater_hall_720p", "vp": Vector2i(1280, 720), "kind": "bellwater_hall"},
+		{"name": "10_salt_pans_720p", "vp": Vector2i(1280, 720), "kind": "salt_pans"},
+		{"name": "11_boss_matriarch_6hero_720p", "vp": Vector2i(1280, 720), "kind": "boss_matriarch"},
+		{"name": "11_boss_matriarch_6hero_16x10", "vp": Vector2i(1280, 800), "kind": "boss_matriarch"},
+		{"name": "12_duel_nadia_720p", "vp": Vector2i(1280, 720), "kind": "duel_nadia"},
+		{"name": "12_duel_nadia_16x10", "vp": Vector2i(1280, 800), "kind": "duel_nadia"},
+		{"name": "13_warroom_table_720p", "vp": Vector2i(1280, 720), "kind": "warroom"},
+		{"name": "13_warroom_table_16x10", "vp": Vector2i(1280, 800), "kind": "warroom"},
+		{"name": "14_highbridge_market_720p", "vp": Vector2i(1280, 720), "kind": "highbridge"},
+		{"name": "15_sluice_citadel_720p", "vp": Vector2i(1280, 720), "kind": "citadel"},
+		{"name": "16_ending_compact_720p", "vp": Vector2i(1280, 720), "kind": "ending"},
+		{"name": "16_ending_compact_16x10", "vp": Vector2i(1280, 800), "kind": "ending"},
 	]
 
 	for s in shots:
@@ -72,6 +86,60 @@ func _capture_shot(spec: Dictionary) -> void:
 			SceneRouter.pending_map_id = "oakhaven_pier"
 			SceneRouter.pending_spawn_id = "default"
 			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"pause_6hero":
+			GameState.recruit_hero("dario", true)
+			GameState.recruit_hero("clara", true)
+			GameState.recruit_hero("pietro", false)
+			GameState.recruit_hero("rosa", false)
+			GameState.recruit_hero("farid", false)
+			SceneRouter.pending_map_id = "bellwater_keep"
+			SceneRouter.pending_spawn_id = "default"
+			GameState.set_flag("bellwater_keep_arrived", true)
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"keep_tier3":
+			for cid in ["maren", "pietro", "clara", "dario", "ines", "matteo", "rosa", "lukas", "elena", "farid", "tessa", "goran", "noemi"]:
+				GameState.recruit_hero(cid, false)
+			GameState.set_flag("bellwater_keep_arrived", true)
+			SceneRouter.pending_map_id = "bellwater_keep"
+			SceneRouter.pending_spawn_id = "default"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"bellwater_hall":
+			for cid in ["maren", "clara", "lukas", "elena", "noemi"]:
+				GameState.recruit_hero(cid, false)
+			SceneRouter.pending_map_id = "bellwater_hall"
+			SceneRouter.pending_spawn_id = "default"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"salt_pans":
+			GameState.set_flag("salt_pans_intro_seen", true)
+			SceneRouter.pending_map_id = "salt_pans"
+			SceneRouter.pending_spawn_id = "after_battle"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"boss_matriarch":
+			GameState.recruit_hero("dario", true)
+			GameState.recruit_hero("clara", true)
+			SceneRouter.pending_encounter_id = "salt_pans_boss"
+			scene_node = (load("res://src/battle/BattleScene.tscn") as PackedScene).instantiate()
+		"duel_nadia":
+			SceneRouter.pending_duel_id = "duel_nadia_walkway"
+			scene_node = (load("res://src/duel/DuelScene.tscn") as PackedScene).instantiate()
+		"warroom":
+			SceneRouter.pending_war_id = "war_causeway_defense"
+			scene_node = (load("res://src/warroom/WarRoomScene.tscn") as PackedScene).instantiate()
+		"highbridge":
+			GameState.set_flag("highbridge_intro_seen", true)
+			SceneRouter.pending_map_id = "highbridge_market"
+			SceneRouter.pending_spawn_id = "after_duel"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"citadel":
+			GameState.set_flag("citadel_intro_seen", true)
+			SceneRouter.pending_map_id = "sluice_citadel"
+			SceneRouter.pending_spawn_id = "after_battle"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"ending":
+			for cid in ["maren", "pietro", "clara", "dario", "ines", "matteo", "rosa", "lukas", "elena", "farid", "tessa", "goran", "noemi", "henrik"]:
+				GameState.recruit_hero(cid, false)
+			GameState.set_flag("duel_nadia_won", true)
+			scene_node = (load("res://src/ui/EndingScreen.tscn") as PackedScene).instantiate()
 
 	get_tree().root.add_child(scene_node)
 	for _i in range(5):
@@ -85,8 +153,9 @@ func _capture_shot(spec: Dictionary) -> void:
 		pass
 	elif kind == "pair_art":
 		scene_node.show_live_pair_art_preview()
-	elif kind == "pause_party":
-		scene_node.move_player_to(Vector2(1140, 560), "right")
+	elif kind == "pause_party" or kind == "pause_6hero":
+		if kind == "pause_party":
+			scene_node.move_player_to(Vector2(1140, 560), "right")
 		scene_node._open_pause_menu()
 
 	for _i in range(4):
@@ -128,7 +197,7 @@ func _serialize_tree(scene_root: Node, vp: Vector2i) -> Dictionary:
 
 	var items: Array = []
 	var order_counter := [0]
-	_walk_node(scene_root, items, order_counter, 0, false, false, cam_center, vp, has_cam)
+	_walk_node(scene_root, items, order_counter, 0, 0, false, false, cam_center, vp, has_cam)
 	return {
 		"has_camera": has_cam,
 		"camera_center": [cam_center.x, cam_center.y],
@@ -189,13 +258,19 @@ func _serialize_stylebox(sb: StyleBox) -> Dictionary:
 	return {}
 
 
-func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, in_ysort: bool, ysort_root_y: Variant, cam_center: Vector2, vp: Vector2i, has_cam: bool) -> void:
+func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, parent_z: int, in_ysort: bool, ysort_root_y: Variant, cam_center: Vector2, vp: Vector2i, has_cam: bool) -> void:
 	if node is CanvasItem and not (node as CanvasItem).visible:
 		return
 	if node is CanvasLayer:
 		if not (node as CanvasLayer).visible:
 			return
 		canvas_layer = (node as CanvasLayer).layer
+		parent_z = 0
+
+	var eff_z := parent_z
+	if node is CanvasItem:
+		var ci := node as CanvasItem
+		eff_z = (parent_z + ci.z_index) if ci.z_as_relative else ci.z_index
 
 	var next_ysort := in_ysort
 	var next_sort_y: Variant = ysort_root_y
@@ -210,7 +285,28 @@ func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, in_ys
 	var is_screen_space := (canvas_layer > 0) or (not has_cam)
 	var cam_off := Vector2.ZERO if is_screen_space else (Vector2(vp.x * 0.5, vp.y * 0.5) - cam_center)
 
-	if node is Sprite2D:
+	if node is Line2D:
+		var ln := node as Line2D
+		var pts: Array = []
+		for pt in ln.points:
+			var gp := ln.to_global(pt) + cam_off
+			pts.append([gp.x, gp.y])
+		if pts.size() >= 2:
+			items.append({
+				"type": "line2d",
+				"name": ln.name,
+				"order": order[0],
+				"layer": canvas_layer,
+				"z": eff_z,
+				"in_ysort": false,
+				"sort_y": 0.0,
+				"points": pts,
+				"width": ln.width,
+				"color": _col_to_arr(ln.default_color),
+				"modulate": _col_to_arr(ln.modulate)
+			})
+			order[0] += 1
+	elif node is Sprite2D:
 		var sp := node as Sprite2D
 		var tp := _tex_path(sp.texture)
 		if tp != "":
@@ -222,7 +318,7 @@ func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, in_ys
 				"name": sp.name,
 				"order": order[0],
 				"layer": canvas_layer,
-				"z": sp.z_index,
+				"z": eff_z,
 				"in_ysort": in_ysort,
 				"sort_y": float(next_sort_y) if typeof(next_sort_y) != TYPE_BOOL else sp.global_position.y,
 				"texture": tp,
@@ -247,7 +343,7 @@ func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, in_ys
 			"name": c.name,
 			"order": order[0],
 			"layer": canvas_layer,
-			"z": c.z_index,
+			"z": eff_z,
 			"in_ysort": false,
 			"sort_y": 0.0,
 			"rect": [r.position.x, r.position.y, r.size.x, r.size.y],
@@ -310,4 +406,4 @@ func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, in_ys
 				order[0] += 1
 
 	for ch in node.get_children():
-		_walk_node(ch, items, order, canvas_layer, next_ysort, next_sort_y, cam_center, vp, has_cam)
+		_walk_node(ch, items, order, canvas_layer, eff_z, next_ysort, next_sort_y, cam_center, vp, has_cam)

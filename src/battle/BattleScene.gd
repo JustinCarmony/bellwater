@@ -523,11 +523,12 @@ func _spawn_combatants() -> void:
 		sp.offset = Vector2(0, -104)
 		node.add_child(sp)
 
-		# Parchment-and-wood framed enemy plaque with name + HP bar (ZERO programmer-art flat red strips!)
+		# Parchment-and-wood framed enemy plaque with name + HP bar (always above claws/legs!)
 		var plaque := PanelContainer.new()
 		plaque.name = "EnemyPlaque"
-		plaque.position = Vector2(-58, 12)
-		plaque.custom_minimum_size = Vector2(116, 30)
+		plaque.z_index = 20
+		plaque.position = Vector2(-64, 22) if sc > 1.5 else Vector2(-58, 14)
+		plaque.custom_minimum_size = Vector2(128, 30) if sc > 1.5 else Vector2(116, 30)
 		var psb := StyleBoxFlat.new()
 		psb.bg_color = Color(0.95, 0.90, 0.80, 0.92)
 		psb.border_color = ThemeHelper.BORDER_WOOD
@@ -589,14 +590,14 @@ func _layout_arena() -> void:
 	var quay_top := vp.y * 0.56
 	var quay_bot := vp.y - 232.0  # Leaves crisp clearance above bottom cedar tray + plaques
 
-	# Clear spatial Front vs Back row lanes on open sunlit flagstones (zero bollard/crate collision!)
+	# Clear spatial Front vs Back row lanes on open sunlit flagstones (crisp 6-hero silhouette separation!)
 	var front_slots := [
-		Vector2(0.55, 0.24), Vector2(0.62, 0.56), Vector2(0.57, 0.90),
-		Vector2(0.65, 0.26), Vector2(0.59, 0.74), Vector2(0.66, 0.88)
+		Vector2(0.53, 0.16), Vector2(0.62, 0.48), Vector2(0.54, 0.86),
+		Vector2(0.66, 0.24), Vector2(0.57, 0.66), Vector2(0.66, 0.88)
 	]
 	var back_slots := [
-		Vector2(0.77, 0.30), Vector2(0.82, 0.62), Vector2(0.78, 0.92),
-		Vector2(0.85, 0.34), Vector2(0.87, 0.66), Vector2(0.86, 0.90)
+		Vector2(0.77, 0.24), Vector2(0.84, 0.56), Vector2(0.78, 0.88),
+		Vector2(0.87, 0.28), Vector2(0.88, 0.64), Vector2(0.86, 0.90)
 	]
 	var f_i := 0
 	var b_i := 0
@@ -715,6 +716,11 @@ func _advance_turn() -> void:
 		if bool(u["is_hero"]):
 			_awaiting_input = true
 			_banner_lbl.text = "%s's Turn — %s" % [str(u["name"]), str(encounter_data.get("title", "Battle"))]
+			var seal_btn := _cmd_grid.get_node_or_null("Cmd_Tide_Seal") as Button
+			if seal_btn != null:
+				var sdef := DataRegistry.get_seal(str(u.get("seal_id", "")))
+				var sname := str(sdef.get("name", "Tide-Seal")).replace(" Seal", "")
+				seal_btn.text = sname if sname.length() <= 14 else "Tide-Seal"
 			_set_commands_enabled(true)
 			if _cmd_grid.get_child_count() > 0:
 				(_cmd_grid.get_child(0) as Button).grab_focus()
@@ -1184,6 +1190,22 @@ func _exec_pair_art(actor: Dictionary, pa: Dictionary, picked_target: Dictionary
 		await get_tree().create_timer(1.0).timeout
 	_cutin_overlay.visible = false
 
+	var power := float(pa.get("power", 2.2))
+	var vfx_k := str(pa.get("vfx", "water"))
+	if str(pa.get("kind", "damage")) == "heal":
+		AudioManager.play_sfx("heal_chime")
+		for h in _heroes:
+			if int(h["hp"]) > 0:
+				var prev := int(h["hp"])
+				h["hp"] = mini(int(h["max_hp"]), prev + int(round(power)))
+				var act := int(h["hp"]) - prev
+				var hp_pos := (h["node"] as Node2D).position
+				_spawn_vfx_burst(hp_pos + Vector2(0, -90), "heal")
+				_spawn_floating_text(hp_pos + Vector2(0, -145), "+%d" % act if act > 0 else "FULL", ThemeHelper.OLIVE_HP)
+		_refresh_hud()
+		_advance_turn()
+		return
+
 	var enemies := _living_enemies()
 	var targets: Array[Dictionary] = []
 	if str(pa.get("target", "")) == "all_enemies":
@@ -1193,18 +1215,27 @@ func _exec_pair_art(actor: Dictionary, pa: Dictionary, picked_target: Dictionary
 	elif enemies.size() > 0:
 		targets = [enemies[0]]
 
-	var power := float(pa.get("power", 2.2))
-	var vfx_k := str(pa.get("vfx", "water"))
 	if not targets.is_empty():
-		if not partner_unit.is_empty() and partner_unit != actor:
+		var has_partner := (not partner_unit.is_empty()) and partner_unit != actor
+		var p_node: Node2D = null
+		var p_home := Vector2.ZERO
+		if has_partner:
 			partner_unit["pose"] = "attack"
 			(partner_unit["sprite"] as Sprite2D).frame = 2
+			p_node = partner_unit["node"]
+			p_home = partner_unit["home_pos"]
+			if DisplayServer.get_name() != "headless":
+				var p_tw := create_tween()
+				p_tw.tween_property(p_node, "position", p_home + Vector2(-95, 0), 0.14)
 		await _animate_lunge_with_contact(actor, targets[0], 2, func():
 			for e in targets:
 				var dmg := maxi(18, int(round(float(actor["atk"]) * power * 1.25 - float(e["def"]) * 0.35)))
 				await _apply_damage(e, dmg, vfx_k)
 		)
-		if not partner_unit.is_empty():
+		if has_partner:
+			if DisplayServer.get_name() != "headless":
+				var r_tw := create_tween()
+				r_tw.tween_property(p_node, "position", p_home, 0.14)
 			partner_unit["pose"] = "idle"
 	_advance_turn()
 

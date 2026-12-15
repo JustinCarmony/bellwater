@@ -1,0 +1,50 @@
+{
+  "duels": {
+    "duel_henrik_bridge": {
+      "id": "duel_henrik_bridge",
+      "title": "Honor on Highbridge Span",
+      "backdrop": "res://assets/art/backdrops/duel_highbridge.png",
+      "music": "duel_honor",
+      "rival_id": "henrik",
+      "rival_name": "Captain Henrik",
+      "rival_sprite": "res://assets/art/sprites/henrik_battle.png",
+      "rival_portrait_prefix": "res://assets/art/portraits/henrik",
+      "player_hp": 120,
+      "rival_hp": 110,
+      "victory_flag": "duel_henrik_won",
+      "return_map": "highbridge_market",
+      "post_dialogue": "after_duel_henrik",
+      "victory_summary": "Henrik lowered his partisan with a sharp nod. He saw discipline in Tomas — not a harbor rabble.",
+      "tells": [
+        {"intent": "strike", "expr": "stern", "line": "Keep your boots under you, apprentice — I'm driving straight through the center!"},
+        {"intent": "guard", "expr": "neutral", "line": "Catch your breath. Let's see whether you know how to crack a soldier's guard."},
+        {"intent": "break", "expr": "stern", "line": "Hiding behind that oak shaft? I'll wrench the boat-hook right out of your palms!"},
+        {"intent": "strike", "expr": "stern", "line": "Too slow on the recovery — here comes the pike!"},
+        {"intent": "guard", "expr": "neutral", "line": "Steady hands, boy. Come test my iron if you mean what you say."}
+      ]
+    },
+    "duel_nadia_walkway": {
+      "id": "duel_nadia_walkway",
+      "title": "The High Sluice Walkway",
+      "backdrop": "res://assets/art/backdrops/duel_citadel_walkway.png",
+      "music": "duel_nadia",
+      "rival_id": "nadia",
+      "rival_name": "Nadia",
+      "rival_sprite": "res://assets/art/sprites/nadia_battle.png",
+      "rival_portrait_prefix": "res://assets/art/portraits/nadia",
+      "player_hp": 135,
+      "rival_hp": 125,
+      "victory_flag": "duel_nadia_won",
+      "return_map": "sluice_citadel",
+      "post_dialogue": "after_duel_nadia",
+      "victory_summary": "Nadia's sabre tipped down as the bronze harbor bell rang across the dusk water. Neither of them wanted the other broken.",
+      "tells": [
+        {"intent": "guard", "expr": "troubled", "line": "I won't swing first, Tomas. Prove to me this isn't going to burn Oakhaven to ash."},
+        {"intent": "strike", "expr": "determined", "line": "Then stop talking and meet my blade! I'm coming straight in!"},
+        {"intent": "break", "expr": "determined", "line": "I've watched you hold that high guard since we were twelve — I'm breaking right through it!"},
+        {"intent": "guard", "expr": "troubled", "line": "My father signed to keep bread on tables... hold your stance if you still believe we can stand alone."},
+        {"intent": "strike", "expr": "determined", "line": "No more half-measures, Tomas — strike back with everything you brought here!"}
+      ]
+    }
+  }
+}

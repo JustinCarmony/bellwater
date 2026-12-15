@@ -9,6 +9,8 @@ var enemies: Dictionary = {}
 var encounters: Dictionary = {}
 var maps: Dictionary = {}
 var dialogue_scenes: Dictionary = {}
+var duels: Dictionary = {}
+var war_battles: Dictionary = {}
 
 
 func _ready() -> void:
@@ -24,6 +26,8 @@ func reload_all() -> void:
 	encounters.clear()
 	maps.clear()
 	dialogue_scenes.clear()
+	duels.clear()
+	war_battles.clear()
 
 	var c_data := _load_json("res://data/characters.json")
 	if c_data.has("characters") and typeof(c_data["characters"]) == TYPE_DICTIONARY:
@@ -51,6 +55,7 @@ func reload_all() -> void:
 		"oakhaven_inn",
 		"sluice_road",
 		"bellwater_keep",
+		"bellwater_hall",
 		"salt_pans",
 		"highbridge_market",
 		"sluice_citadel"
@@ -67,7 +72,9 @@ func reload_all() -> void:
 		"act1_road_and_keep",
 		"act1_salt_and_highbridge",
 		"act1_citadel_climax",
-		"companions_recruitment"
+		"companions_recruitment",
+		"keep_hearth_banter",
+		"coastal_chronicles"
 	]
 	for df in dlg_files:
 		var dp := "res://data/dialogue/%s.json" % df
@@ -76,6 +83,16 @@ func reload_all() -> void:
 			if dd.has("scenes") and typeof(dd["scenes"]) == TYPE_DICTIONARY:
 				for sid in dd["scenes"].keys():
 					dialogue_scenes[sid] = dd["scenes"][sid]
+
+	if FileAccess.file_exists("res://data/duels/duels.json"):
+		var du := _load_json("res://data/duels/duels.json")
+		if du.has("duels") and typeof(du["duels"]) == TYPE_DICTIONARY:
+			duels = du["duels"]
+
+	if FileAccess.file_exists("res://data/warroom/war_battles.json"):
+		var wb := _load_json("res://data/warroom/war_battles.json")
+		if wb.has("war_battles") and typeof(wb["war_battles"]) == TYPE_DICTIONARY:
+			war_battles = wb["war_battles"]
 
 
 func _load_json(path: String) -> Dictionary:
@@ -125,3 +142,11 @@ func get_map(mid: String) -> Dictionary:
 
 func get_dialogue(sid: String) -> Dictionary:
 	return dialogue_scenes.get(sid, {})
+
+
+func get_duel(did: String) -> Dictionary:
+	return duels.get(did, {})
+
+
+func get_war_battle(wid: String) -> Dictionary:
+	return war_battles.get(wid, {})

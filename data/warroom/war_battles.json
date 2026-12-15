@@ -1,0 +1,54 @@
+{
+  "war_battles": {
+    "war_causeway_defense": {
+      "id": "war_causeway_defense",
+      "title": "Defense of the Bellwater Causeway",
+      "objective": "Rout Veren's vanguard regiments before they breach Abbey Gate.",
+      "victory_flag": "war_causeway_won",
+      "victory_text": "Veren's vanguard fell back toward Highbridge! The three coastal towns heard Bellwater's bell hold the line.",
+      "return_map": "bellwater_keep",
+      "post_dialogue": "after_war_causeway",
+      "nodes": [
+        {"id": "abbey_gate", "name": "Abbey Gate", "uv": [0.18, 0.58], "terrain": "Fortress (+2 DEF)", "neighbors": ["causeway", "harbor_cove"]},
+        {"id": "causeway", "name": "Stone Causeway", "uv": [0.42, 0.54], "terrain": "Bridge (+1 DEF)", "neighbors": ["abbey_gate", "olive_ridge", "salt_flats"]},
+        {"id": "harbor_cove", "name": "South Shallows", "uv": [0.34, 0.80], "terrain": "Water (Skiffs +2)", "neighbors": ["abbey_gate", "salt_flats"]},
+        {"id": "olive_ridge", "name": "Olive Ridge", "uv": [0.60, 0.30], "terrain": "High Ground (+2 ATK)", "neighbors": ["causeway", "veren_camp"]},
+        {"id": "salt_flats", "name": "Tidal Flats", "uv": [0.64, 0.72], "terrain": "Open Brine", "neighbors": ["causeway", "harbor_cove", "veren_camp"]},
+        {"id": "veren_camp", "name": "Toll Outpost", "uv": [0.84, 0.46], "terrain": "Palisade (+1 DEF)", "neighbors": ["olive_ridge", "salt_flats"]}
+      ],
+      "units": [
+        {"id": "u_tomas", "name": "Oakhaven Levy", "leader": "Tomas", "portrait": "tomas_determined", "faction": "ally", "node": "causeway", "hp": 11, "max_hp": 11, "atk": 5, "def": 3},
+        {"id": "u_clara", "name": "Abbey Crossbows", "leader": "Clara", "portrait": "clara_determined", "faction": "ally", "node": "abbey_gate", "hp": 9, "max_hp": 9, "atk": 5, "def": 2},
+        {"id": "u_bram", "name": "Harbor Skiffs", "leader": "Bram", "portrait": "bram_stern", "faction": "ally", "node": "harbor_cove", "hp": 10, "max_hp": 10, "atk": 5, "def": 2},
+        {"id": "e_henrik", "name": "Veren Toll-Guard", "leader": "Henrik", "portrait": "henrik_stern", "faction": "enemy", "node": "olive_ridge", "hp": 9, "max_hp": 9, "atk": 4, "def": 3},
+        {"id": "e_levy", "name": "Canal Halberds", "leader": "Warden", "portrait": "henrik_neutral", "faction": "enemy", "node": "salt_flats", "hp": 8, "max_hp": 8, "atk": 3, "def": 2},
+        {"id": "e_arbalest", "name": "Toll Arbalests", "leader": "Sergeant", "portrait": "henrik_neutral", "faction": "enemy", "node": "veren_camp", "hp": 7, "max_hp": 7, "atk": 4, "def": 2}
+      ]
+    },
+    "war_sluice_harbor": {
+      "id": "war_sluice_harbor",
+      "title": "Battle of the Sluice Harbor",
+      "objective": "Break Veren's blockade fleet and open the approach to Sluice Citadel.",
+      "victory_flag": "war_sluice_harbor_won",
+      "victory_text": "Pietro's sloop and the united harbor skiffs broke the boom-chain! The landing pier beneath Sluice Citadel is clear!",
+      "return_map": "sluice_citadel",
+      "post_dialogue": "after_war_sluice_harbor",
+      "nodes": [
+        {"id": "bellwater_pier", "name": "Bellwater Pier", "uv": [0.16, 0.72], "terrain": "Home Pier (+1 DEF)", "neighbors": ["outer_channel", "north_road"]},
+        {"id": "north_road", "name": "Highbridge Road", "uv": [0.34, 0.30], "terrain": "Stone Road", "neighbors": ["bellwater_pier", "lock_bastion"]},
+        {"id": "outer_channel", "name": "Outer Channel", "uv": [0.42, 0.70], "terrain": "Deep Water", "neighbors": ["bellwater_pier", "boom_chain", "lock_bastion"]},
+        {"id": "boom_chain", "name": "Iron Boom-Chain", "uv": [0.66, 0.76], "terrain": "Barricade", "neighbors": ["outer_channel", "citadel_quay"]},
+        {"id": "lock_bastion", "name": "West Lock Bastion", "uv": [0.60, 0.34], "terrain": "Tower (+2 DEF)", "neighbors": ["north_road", "outer_channel", "citadel_quay"]},
+        {"id": "citadel_quay", "name": "Citadel Landing", "uv": [0.85, 0.50], "terrain": "Fortress Quay", "neighbors": ["lock_bastion", "boom_chain"]}
+      ],
+      "units": [
+        {"id": "u_tomas2", "name": "Free Coast Vanguard", "leader": "Tomas", "portrait": "tomas_determined", "faction": "ally", "node": "north_road", "hp": 12, "max_hp": 12, "atk": 6, "def": 3},
+        {"id": "u_pietro", "name": "Bellwater Sloop", "leader": "Pietro", "portrait": "pietro_determined", "faction": "ally", "node": "outer_channel", "hp": 11, "max_hp": 11, "atk": 5, "def": 3},
+        {"id": "u_dario", "name": "Iron-Founder Sappers", "leader": "Dario", "portrait": "dario_determined", "faction": "ally", "node": "bellwater_pier", "hp": 11, "max_hp": 11, "atk": 6, "def": 3},
+        {"id": "e_galley", "name": "Veren Toll-Galley", "leader": "Aldric's Captain", "portrait": "aldric_stern", "faction": "enemy", "node": "boom_chain", "hp": 10, "max_hp": 10, "atk": 4, "def": 3},
+        {"id": "e_bastion", "name": "Lock-Guard Pikemen", "leader": "Commander", "portrait": "aldric_neutral", "faction": "enemy", "node": "lock_bastion", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
+        {"id": "e_citadel", "name": "Margrave's Reserve", "leader": "Aldric", "portrait": "aldric_stern", "faction": "enemy", "node": "citadel_quay", "hp": 11, "max_hp": 11, "atk": 5, "def": 3}
+      ]
+    }
+  }
+}

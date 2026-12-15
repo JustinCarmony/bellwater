@@ -1,0 +1,258 @@
+{
+  "scenes": {
+    "intro_sluice_citadel": {
+      "id": "intro_sluice_citadel",
+      "steps": [
+        {
+          "type": "play_sfx",
+          "sfx": "bell_toll"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "There are the Twin Floodgates. Every bushel of grain and barrel of brine on this coast passes under those two stone arches."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_determined",
+          "side": "right",
+          "text": "Look how high the river's banked behind the upper weir. If Aldric seals those doors through frost, the canals freeze dry."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_stern",
+          "side": "right",
+          "text": "Hold on — look by the southern bastion steps. That's Captain Henrik standing bareheaded, with his Veren cloak folded over his arm."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_neutral",
+          "side": "left",
+          "text": "He isn't drawing steel. Let's hear what happened inside the gatehouse before we rush the iron bridge."
+        },
+        {
+          "type": "set_flag",
+          "flag": "citadel_intro_seen",
+          "value": true
+        },
+        {
+          "type": "set_objective",
+          "text": "Speak with Captain Henrik on the bastion and advance to the Twin Floodgates."
+        }
+      ]
+    },
+    "event_citadel_climax": {
+      "id": "event_citadel_climax",
+      "steps": [
+        {
+          "type": "shake",
+          "intensity": 7.0,
+          "duration": 0.3
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "hit_heavy"
+        },
+        {
+          "type": "say",
+          "speaker": "Margrave Aldric",
+          "portrait": "aldric_stern",
+          "side": "right",
+          "text": "Bring forward the Iron Sluice-Ram! If three harbor towns insist on settling trade with boat-hooks, let them measure themselves against Veren steel."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "That riveted ram is aimed straight for the inner lock-gears — if he wrecks the wheelhouse, nobody sails until summer!"
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_stern",
+          "side": "right",
+          "text": "All six of us together! Smash the ram's brace-pins and push those knights off the bridge deck!"
+        },
+        {
+          "type": "start_battle",
+          "encounter_id": "citadel_ram_boss"
+        }
+      ]
+    },
+    "before_nadia_duel": {
+      "id": "before_nadia_duel",
+      "steps": [
+        {
+          "type": "play_sfx",
+          "sfx": "steel_draw"
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "right",
+          "text": "Stop right there, Tomas. The Margrave is behind that arch with the treaty seal still warm."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "He just rolled a siege ram onto our floodgate, Nadia! And Henrik walked off his own commission rather than starve Oakhaven."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "right",
+          "text": "I know! I yelled at him for an hour when I saw the winter closure writ. He's frightened too — Veren's inland farms failed twice."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_determined",
+          "side": "right",
+          "text": "If you storm in there with drawn steel, his lords burn our treaty and send three regiments in April. Tell me you can hold this coast when spring comes!"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Look down at the harbor, Nadia. Three towns' boats, eighteen craftspeople from Oakhaven to Highbridge — we didn't come to burn Veren. We came to trade as equals."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_determined",
+          "side": "right",
+          "text": "Words come easy on a sunny pier. Prove to me your hands won't shake when the weight hits, Tomas — draw your boat-hook!"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Fine. Just like when we were ten on the Oakhaven seawall — whoever yields first listens to the other."
+        },
+        {
+          "type": "start_duel",
+          "duel_id": "duel_nadia_walkway"
+        }
+      ]
+    },
+    "after_duel_nadia": {
+      "id": "after_duel_nadia",
+      "steps": [
+        {
+          "type": "play_sfx",
+          "sfx": "bell_toll"
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "right",
+          "text": "Hah... you still drop your left shoulder before a high sweep. And you still refuse to budge an inch."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "And you still hit like a magistrate's daughter who practiced sabre footwork behind her father's orchard wall."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_neutral",
+          "side": "right",
+          "text": "I was so terrified Oakhaven would starve if I let you fight, Tomas. Seeing all those harbor skiffs down there... maybe I underestimated our own neighbors."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Aldric needs salt and ships; we need inland flour. Walk through that gate beside me and help us write a charter both sides can live under."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_determined",
+          "side": "right",
+          "text": "With pleasure. And I'm bringing my own inkpot — no Veren fine print this time."
+        },
+        {
+          "type": "recruit",
+          "hero_id": "nadia",
+          "add_to_party": true
+        },
+        {
+          "type": "set_objective",
+          "text": "Walk with Nadia to the Sluice Citadel Gatehouse and negotiate the Compact with Margrave Aldric."
+        }
+      ]
+    },
+    "event_final_council": {
+      "id": "event_final_council",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Margrave Aldric",
+          "portrait": "aldric_neutral",
+          "side": "right",
+          "text": "A lock-keeper's apprentice, a harbor magistrate's daughter, my own former captain, and half the guild-masters of the Brine Coast."
+        },
+        {
+          "type": "say",
+          "speaker": "Margrave Aldric",
+          "portrait": "aldric_stern",
+          "side": "right",
+          "text": "You smashed my ram, opened my boom-chain, and still stopped at the gatehouse steps instead of putting torches to my granary. Why?"
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Because nobody on the coast wants your hills to starve either, Margrave. We want the locks open at two crowns a hull — what the sixty-year charter promised."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_determined",
+          "side": "left",
+          "text": "And we brought a signed brine-and-fish pledge from Oakhaven, Highbridge, and Bellwater. Honest rates for your inland wheat, guaranteed before frost."
+        },
+        {
+          "type": "say",
+          "speaker": "Margrave Aldric",
+          "portrait": "aldric_neutral",
+          "side": "right",
+          "text": "Hmm. Ten years ago the three harbors couldn't agree on the color of a buoy. Now they bring me a unified ledger and a refitted sloop."
+        },
+        {
+          "type": "say",
+          "speaker": "Margrave Aldric",
+          "portrait": "aldric_stern",
+          "side": "right",
+          "text": "Very well. Bring the wax, Lady Nadia. History will see whether three stubborn harbor towns can keep what they won today."
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "bell_toll"
+        },
+        {
+          "type": "show_ending"
+        }
+      ]
+    }
+  }
+}
