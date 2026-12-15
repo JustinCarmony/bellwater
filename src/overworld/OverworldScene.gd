@@ -1,7 +1,7 @@
 extends Node2D
-## OverworldScene — Lush Hand-Painted Coastal Overworld with Y-Sorted Architecture & Props,
-## Soft Elliptical Contact Shadows, Contextual-Only Interact Tag (ZERO MMO Nameplates!),
-## Ambient Water/Light Particles, and Cutscene Choreographer Integration.
+## OverworldScene — Lush Hand-Painted Coastal Overworld with Y-Sorted Architecture & Occlusion Layers,
+## Polygon Walkmeshes, Per-Map Actor Scale, Soft Elliptical Contact Shadows, Contextual-Only Interact Tag,
+## Soft Radial Atmosphere Particles, and Screen-Projected Cutscene Emotes.
 
 const CutscenePlayerScript = preload("res://src/cutscene/CutscenePlayer.gd")
 const PauseMenuScene = preload("res://src/ui/PauseMenu.tscn")
@@ -10,6 +10,8 @@ var map_id: String = "oakhaven_pier"
 var map_data: Dictionary = {}
 var map_size: Vector2 = Vector2(2048, 1152)
 var walk_bounds: Rect2 = Rect2(80, 320, 1888, 540)
+var _walk_polygons: Array[PackedVector2Array] = []
+var _actor_scale: float = 1.14
 
 var _ground_sprite: Sprite2D
 var _world_sort: Node2D
@@ -21,17 +23,22 @@ var _walk_anim_t: float = 0.0
 var _player_speed: float = 220.0
 
 var _colliders: Array[Rect2] = []
-var _actors: Dictionary = {}       # id -> {root, sprite, facing, base_pos, dialogue_id, name}
+var _actors: Dictionary = {}       # id -> {root, sprite, facing, dialogue_id, name}
 var _bobbing_props: Array[Dictionary] = []
 var _exits: Array[Dictionary] = []
 var _shimmer_nodes: Array[Dictionary] = []
 var _mote_nodes: Array[Dictionary] = []
 
 var _hud_layer: CanvasLayer
+var _loc_panel: PanelContainer
+var _menu_pill: PanelContainer
 var _loc_label: Label
 var _sub_label: Label
 var _prompt_panel: PanelContainer
 var _prompt_lbl: Label
+var _emote_panel: PanelContainer
+var _emote_lbl: Label
+var _emote_actor_id: String = ""
 var _cutscene: CanvasLayer
 var _pause_menu: Control = null
 var _camera_override: bool = false
@@ -75,22 +82,22 @@ func _build_layers() -> void:
 	_camera.position_smoothing_speed = 6.5
 	add_child(_camera)
 
-	# Minimalist Unobtrusive Overworld HUD (95% pure hand-painted art!)
+	# Minimalist Unobtrusive Overworld HUD (hidden cleanly during cutscenes!)
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.name = "OverworldHUD"
 	_hud_layer.layer = 10
 	add_child(_hud_layer)
 
 	# Compact top-left parchment location ribbon
-	var loc_panel := PanelContainer.new()
-	loc_panel.name = "LocationPlate"
-	loc_panel.position = Vector2(22, 18)
-	loc_panel.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(8, 12))
-	_hud_layer.add_child(loc_panel)
+	_loc_panel = PanelContainer.new()
+	_loc_panel.name = "LocationPlate"
+	_loc_panel.position = Vector2(22, 18)
+	_loc_panel.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(12, 16))
+	_hud_layer.add_child(_loc_panel)
 
 	var lvb := VBoxContainer.new()
 	lvb.add_theme_constant_override("separation", 0)
-	loc_panel.add_child(lvb)
+	_loc_panel.add_child(lvb)
 	_loc_label = Label.new()
 	_loc_label.name = "LocationTitle"
 	ThemeHelper.style_label(_loc_label, 21, ThemeHelper.INK_DARK, "display")
@@ -101,22 +108,22 @@ func _build_layers() -> void:
 	lvb.add_child(_sub_label)
 
 	# Tiny top-right ledger button/hint
-	var menu_pill := PanelContainer.new()
-	menu_pill.name = "MenuPill"
-	menu_pill.anchor_left = 1.0
-	menu_pill.anchor_right = 1.0
-	menu_pill.offset_left = -168
-	menu_pill.offset_right = -20
-	menu_pill.offset_top = 18
-	menu_pill.offset_bottom = 58
-	menu_pill.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(8))
-	_hud_layer.add_child(menu_pill)
+	_menu_pill = PanelContainer.new()
+	_menu_pill.name = "MenuPill"
+	_menu_pill.anchor_left = 1.0
+	_menu_pill.anchor_right = 1.0
+	_menu_pill.offset_left = -168
+	_menu_pill.offset_right = -20
+	_menu_pill.offset_top = 18
+	_menu_pill.offset_bottom = 58
+	_menu_pill.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(8))
+	_hud_layer.add_child(_menu_pill)
 
 	var mp_lbl := Label.new()
 	mp_lbl.text = "[M] Ledger"
 	mp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ThemeHelper.style_label(mp_lbl, 17, ThemeHelper.CREAM_TEXT, "semibold")
-	menu_pill.add_child(mp_lbl)
+	_menu_pill.add_child(mp_lbl)
 
 	# Contextual-Only Interact Tag (hidden unless Tomas stands right next to an NPC/door!)
 	_prompt_panel = PanelContainer.new()
@@ -129,6 +136,27 @@ func _build_layers() -> void:
 	_prompt_lbl.name = "ContextualPromptText"
 	ThemeHelper.style_label(_prompt_lbl, 17, ThemeHelper.CREAM_TEXT, "semibold")
 	_prompt_panel.add_child(_prompt_lbl)
+
+	# Screen-Projected Cutscene Emote Bubble (lives on HUD CanvasLayer so box & glyph NEVER desync!)
+	_emote_panel = PanelContainer.new()
+	_emote_panel.name = "EmoteBubble"
+	_emote_panel.visible = false
+	_emote_panel.custom_minimum_size = Vector2(46, 40)
+	var bsb := StyleBoxFlat.new()
+	bsb.bg_color = ThemeHelper.PARCHMENT_BG
+	bsb.border_color = ThemeHelper.BORDER_WOOD
+	bsb.set_border_width_all(2)
+	bsb.set_corner_radius_all(12)
+	bsb.set_content_margin_all(4)
+	_emote_panel.add_theme_stylebox_override("panel", bsb)
+	_hud_layer.add_child(_emote_panel)
+
+	_emote_lbl = Label.new()
+	_emote_lbl.name = "EmoteText"
+	_emote_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_emote_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ThemeHelper.style_label(_emote_lbl, 20, ThemeHelper.TERRACOTTA, "bold")
+	_emote_panel.add_child(_emote_lbl)
 
 	# Cutscene Choreographer
 	_cutscene = CutscenePlayerScript.new()
@@ -145,20 +173,37 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		push_error("OverworldScene: unknown map %s" % mid)
 		return
 
-	# Clear previous world children safely
 	for ch in _world_sort.get_children():
 		ch.queue_free()
+	for s in _shimmer_nodes:
+		if is_instance_valid(s["node"]):
+			(s["node"] as Node).queue_free()
+	for m in _mote_nodes:
+		if is_instance_valid(m["node"]):
+			(m["node"] as Node).queue_free()
+
 	_actors.clear()
 	_bobbing_props.clear()
 	_colliders.clear()
+	_walk_polygons.clear()
 	_exits.clear()
 	_shimmer_nodes.clear()
 	_mote_nodes.clear()
+	_emote_panel.visible = false
+	_emote_actor_id = ""
 
+	_actor_scale = float(map_data.get("actor_scale", 1.14))
 	var msz: Array = map_data.get("map_size", [2048, 1152])
 	map_size = Vector2(float(msz[0]), float(msz[1]))
 	var wb: Array = map_data.get("walk_bounds", [80, 300, 1968, 860])
 	walk_bounds = Rect2(float(wb[0]), float(wb[1]), float(wb[2]) - float(wb[0]), float(wb[3]) - float(wb[1]))
+
+	for poly_raw in map_data.get("walk_polygons", []):
+		var pv := PackedVector2Array()
+		for pt in poly_raw:
+			pv.append(Vector2(float(pt[0]), float(pt[1])))
+		if pv.size() >= 3:
+			_walk_polygons.append(pv)
 
 	_ground_sprite.texture = ThemeHelper.load_tex(str(map_data.get("ground_texture", "")))
 	if _ground_sprite.texture != null:
@@ -173,38 +218,47 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 	if music_id != "":
 		AudioManager.play_music(music_id, true)
 
-	# Colliders
 	for col in map_data.get("colliders", []):
 		var r: Array = col.get("rect", [0, 0, 10, 10])
 		_colliders.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
 
-	# Ambient water shimmer lines & sunlit sea-mist / hearth ember particles
+	# Soft painterly water ripples & radial sunlit motes (ZERO hard rectangles or squares!)
 	var amb: Dictionary = map_data.get("ambient", {})
-	if amb.has("water_y"):
+	var rip_tex := ThemeHelper.load_tex("res://assets/ui/water_ripple.png")
+	if amb.has("water_y") and rip_tex != null:
 		var wy := float(amb["water_y"])
-		for i in range(18):
-			var bar := ColorRect.new()
-			bar.name = "WaterShimmer_%d" % i
-			bar.size = Vector2(randf_range(34.0, 86.0), 3.0)
-			bar.position = Vector2(randf_range(40.0, map_size.x - 100.0), randf_range(wy + 18.0, map_size.y - 24.0))
-			bar.color = Color(0.96, 0.94, 0.84, randf_range(0.16, 0.34))
-			bar.z_index = -5
-			add_child(bar)
-			_shimmer_nodes.append({"node": bar, "phase": randf_range(0.0, TAU), "base_x": bar.position.x})
+		var ripple_spots := [
+			Vector2(280, wy + 75), Vector2(490, wy + 130), Vector2(760, wy + 95),
+			Vector2(880, wy + 195), Vector2(1520, wy + 40), Vector2(1690, wy + 125),
+			Vector2(1860, wy + 70), Vector2(1590, wy + 225)
+		]
+		for i in range(ripple_spots.size()):
+			var rsp := Sprite2D.new()
+			rsp.name = "WaterRipple_%d" % i
+			rsp.texture = rip_tex
+			rsp.position = ripple_spots[i]
+			rsp.scale = Vector2(randf_range(0.65, 1.05), randf_range(0.55, 0.85))
+			rsp.modulate = Color(1.0, 0.99, 0.92, 0.28)
+			rsp.z_index = -5
+			add_child(rsp)
+			_shimmer_nodes.append({"node": rsp, "phase": randf_range(0.0, TAU), "base_x": rsp.position.x})
 
+	var mote_tex := ThemeHelper.load_tex("res://assets/ui/soft_mote.png")
 	var pkind := str(amb.get("particles", "sunlit_sea_mist"))
-	for i in range(14):
-		var mote := ColorRect.new()
-		mote.name = "AmbientMote_%d" % i
-		var sz := randf_range(3.0, 5.5)
-		mote.size = Vector2(sz, sz)
-		mote.position = Vector2(randf_range(40.0, map_size.x - 40.0), randf_range(80.0, map_size.y - 80.0))
-		mote.color = Color(1.0, 0.65, 0.25, 0.42) if pkind == "hearth_embers" else Color(1.0, 0.96, 0.84, 0.28)
-		mote.z_index = 5
-		add_child(mote)
-		_mote_nodes.append({"node": mote, "vx": randf_range(6.0, 16.0), "vy": randf_range(-10.0, -3.0), "phase": randf_range(0.0, TAU)})
+	if mote_tex != null:
+		for i in range(10):
+			var msp := Sprite2D.new()
+			msp.name = "AmbientMote_%d" % i
+			msp.texture = mote_tex
+			msp.position = Vector2(randf_range(120.0, map_size.x - 120.0), randf_range(120.0, map_size.y - 120.0))
+			var ms := randf_range(0.35, 0.60)
+			msp.scale = Vector2(ms, ms)
+			msp.modulate = Color(1.0, 0.68, 0.28, 0.34) if pkind == "hearth_embers" else Color(1.0, 0.96, 0.84, 0.22)
+			msp.z_index = 5
+			add_child(msp)
+			_mote_nodes.append({"node": msp, "vx": randf_range(5.0, 12.0), "vy": randf_range(-8.0, -3.0), "phase": randf_range(0.0, TAU)})
 
-	# Y-Sorted Buildings & Props with Soft Elliptical Contact Shadows
+	# Y-Sorted Buildings, Occlusion Masks & Props
 	var shadow_tex := ThemeHelper.load_tex("res://assets/ui/shadow_ellipse.png")
 	for prop in map_data.get("props", []):
 		var pnode := Node2D.new()
@@ -213,7 +267,8 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		pnode.position = Vector2(float(pos_arr[0]), float(pos_arr[1]))
 		_world_sort.add_child(pnode)
 
-		if shadow_tex != null:
+		var no_shadow := GameState.is_truthy(prop.get("no_shadow", false))
+		if shadow_tex != null and not no_shadow:
 			var sh := Sprite2D.new()
 			sh.name = "Shadow"
 			sh.texture = shadow_tex
@@ -229,9 +284,9 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		var sc := float(prop.get("scale", 1.0))
 		sp.scale = Vector2(sc, sc)
 		sp.flip_h = GameState.is_truthy(prop.get("flip_h", false))
-		# Anchor bottom-center of prop at pnode.position for crisp Y-sorting!
 		if sp.texture != null:
-			sp.offset = Vector2(0, -sp.texture.get_height() * 0.5 + 8.0)
+			var exact_b := GameState.is_truthy(prop.get("exact_bottom", false))
+			sp.offset = Vector2(0, -sp.texture.get_height() * 0.5 + (0.0 if exact_b else 8.0))
 		pnode.add_child(sp)
 
 		if GameState.is_truthy(prop.get("bob", false)):
@@ -239,14 +294,14 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 
 	# Spawn Player (Tomas)
 	var spawns: Dictionary = map_data.get("spawns", {})
-	var sp_info: Array = spawns.get(spawn_id, spawns.get("default", [520, 620, "down"]))
+	var sp_info: Array = spawns.get(spawn_id, spawns.get("default", [530, 555, "down"]))
 	var start_pos := Vector2(float(sp_info[0]), float(sp_info[1]))
 	_player_facing = str(sp_info[2]) if sp_info.size() >= 3 else "down"
 	_spawn_actor("player", "Tomas", "res://assets/art/sprites/tomas_overworld.png", start_pos, _player_facing, "")
 	_player_node = _actors["player"]["root"]
 	_player_sprite = _actors["player"]["sprite"]
 
-	# Spawn NPCs (respecting hide_if_flag)
+	# Spawn NPCs
 	for npc in map_data.get("npcs", []):
 		var hflag := str(npc.get("hide_if_flag", ""))
 		if hflag != "" and GameState.has_flag(hflag):
@@ -261,14 +316,12 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 			str(npc.get("dialogue_id", ""))
 		)
 
-	# Exits & Trigger Zones
 	for ex in map_data.get("exits", []):
 		var hflag := str(ex.get("hide_if_flag", ""))
 		if hflag != "" and GameState.has_flag(hflag):
 			continue
 		_exits.append(ex)
 
-	# Camera limits
 	_camera.limit_left = 0
 	_camera.limit_top = 0
 	_camera.limit_right = int(map_size.x)
@@ -289,7 +342,7 @@ func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: V
 		var sh := Sprite2D.new()
 		sh.name = "Shadow"
 		sh.texture = shadow_tex
-		sh.scale = Vector2(0.56, 0.34)
+		sh.scale = Vector2(0.56 * _actor_scale, 0.32 * _actor_scale)
 		sh.position = Vector2(0, 2)
 		sh.z_index = -1
 		root.add_child(sh)
@@ -299,7 +352,7 @@ func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: V
 	sp.texture = ThemeHelper.load_tex(sprite_path)
 	sp.hframes = 3
 	sp.vframes = 4
-	sp.scale = Vector2(0.86, 0.86)
+	sp.scale = Vector2(_actor_scale, _actor_scale)
 	sp.offset = Vector2(0, -56)
 	root.add_child(sp)
 	_apply_actor_frame(sp, facing, 1)
@@ -332,26 +385,41 @@ func _apply_actor_frame(sp: Sprite2D, facing: String, col: int) -> void:
 	sp.frame = row * 3 + clampi(col, 0, 2)
 
 
+func _world_to_screen(world_pos: Vector2) -> Vector2:
+	var vp_size := get_viewport_rect().size
+	if vp_size.x < 100.0:
+		vp_size = Vector2(1280, 720)
+	var cp := _camera.global_position
+	var half_w := vp_size.x * 0.5
+	var half_h := vp_size.y * 0.5
+	if _camera.limit_right > _camera.limit_left:
+		var max_x := maxf(float(_camera.limit_left) + half_w, float(_camera.limit_right) - half_w)
+		cp.x = clampf(cp.x, float(_camera.limit_left) + half_w, max_x)
+	if _camera.limit_bottom > _camera.limit_top:
+		var max_y := maxf(float(_camera.limit_top) + half_h, float(_camera.limit_bottom) - half_h)
+		cp.y = clampf(cp.y, float(_camera.limit_top) + half_h, max_y)
+	return (world_pos - cp) + vp_size * 0.5
+
+
 func _process(delta: float) -> void:
-	# Ambient shimmer, boats, and floating sunlight motes
 	for b in _bobbing_props:
 		b["phase"] = float(b["phase"]) + delta * 1.8
-		(b["node"] as Sprite2D).position.y = float(b["base_y"]) + sin(float(b["phase"])) * 3.5
+		(b["node"] as Sprite2D).position.y = float(b["base_y"]) + sin(float(b["phase"])) * 3.2
 
 	for sh in _shimmer_nodes:
-		sh["phase"] = float(sh["phase"]) + delta * 1.3
-		var r: ColorRect = sh["node"]
-		r.position.x = float(sh["base_x"]) + sin(float(sh["phase"])) * 10.0
-		r.color.a = 0.16 + 0.14 * (0.5 + 0.5 * sin(float(sh["phase"]) * 1.4))
+		sh["phase"] = float(sh["phase"]) + delta * 1.2
+		var rsp: Sprite2D = sh["node"]
+		rsp.position.x = float(sh["base_x"]) + sin(float(sh["phase"])) * 8.0
+		rsp.modulate.a = 0.16 + 0.14 * (0.5 + 0.5 * sin(float(sh["phase"]) * 1.4))
 
 	for m in _mote_nodes:
-		var r: ColorRect = m["node"]
-		r.position.x += float(m["vx"]) * delta
-		r.position.y += float(m["vy"]) * delta
-		if r.position.x > map_size.x:
-			r.position.x = 20.0
-		if r.position.y < 20.0:
-			r.position.y = map_size.y - 40.0
+		var msp: Sprite2D = m["node"]
+		msp.position.x += float(m["vx"]) * delta
+		msp.position.y += float(m["vy"]) * delta
+		if msp.position.x > map_size.x:
+			msp.position.x = 20.0
+		if msp.position.y < 20.0:
+			msp.position.y = map_size.y - 40.0
 
 	if _shake_amp > 0.1:
 		_camera.offset = Vector2(randf_range(-_shake_amp, _shake_amp), randf_range(-_shake_amp, _shake_amp))
@@ -359,7 +427,17 @@ func _process(delta: float) -> void:
 	else:
 		_camera.offset = Vector2.ZERO
 
-	if _pause_menu != null or _cutscene.is_running():
+	# Keep HUD chrome cleanly hidden while a cutscene plays!
+	var in_cutscene: bool = _cutscene.is_running()
+	_loc_panel.visible = not in_cutscene
+	_menu_pill.visible = not in_cutscene
+
+	if _emote_panel.visible and _emote_actor_id != "" and _actors.has(_emote_actor_id):
+		var ap: Vector2 = (_actors[_emote_actor_id]["root"] as Node2D).global_position
+		var scr := _world_to_screen(ap + Vector2(0, -118.0 * _actor_scale))
+		_emote_panel.position = scr - Vector2(23, 38)
+
+	if _pause_menu != null or in_cutscene:
 		_prompt_panel.visible = false
 		return
 
@@ -395,13 +473,22 @@ func _handle_player_movement(delta: float) -> void:
 		GameState.player_pos = _player_node.position
 		GameState.player_facing = _player_facing
 		_walk_anim_t += delta * 7.5
-		var cycle := [0, 1, 2, 1]
+		var cycle: Array[int] = [0, 1, 2, 1]
 		_apply_actor_frame(_player_sprite, _player_facing, cycle[int(_walk_anim_t) % 4])
 	else:
 		_apply_actor_frame(_player_sprite, _player_facing, 1)
 
 
 func _is_blocked(pt: Vector2) -> bool:
+	# If polygon walkmesh is defined, player MUST stay inside at least one walkable polygon!
+	if not _walk_polygons.is_empty():
+		var inside := false
+		for poly in _walk_polygons:
+			if Geometry2D.is_point_in_polygon(pt, poly):
+				inside = true
+				break
+		if not inside:
+			return true
 	var footprint := Rect2(pt - Vector2(18, 12), Vector2(36, 20))
 	for c in _colliders:
 		if c.intersects(footprint):
@@ -410,13 +497,12 @@ func _is_blocked(pt: Vector2) -> bool:
 
 
 func _update_contextual_prompt() -> void:
-	## ZERO permanent floating MMO nameplates! Show ONLY when standing right next to an interactable.
 	_active_interact = {}
 	if _player_node == null or _cutscene.is_running() or _pause_menu != null:
 		_prompt_panel.visible = false
 		return
 
-	var best_dist := 96.0
+	var best_dist := 105.0
 	var target_world_pos := Vector2.ZERO
 
 	for aid in _actors.keys():
@@ -427,7 +513,7 @@ func _update_contextual_prompt() -> void:
 		if d < best_dist and str(a.get("dialogue_id", "")) != "":
 			best_dist = d
 			_active_interact = {"kind": "npc", "id": aid, "label": "[E] Talk — %s" % str(a["name"]), "dialogue_id": str(a["dialogue_id"])}
-			target_world_pos = (a["root"] as Node2D).position + Vector2(0, -118)
+			target_world_pos = (a["root"] as Node2D).position + Vector2(0, -118.0 * _actor_scale)
 
 	for ex in _exits:
 		var ep_arr: Array = ex.get("pos", [0, 0])
@@ -445,8 +531,9 @@ func _update_contextual_prompt() -> void:
 		_prompt_lbl.text = str(_active_interact["label"])
 		_prompt_panel.visible = true
 		var vp_size := get_viewport_rect().size
-		var cam_pos := _camera.get_screen_center_position()
-		var screen_pos := (target_world_pos - cam_pos) + vp_size * 0.5
+		if vp_size.x < 100.0:
+			vp_size = Vector2(1280, 720)
+		var screen_pos := _world_to_screen(target_world_pos)
 		_prompt_panel.position = Vector2(
 			clampf(screen_pos.x - 100.0, 16.0, vp_size.x - 240.0),
 			clampf(screen_pos.y - 24.0, 64.0, vp_size.y - 72.0)
@@ -487,10 +574,14 @@ func _start_cutscene(scene_id: String) -> void:
 	if scene_id == "":
 		return
 	_prompt_panel.visible = false
+	_loc_panel.visible = false
+	_menu_pill.visible = false
 	_cutscene.start_scene(scene_id, self)
 
 
 func _on_cutscene_finished(action: Dictionary) -> void:
+	_emote_panel.visible = false
+	_emote_actor_id = ""
 	if action.is_empty():
 		return
 	var atype := str(action.get("type", ""))
@@ -501,7 +592,7 @@ func _on_cutscene_finished(action: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------------------
-# Cutscene Choreographer Hooks (Real Sprite Acting — Zero [i] Stage Directions!)
+# Cutscene Choreographer Hooks (Real Sprite Acting + Screen-Projected Emotes!)
 # ---------------------------------------------------------------------------
 func choreo_walk_to(actor_id: String, target: Vector2, speed: float = 180.0) -> void:
 	if not _actors.has(actor_id):
@@ -544,35 +635,23 @@ func choreo_face(actor_id: String, dir: String) -> void:
 func choreo_emote(actor_id: String, icon_text: String) -> void:
 	if not _actors.has(actor_id):
 		return
-	var root: Node2D = _actors[actor_id]["root"]
-	var bubble := PanelContainer.new()
-	bubble.name = "EmoteBubble"
-	bubble.custom_minimum_size = Vector2(46, 40)
-	bubble.position = Vector2(-23, -152)
-	bubble.z_index = 25
-	var bsb := StyleBoxFlat.new()
-	bsb.bg_color = ThemeHelper.PARCHMENT_BG
-	bsb.border_color = ThemeHelper.BORDER_WOOD
-	bsb.set_border_width_all(2)
-	bsb.set_corner_radius_all(10)
-	bsb.set_content_margin_all(4)
-	bubble.add_theme_stylebox_override("panel", bsb)
-	var lbl := Label.new()
-	lbl.text = icon_text
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ThemeHelper.style_label(lbl, 20, ThemeHelper.TERRACOTTA, "bold")
-	bubble.add_child(lbl)
-	root.add_child(bubble)
+	_emote_actor_id = actor_id
+	_emote_lbl.text = icon_text
+	var ap: Vector2 = (_actors[actor_id]["root"] as Node2D).global_position
+	var scr := _world_to_screen(ap + Vector2(0, -118.0 * _actor_scale))
+	_emote_panel.position = scr - Vector2(23, 38)
+	_emote_panel.visible = true
 	if DisplayServer.get_name() != "headless":
-		await get_tree().create_timer(0.55).timeout
-		if is_instance_valid(bubble):
-			bubble.queue_free()
+		await get_tree().create_timer(0.65).timeout
+		_emote_panel.visible = false
+		_emote_actor_id = ""
 
 
 func choreo_camera_pan(target: Vector2, duration: float = 0.7) -> void:
 	_camera_override = true
 	if DisplayServer.get_name() == "headless":
 		_camera.position = target
+		_camera.reset_smoothing()
 		return
 	var tw := create_tween()
 	tw.tween_property(_camera, "position", target, duration).set_trans(Tween.TRANS_SINE)
@@ -595,27 +674,13 @@ func choreo_shake(intensity: float = 6.0, duration: float = 0.25) -> void:
 	_shake_amp = 0.0
 
 
-# Deterministic inspection helpers for live scene renderer
-func debug_show_opening_dialogue() -> void:
-	_player_node.position = Vector2(970, 615)
-	_player_facing = "right"
-	_apply_actor_frame(_player_sprite, "right", 1)
-	_camera.position = Vector2(1080, 580)
-	_camera.reset_smoothing()
-	_prompt_panel.visible = false
-	choreo_emote("bram", "!")
-	_cutscene.show_snapshot_line(
-		"Nadia",
-		"nadia_troubled",
-		"left",
-		"The tide is already turning, Captain. If those grain barges miss the lock, Oakhaven bakes on empty ovens by Friday."
-	)
-
-
-func debug_show_contextual_prompt() -> void:
-	_player_node.position = Vector2(1155, 610)
-	_player_facing = "right"
-	_apply_actor_frame(_player_sprite, "right", 1)
-	_camera.position = Vector2(1040, 580)
+func move_player_to(pos: Vector2, facing: String) -> void:
+	## Clean live movement helper for gameplay verification captures
+	if _player_node == null:
+		return
+	_player_node.position = pos
+	_player_facing = facing
+	_apply_actor_frame(_player_sprite, facing, 1)
+	_camera.position = pos
 	_camera.reset_smoothing()
 	_update_contextual_prompt()

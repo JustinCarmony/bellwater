@@ -345,7 +345,7 @@ def compose_battle_brine(mid_path: Path):
     timp.program(0, 4, 47); timp.cc(0, 4, 7, 96); timp.cc(0, 4, 10, 64); timp.cc(0, 4, 91, 50)  # Timpani
     drums.cc(0, 9, 7, 84); drums.cc(0, 9, 91, 40)
 
-    # 16 bars in 4/4 (64 beats at 146 BPM, ~26.3s punchy loopable battle energy in E Minor -> G Major)
+    # 32 bars in 4/4 (128 beats at 146 BPM, ~52.6s rich loopable battle energy: A -> B -> A' -> C bridge)
     bars = [
         ("E2", ["E3", "B3", "E4"]), ("E2", ["E3", "B3", "G4"]),
         ("C2", ["C3", "G3", "E4"]), ("D2", ["D3", "A3", "F#4"]),
@@ -356,6 +356,16 @@ def compose_battle_brine(mid_path: Path):
         ("G2", ["G3", "D4", "B4"]), ("E2", ["E3", "B3", "G4"]),
         ("A2", ["A3", "E4", "C5"]), ("B2", ["B3", "F#4", "D#5"]),
         ("C2", ["C3", "G3", "E4"]), ("B2", ["B3", "F#4", "D#5"]),
+        # Section A' (intensified variation)
+        ("E2", ["E3", "B3", "E4"]), ("G2", ["G3", "D4", "B4"]),
+        ("C2", ["C3", "G3", "E4"]), ("D2", ["D3", "A3", "F#4"]),
+        ("E2", ["E3", "B3", "E4"]), ("A2", ["A3", "E4", "C5"]),
+        ("G2", ["G3", "D4", "B4"]), ("B2", ["B3", "F#4", "D#5"]),
+        # Section C (dramatic coastal modulation bridge back to E minor)
+        ("A2", ["A3", "E4", "C5"]), ("G2", ["G3", "D4", "B4"]),
+        ("F#2", ["F#3", "C4", "A4"]), ("B2", ["B3", "F#4", "D#5"]),
+        ("C2", ["C3", "G3", "E4"]), ("D2", ["D3", "A3", "F#4"]),
+        ("E2", ["E3", "B3", "G4"]), ("B2", ["B3", "F#4", "D#5"]),
     ]
 
     for bar, (bnote, chord) in enumerate(bars):
@@ -415,23 +425,59 @@ def compose_battle_brine(mid_path: Path):
         ("F#4", 3.0, 12), (None, 1.0),
     ]
     add_melody(lead_fl, 1, violin_seq, 0.0, tpq=tpq, vel_base=90, gate=0.88, humanize_seed=11)
-    add_melody(brass, 2, horn_seq, 0.0, tpq=tpq, vel_base=86, gate=0.92, humanize_seed=13)
+    add_melody(lead_fl, 1, violin_seq, 64.0, tpq=tpq, vel_base=94, gate=0.90, humanize_seed=19)
+    add_melody(horn_seq_tr := brass, 2, horn_seq, 0.0, tpq=tpq, vel_base=86, gate=0.92, humanize_seed=13)
+    add_melody(horn_seq_tr, 2, horn_seq, 64.0, tpq=tpq, vel_base=92, gate=0.92, humanize_seed=23)
     write_midi(mid_path, [meta, strings, lead_fl, brass, bass, timp, drums], tpq=tpq)
 
 
-def render_track(name: str, composer_fn, reverb_wet: str = "0.28"):
+def _fold_loop_tail(wav_in: Path, wav_out: Path, loop_sec: float):
+    """Fold reverb/ring tail cleanly back into the beginning of the loop for seamless zero-gap playback."""
+    import numpy as np
+    with wave.open(str(wav_in), "rb") as w:
+        sr = w.getframerate()
+        ch = w.getnchannels()
+        raw = w.readframes(w.getnframes())
+    samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32).reshape(-1, ch)
+    loop_frames = min(len(samples), int(round(loop_sec * sr)))
+    body = samples[:loop_frames].copy()
+    tail = samples[loop_frames:]
+    if len(tail) > 0:
+        n_fold = min(len(tail), loop_frames)
+        # Gentle exponential fade on folded tail
+        fade = np.linspace(1.0, 0.0, n_fold, dtype=np.float32)[:, None]
+        body[:n_fold] += tail[:n_fold] * fade * 0.85
+    peak = float(np.max(np.abs(body))) + 1e-6
+    if peak > 30500.0:
+        body *= (30500.0 / peak)
+    pcm = np.clip(body, -32767, 32767).astype(np.int16)
+    with wave.open(str(wav_out), "wb") as w:
+        w.setnchannels(ch)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(pcm.tobytes())
+
+
+def render_track(name: str, composer_fn, reverb_wet: str = "0.28", loop_sec: float = 0.0):
     TMP_DIR.mkdir(parents=True, exist_ok=True)
     MUSIC_DIR.mkdir(parents=True, exist_ok=True)
     mid_p = TMP_DIR / f"{name}.mid"
     wav_p = TMP_DIR / f"{name}.wav"
+    wav_rev = TMP_DIR / f"{name}_rev.wav"
+    wav_loop = TMP_DIR / f"{name}_loop.wav"
     ogg_p = MUSIC_DIR / f"{name}.ogg"
     composer_fn(mid_p)
-    subprocess.run([str(MIDI2WAV), str(SF2_PATH), str(mid_p), str(wav_p), "0.8"], check=True)
-    # Warm hall ambience + gentle EQ warmth + EBU R128 loudness norm -> Vorbis .ogg
-    af = f"aecho=0.85:0.78:42|74:{reverb_wet}|0.16,equalizer=f=220:t=q:w=1.2:g=1.5,loudnorm=I=-16:TP=-1.5:LRA=11"
+    subprocess.run([str(MIDI2WAV), str(SF2_PATH), str(mid_p), str(wav_p), "1.8"], check=True)
+    # Apply warm hall reverb first, THEN fold tail into start for truly seamless OGG looping!
+    af_rev = f"aecho=0.85:0.78:42|74:{reverb_wet}|0.16,equalizer=f=220:t=q:w=1.2:g=1.5"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav_p), "-af", af_rev, str(wav_rev)], check=True)
+    src_for_ogg = wav_rev
+    if loop_sec > 0.0:
+        _fold_loop_tail(wav_rev, wav_loop, loop_sec)
+        src_for_ogg = wav_loop
     subprocess.run([
-        "ffmpeg", "-y", "-v", "error", "-i", str(wav_p),
-        "-af", af, "-c:a", "libvorbis", "-q:a", "5", str(ogg_p)
+        "ffmpeg", "-y", "-v", "error", "-i", str(src_for_ogg),
+        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "libvorbis", "-q:a", "5", str(ogg_p)
     ], check=True)
     print(f"MUSIC_OK: {ogg_p.relative_to(ROOT)} ({ogg_p.stat().st_size // 1024} KB)")
 
@@ -493,9 +539,9 @@ def main():
     if not SF2_PATH.exists():
         print("ERROR: tools/audio/TimGM6mb.sf2 missing!", file=sys.stderr)
         sys.exit(1)
-    render_track("title_bellwater", compose_title_bellwater, reverb_wet="0.32")
-    render_track("oakhaven_pier", compose_oakhaven_pier, reverb_wet="0.24")
-    render_track("battle_brine", compose_battle_brine, reverb_wet="0.22")
+    render_track("title_bellwater", compose_title_bellwater, reverb_wet="0.32", loop_sec=64.0 * 60.0 / 76.0)
+    render_track("oakhaven_pier", compose_oakhaven_pier, reverb_wet="0.24", loop_sec=72.0 * 60.0 / 108.0)
+    render_track("battle_brine", compose_battle_brine, reverb_wet="0.22", loop_sec=128.0 * 60.0 / 146.0)
     build_all_sfx()
 
 

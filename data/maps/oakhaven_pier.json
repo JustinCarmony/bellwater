@@ -3,27 +3,28 @@
   "name": "Oakhaven Pier",
   "subtitle": "Free Harbor of the Brine Coast",
   "music": "oakhaven_pier",
+  "actor_scale": 1.14,
   "ground_texture": "res://assets/art/maps/oakhaven_pier_ground.png",
   "map_size": [2048, 1152],
-  "walk_bounds": [80, 320, 1968, 860],
+  "walk_bounds": [80, 320, 1968, 980],
+  "walk_polygons": [
+    [[80, 340], [1960, 340], [1960, 585], [1420, 585], [1390, 960], [1075, 960], [1065, 625], [80, 625]]
+  ],
   "ambient": {
     "tint": [1.0, 0.98, 0.94, 1.0],
-    "water_y": 830,
+    "water_y": 820,
     "particles": "sunlit_sea_mist"
   },
   "spawns": {
-    "default": [520, 620, "right"],
-    "from_inn": [470, 520, "down"],
-    "after_battle": [1160, 610, "left"]
+    "default": [530, 555, "right"],
+    "from_inn": [470, 515, "down"],
+    "after_battle": [1160, 560, "left"]
   },
   "colliders": [
-    {"name": "inn_footprint", "rect": [260, 290, 420, 190]},
+    {"name": "inn_footprint", "rect": [260, 290, 420, 195]},
     {"name": "lock_house_footprint", "rect": [1340, 270, 380, 210]},
     {"name": "cottage_footprint", "rect": [840, 275, 310, 165]},
-    {"name": "harbor_water_left", "rect": [0, 825, 860, 340]},
-    {"name": "harbor_water_right", "rect": [1260, 825, 800, 340]},
-    {"name": "pier_water_end", "rect": [840, 1020, 440, 140]},
-    {"name": "market_stall_col", "rect": [750, 560, 170, 70]}
+    {"name": "market_stall_col", "rect": [700, 470, 160, 72]}
   ],
   "props": [
     {"id": "inn", "texture": "res://assets/art/props/inn_building.png", "pos": [470, 490], "scale": 1.0, "shadow_scale": [3.4, 1.1]},
@@ -32,12 +33,11 @@
     {"id": "olive_1", "texture": "res://assets/art/props/olive_tree.png", "pos": [175, 430], "scale": 0.95, "shadow_scale": [1.5, 0.75]},
     {"id": "olive_2", "texture": "res://assets/art/props/olive_tree.png", "pos": [760, 415], "scale": 0.88, "shadow_scale": [1.35, 0.7]},
     {"id": "olive_3", "texture": "res://assets/art/props/olive_tree.png", "pos": [1865, 460], "scale": 1.0, "shadow_scale": [1.55, 0.75]},
-    {"id": "market_1", "texture": "res://assets/art/props/market_stall.png", "pos": [835, 620], "scale": 0.92, "shadow_scale": [1.8, 0.7]},
-    {"id": "crates_1", "texture": "res://assets/art/props/crates_barrels.png", "pos": [1255, 550], "scale": 0.82, "shadow_scale": [1.1, 0.55]},
-    {"id": "crates_2", "texture": "res://assets/art/props/crates_barrels.png", "pos": [1255, 745], "scale": 0.78, "shadow_scale": [1.0, 0.5]},
-    {"id": "lantern_1", "texture": "res://assets/art/props/stone_lantern.png", "pos": [650, 540], "scale": 0.74, "shadow_scale": [0.55, 0.35]},
-    {"id": "lantern_2", "texture": "res://assets/art/props/stone_lantern.png", "pos": [1085, 695], "scale": 0.74, "shadow_scale": [0.55, 0.35]},
-    {"id": "lantern_3", "texture": "res://assets/art/props/stone_lantern.png", "pos": [1365, 535], "scale": 0.74, "shadow_scale": [0.55, 0.35]},
+    {"id": "market_1", "texture": "res://assets/art/props/market_stall.png", "pos": [785, 535], "scale": 0.76, "shadow_scale": [1.45, 0.58]},
+    {"id": "crates_1", "texture": "res://assets/art/props/crates_barrels.png", "pos": [1270, 518], "scale": 0.62, "shadow_scale": [0.82, 0.42]},
+    {"id": "crates_2", "texture": "res://assets/art/props/crates_barrels.png", "pos": [1265, 765], "scale": 0.62, "shadow_scale": [0.82, 0.42]},
+    {"id": "lantern_1", "texture": "res://assets/art/props/stone_lantern.png", "pos": [635, 520], "scale": 0.54, "shadow_scale": [0.42, 0.28]},
+    {"id": "lantern_3", "texture": "res://assets/art/props/stone_lantern.png", "pos": [1375, 515], "scale": 0.54, "shadow_scale": [0.42, 0.28]},
     {"id": "skiff_1", "texture": "res://assets/art/props/fishing_skiff.png", "pos": [590, 945], "scale": 0.92, "bob": true, "shadow_scale": [1.7, 0.65]},
     {"id": "skiff_2", "texture": "res://assets/art/props/fishing_skiff.png", "pos": [1740, 795], "scale": 0.86, "bob": true, "flip_h": true, "shadow_scale": [1.5, 0.55]}
   ],
@@ -46,7 +46,7 @@
       "id": "nadia",
       "name": "Nadia",
       "sprite": "res://assets/art/sprites/nadia_overworld.png",
-      "pos": [1215, 608],
+      "pos": [1220, 565],
       "facing": "right",
       "dialogue_id": "npc_nadia_pier",
       "hide_if_flag": "oakhaven_skirmish_won"
@@ -55,7 +55,7 @@
       "id": "henrik",
       "name": "Captain Henrik",
       "sprite": "res://assets/art/sprites/henrik_overworld.png",
-      "pos": [1320, 608],
+      "pos": [1335, 565],
       "facing": "left",
       "dialogue_id": "npc_henrik_pier",
       "hide_if_flag": "oakhaven_skirmish_won"
@@ -64,7 +64,7 @@
       "id": "bram",
       "name": "Bram",
       "sprite": "res://assets/art/sprites/bram_overworld.png",
-      "pos": [910, 610],
+      "pos": [945, 565],
       "facing": "right",
       "dialogue_id": "npc_bram_pier"
     },
@@ -72,7 +72,7 @@
       "id": "sera",
       "name": "Sera",
       "sprite": "res://assets/art/sprites/sera_overworld.png",
-      "pos": [1015, 595],
+      "pos": [1035, 550],
       "facing": "right",
       "dialogue_id": "npc_sera_pier"
     }
@@ -89,8 +89,8 @@
     {
       "id": "lock_gate_battle",
       "label": "Confront Toll-Warden at the Lock-Gate",
-      "pos": [1300, 625],
-      "radius": 78,
+      "pos": [1285, 565],
+      "radius": 82,
       "dialogue_id": "opening_confrontation",
       "hide_if_flag": "oakhaven_skirmish_won"
     }

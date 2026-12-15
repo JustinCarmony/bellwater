@@ -188,9 +188,9 @@ func _build_party_tab() -> void:
 			hb.add_theme_constant_override("separation", 12)
 			card.add_child(hb)
 
-			# Portrait Frame
+			# Larger framed portrait for warm character presence!
 			var port_bg := PanelContainer.new()
-			port_bg.custom_minimum_size = Vector2(104, 126)
+			port_bg.custom_minimum_size = Vector2(128, 152)
 			port_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			port_bg.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(4))
 			hb.add_child(port_bg)
@@ -200,7 +200,7 @@ func _build_party_tab() -> void:
 			port.texture = ThemeHelper.load_tex("%s_neutral.png" % str(cdef.get("portrait_prefix", "")))
 			port.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			port.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			port.custom_minimum_size = Vector2(96, 118)
+			port.custom_minimum_size = Vector2(120, 144)
 			port_bg.add_child(port)
 
 			# Details Column
@@ -219,8 +219,9 @@ func _build_party_tab() -> void:
 
 			var row_tag := Label.new()
 			var is_front := str(hs.get("row", "front")) == "front"
-			row_tag.text = ("FRONT" if is_front else "BACK") + " [%s]" % str(cdef.get("reach", "S"))
-			ThemeHelper.style_label(row_tag, 15, ThemeHelper.TERRACOTTA if is_front else ThemeHelper.AEGEAN_TEAL, "bold")
+			var r_word := "Short" if str(cdef.get("reach", "S")) == "S" else ("Med" if str(cdef.get("reach", "S")) == "M" else "Long")
+			row_tag.text = "%s · %s" % ["FRONT" if is_front else "BACK", r_word]
+			ThemeHelper.style_label(row_tag, 14, ThemeHelper.TERRACOTTA if is_front else ThemeHelper.AEGEAN_TEAL, "bold")
 			top_row.add_child(row_tag)
 
 			var role_lbl := Label.new()

@@ -39,6 +39,40 @@ func _build_ui() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
 
+	# Subtle warm backing halo behind portraits so characters separate crisply from sunlit stone
+	var back_left := PanelContainer.new()
+	back_left.name = "PortraitBackLeft"
+	back_left.anchor_left = 0.0
+	back_left.anchor_right = 0.0
+	back_left.anchor_top = 1.0
+	back_left.anchor_bottom = 1.0
+	back_left.offset_left = 54
+	back_left.offset_right = 310
+	back_left.offset_top = -414
+	back_left.offset_bottom = -146
+	var halo_sb := StyleBoxFlat.new()
+	halo_sb.bg_color = Color(0.95, 0.90, 0.80, 0.56)
+	halo_sb.border_color = Color(0.45, 0.31, 0.19, 0.45)
+	halo_sb.set_border_width_all(2)
+	halo_sb.set_corner_radius_all(12)
+	back_left.add_theme_stylebox_override("panel", halo_sb)
+	back_left.visible = false
+	_root.add_child(back_left)
+
+	var back_right := PanelContainer.new()
+	back_right.name = "PortraitBackRight"
+	back_right.anchor_left = 1.0
+	back_right.anchor_right = 1.0
+	back_right.anchor_top = 1.0
+	back_right.anchor_bottom = 1.0
+	back_right.offset_left = -310
+	back_right.offset_right = -54
+	back_right.offset_top = -414
+	back_right.offset_bottom = -146
+	back_right.add_theme_stylebox_override("panel", halo_sb)
+	back_right.visible = false
+	_root.add_child(back_right)
+
 	# Expressive Hand-Painted Watercolor Portrait Busts (positioned cleanly above dialogue tray!)
 	_portrait_left = TextureRect.new()
 	_portrait_left.name = "PortraitLeft"
@@ -49,9 +83,9 @@ func _build_ui() -> void:
 	_portrait_left.anchor_top = 1.0
 	_portrait_left.anchor_bottom = 1.0
 	_portrait_left.offset_left = 48
-	_portrait_left.offset_right = 318
-	_portrait_left.offset_top = -435
-	_portrait_left.offset_bottom = -165
+	_portrait_left.offset_right = 316
+	_portrait_left.offset_top = -420
+	_portrait_left.offset_bottom = -148
 	_portrait_left.visible = false
 	_root.add_child(_portrait_left)
 
@@ -63,28 +97,28 @@ func _build_ui() -> void:
 	_portrait_right.anchor_right = 1.0
 	_portrait_right.anchor_top = 1.0
 	_portrait_right.anchor_bottom = 1.0
-	_portrait_right.offset_left = -318
+	_portrait_right.offset_left = -316
 	_portrait_right.offset_right = -48
-	_portrait_right.offset_top = -435
-	_portrait_right.offset_bottom = -165
+	_portrait_right.offset_top = -420
+	_portrait_right.offset_bottom = -148
 	_portrait_right.flip_h = true
 	_portrait_right.visible = false
 	_root.add_child(_portrait_right)
 
-	# Bottom Warm Parchment Dialogue Box
+	# Bottom Warm Parchment Dialogue Box (intimate proportions, crisp reading measure!)
 	_dialogue_panel = PanelContainer.new()
 	_dialogue_panel.name = "DialoguePanel"
-	_dialogue_panel.anchor_left = 0.06
-	_dialogue_panel.anchor_right = 0.94
+	_dialogue_panel.anchor_left = 0.08
+	_dialogue_panel.anchor_right = 0.92
 	_dialogue_panel.anchor_top = 1.0
 	_dialogue_panel.anchor_bottom = 1.0
-	_dialogue_panel.offset_top = -176
-	_dialogue_panel.offset_bottom = -22
-	_dialogue_panel.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(16, 22))
+	_dialogue_panel.offset_top = -152
+	_dialogue_panel.offset_bottom = -18
+	_dialogue_panel.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(18, 26))
 	_root.add_child(_dialogue_panel)
 
 	var dvb := VBoxContainer.new()
-	dvb.add_theme_constant_override("separation", 8)
+	dvb.add_theme_constant_override("separation", 6)
 	_dialogue_panel.add_child(dvb)
 
 	_body_lbl = Label.new()
@@ -104,14 +138,14 @@ func _build_ui() -> void:
 	# Cedar-Wood & Brass Speaker Nameplate resting cleanly on top-left edge of dialogue box
 	_speaker_panel = PanelContainer.new()
 	_speaker_panel.name = "SpeakerPlate"
-	_speaker_panel.anchor_left = 0.08
-	_speaker_panel.anchor_right = 0.08
+	_speaker_panel.anchor_left = 0.10
+	_speaker_panel.anchor_right = 0.10
 	_speaker_panel.anchor_top = 1.0
 	_speaker_panel.anchor_bottom = 1.0
 	_speaker_panel.offset_left = 0
 	_speaker_panel.offset_right = 240
-	_speaker_panel.offset_top = -204
-	_speaker_panel.offset_bottom = -164
+	_speaker_panel.offset_top = -182
+	_speaker_panel.offset_bottom = -142
 	_speaker_panel.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(8))
 	_root.add_child(_speaker_panel)
 
@@ -173,16 +207,20 @@ func show_snapshot_line(speaker: String, portrait_id: String, side: String, line
 
 func _set_portrait(portrait_id: String, side: String) -> void:
 	var tex := ThemeHelper.load_tex("res://assets/art/portraits/%s.png" % portrait_id) if portrait_id != "" else null
+	var bl := _root.get_node_or_null("PortraitBackLeft") as Control
+	var br := _root.get_node_or_null("PortraitBackRight") as Control
 	if side == "right":
 		_portrait_right.texture = tex
 		_portrait_right.visible = tex != null
 		_portrait_right.modulate = Color(1, 1, 1, 1)
 		_portrait_left.modulate = Color(0.75, 0.70, 0.65, 0.85)
+		if br: br.visible = tex != null
 	else:
 		_portrait_left.texture = tex
 		_portrait_left.visible = tex != null
 		_portrait_left.modulate = Color(1, 1, 1, 1)
 		_portrait_right.modulate = Color(0.75, 0.70, 0.65, 0.85)
+		if bl: bl.visible = tex != null
 
 
 func _run_next_step() -> void:

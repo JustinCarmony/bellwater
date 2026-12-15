@@ -121,11 +121,10 @@ func make_card_box(highlight: bool = false) -> StyleBoxFlat:
 
 func make_bar_style(fill_col: Color, is_bg: bool = false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.24, 0.18, 0.13, 0.88) if is_bg else fill_col
+	sb.bg_color = Color(0.24, 0.18, 0.13, 0.90) if is_bg else fill_col
 	sb.set_corner_radius_all(3)
-	if is_bg:
-		sb.border_color = Color(0.42, 0.31, 0.21, 0.9)
-		sb.set_border_width_all(1)
+	sb.border_color = Color(0.28, 0.19, 0.12, 0.95) if is_bg else Color(0.18, 0.12, 0.08, 0.85)
+	sb.set_border_width_all(1)
 	return sb
 
 

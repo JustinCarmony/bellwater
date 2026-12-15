@@ -41,7 +41,7 @@
       "name": "Veren Watch-Hound",
       "short_name": "Hound",
       "sprite": "res://assets/art/sprites/enemy_harbor_mastiff_battle.png",
-      "scale": 0.95,
+      "scale": 0.72,
       "max_hp": 74,
       "atk": 22,
       "def": 10,
@@ -68,6 +68,7 @@
         {"id": "veren_arbalest", "slot": 3}
       ],
       "victory_flag": "oakhaven_skirmish_won",
+      "victory_text": "Veren's toll-guard retreated up the causeway.",
       "post_dialogue": "after_oakhaven_skirmish"
     }
   }

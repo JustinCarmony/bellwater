@@ -43,24 +43,28 @@ func _build_ui() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 
-	# 2. Gentle drifting golden sea-mist & lantern motes
+	# 2. Gentle drifting golden sea-mist & lantern motes (soft radial texture, ZERO raw squares!)
 	_motes_layer = Control.new()
 	_motes_layer.name = "SeaMistMotes"
 	_motes_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_motes_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_motes_layer)
-	for i in range(18):
-		var dot := ColorRect.new()
-		var sz := randf_range(3.0, 7.0)
+	var mote_tex := ThemeHelper.load_tex("res://assets/ui/soft_mote.png")
+	for i in range(16):
+		var dot := TextureRect.new()
+		dot.texture = mote_tex
+		dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		dot.stretch_mode = TextureRect.STRETCH_SCALE
+		var sz := randf_range(10.0, 20.0)
 		dot.size = Vector2(sz, sz)
-		dot.color = Color(1.0, 0.92, 0.72, randf_range(0.18, 0.45))
-		dot.position = Vector2(randf_range(0.0, 1280.0), randf_range(0.0, 720.0))
+		dot.modulate = Color(1.0, 0.94, 0.78, randf_range(0.14, 0.34))
+		dot.position = Vector2(randf_range(80.0, 1220.0), randf_range(40.0, 680.0))
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_motes_layer.add_child(dot)
 		_motes.append({
 			"node": dot,
-			"vx": randf_range(8.0, 22.0),
-			"vy": randf_range(-12.0, -4.0),
+			"vx": randf_range(6.0, 16.0),
+			"vy": randf_range(-9.0, -3.0),
 			"phase": randf_range(0.0, TAU)
 		})
 
@@ -89,18 +93,11 @@ func _build_ui() -> void:
 	var title_lbl := Label.new()
 	title_lbl.name = "GameTitle"
 	title_lbl.text = "BELLWATER"
-	ThemeHelper.style_label(title_lbl, 64, Color(0.99, 0.96, 0.88, 1.0), "title")
-	title_lbl.add_theme_color_override("font_shadow_color", Color(0.14, 0.08, 0.04, 0.88))
+	ThemeHelper.style_label(title_lbl, 66, Color(0.99, 0.96, 0.88, 1.0), "display")
+	title_lbl.add_theme_color_override("font_shadow_color", Color(0.14, 0.08, 0.04, 0.90))
 	title_lbl.add_theme_constant_override("shadow_offset_x", 3)
 	title_lbl.add_theme_constant_override("shadow_offset_y", 4)
 	crest_box.add_child(title_lbl)
-
-	var brass_rule := ColorRect.new()
-	brass_rule.name = "BrassRule"
-	brass_rule.custom_minimum_size = Vector2(310, 3)
-	brass_rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	brass_rule.color = Color(0.86, 0.67, 0.34, 0.95)
-	crest_box.add_child(brass_rule)
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -109,7 +106,7 @@ func _build_ui() -> void:
 	# Clean warm cedar-and-parchment menu frame with ONLY 4 buttons
 	var menu_panel := PanelContainer.new()
 	menu_panel.name = "MenuPanel"
-	menu_panel.custom_minimum_size = Vector2(300, 0)
+	menu_panel.custom_minimum_size = Vector2(310, 0)
 	menu_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	menu_panel.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(18))
 	col.add_child(menu_panel)
@@ -122,11 +119,14 @@ func _build_ui() -> void:
 	var btn_new := _add_menu_button(btn_box, "New Game", _on_new_game)
 	_btn_continue = _add_menu_button(btn_box, "Continue", _on_continue)
 	_btn_continue.disabled = not SaveManager.has_any_save()
+	if _btn_continue.disabled:
+		_btn_continue.modulate = Color(0.76, 0.72, 0.67, 0.88)
 	var btn_settings := _add_menu_button(btn_box, "Settings", _on_open_settings)
 	var btn_quit := _add_menu_button(btn_box, "Quit", _on_quit)
 
 	_menu_buttons = [btn_new, _btn_continue, btn_settings, btn_quit]
 	btn_new.grab_focus()
+	_refresh_focus_labels(btn_new)
 
 	_build_settings_overlay()
 
@@ -134,15 +134,30 @@ func _build_ui() -> void:
 func _add_menu_button(parent: Node, label_text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = label_text
-	b.custom_minimum_size = Vector2(260, 48)
+	b.set_meta("base_label", label_text)
+	b.custom_minimum_size = Vector2(270, 48)
 	ThemeHelper.style_button(b, 22, true)
 	b.pressed.connect(func():
 		AudioManager.play_sfx("ui_confirm")
 		cb.call()
 	)
-	b.focus_entered.connect(func(): AudioManager.play_sfx("ui_move"))
+	b.focus_entered.connect(func():
+		AudioManager.play_sfx("ui_move")
+		_refresh_focus_labels(b)
+	)
 	parent.add_child(b)
 	return b
+
+
+func _refresh_focus_labels(active_btn: Button) -> void:
+	for b in _menu_buttons:
+		var base := str(b.get_meta("base_label", b.text))
+		if b == active_btn and not b.disabled:
+			b.text = ">  %s  <" % base
+			b.modulate = Color(1.06, 1.02, 0.90, 1.0)
+		else:
+			b.text = base
+			b.modulate = Color(0.76, 0.72, 0.67, 0.88) if b.disabled else Color(0.94, 0.92, 0.88, 1.0)
 
 
 func _build_settings_overlay() -> void:
@@ -286,15 +301,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var vp := get_viewport_rect().size
 	for m in _motes:
-		var dot: ColorRect = m["node"]
+		var dot: Control = m["node"]
 		dot.position.x += float(m["vx"]) * delta
 		dot.position.y += float(m["vy"]) * delta
 		m["phase"] = float(m["phase"]) + delta * 1.4
-		dot.color.a = 0.22 + 0.16 * sin(float(m["phase"]))
-		if dot.position.x > vp.x + 12.0:
-			dot.position.x = -10.0
-		if dot.position.y < -12.0:
-			dot.position.y = vp.y + 10.0
+		dot.modulate.a = 0.16 + 0.14 * sin(float(m["phase"]))
+		if dot.position.x > vp.x + 20.0:
+			dot.position.x = -16.0
+		if dot.position.y < -20.0:
+			dot.position.y = vp.y + 16.0
 
 
 func _on_resized() -> void:

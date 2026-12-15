@@ -17,7 +17,7 @@
           "desc": "Whips pressurized harbor current into one foe."
         },
         {
-          "id": "bellwater_swell",
+          "id": "harbor_swell",
           "name": "Harbor Swell",
           "sp_cost": 16,
           "target": "all_enemies",
@@ -126,8 +126,8 @@
       "callout": "Hold the pier together!",
       "desc": "Bram's maul shatters the enemy front while Tomas sweeps the whole line with his polearm."
     },
-    "childhood_oath": {
-      "id": "childhood_oath",
+    "canal_crossing": {
+      "id": "canal_crossing",
       "name": "Canal Crossing",
       "partners": ["tomas", "nadia"],
       "sp_cost": 10,

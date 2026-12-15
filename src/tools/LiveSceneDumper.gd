@@ -22,10 +22,13 @@ func _run_all() -> void:
 		{"name": "02_oakhaven_pier_720p", "vp": Vector2i(1280, 720), "kind": "pier"},
 		{"name": "02_oakhaven_pier_16x10", "vp": Vector2i(1280, 800), "kind": "pier"},
 		{"name": "03_oakhaven_inn_720p", "vp": Vector2i(1280, 720), "kind": "inn"},
+		{"name": "03_oakhaven_inn_16x10", "vp": Vector2i(1280, 800), "kind": "inn"},
 		{"name": "04_opening_cutscene_720p", "vp": Vector2i(1280, 720), "kind": "cutscene"},
+		{"name": "04_opening_cutscene_16x10", "vp": Vector2i(1280, 800), "kind": "cutscene"},
 		{"name": "05_battle_active_720p", "vp": Vector2i(1280, 720), "kind": "battle"},
 		{"name": "05_battle_active_16x10", "vp": Vector2i(1280, 800), "kind": "battle"},
 		{"name": "06_battle_pair_art_720p", "vp": Vector2i(1280, 720), "kind": "pair_art"},
+		{"name": "06_battle_pair_art_16x10", "vp": Vector2i(1280, 800), "kind": "pair_art"},
 		{"name": "07_pause_party_720p", "vp": Vector2i(1280, 720), "kind": "pause_party"},
 		{"name": "07_pause_party_16x10", "vp": Vector2i(1280, 800), "kind": "pause_party"},
 	]
@@ -41,10 +44,12 @@ func _capture_shot(spec: Dictionary) -> void:
 	var vp: Vector2i = spec["vp"]
 	get_tree().root.size = vp
 	GameState.new_game()
-	GameState.set_flag("opening_pier_seen", true)
+	var kind := str(spec["kind"])
+	# Only skip opening cutscene on non-cutscene exploration captures; let cutscene run REAL opening_oakhaven!
+	if kind != "cutscene":
+		GameState.set_flag("opening_pier_seen", true)
 
 	var scene_node: Node = null
-	var kind := str(spec["kind"])
 	match kind:
 		"title":
 			scene_node = (load("res://src/ui/TitleScreen.tscn") as PackedScene).instantiate()
@@ -69,19 +74,19 @@ func _capture_shot(spec: Dictionary) -> void:
 			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
 
 	get_tree().root.add_child(scene_node)
-	for _i in range(4):
+	for _i in range(5):
 		await get_tree().process_frame
 
 	if kind == "pier":
-		scene_node.debug_show_contextual_prompt()
-	elif kind == "cutscene":
-		scene_node.debug_show_opening_dialogue()
+		# Walk Tomas near Nadia on open sunlit pier flagstones (real exploration state!)
+		scene_node.move_player_to(Vector2(1118, 548), "right")
 	elif kind == "battle":
-		scene_node.debug_show_combat_action()
+		# Real untouched first turn state (Sera's real live turn, full arena + active brass ring + enemy plaques!)
+		pass
 	elif kind == "pair_art":
-		scene_node.debug_show_pair_art_cutin()
+		scene_node.show_live_pair_art_preview()
 	elif kind == "pause_party":
-		scene_node.debug_show_contextual_prompt()
+		scene_node.move_player_to(Vector2(1140, 560), "right")
 		scene_node._open_pause_menu()
 
 	for _i in range(4):
