@@ -112,10 +112,7 @@ func _build_arena() -> void:
 		sh1.scale = Vector2(1.36, 0.62)
 		sh1.position = Vector2(0, 0)
 		sh1.z_index = -1
-		var sm1 := CanvasItemMaterial.new()
-		sm1.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-		sh1.material = sm1
-		sh1.modulate = Color(1.0, 1.0, 1.0, 0.92)
+		sh1.modulate = Color(1.0, 1.0, 1.0, 0.88)
 		_tomas_node.add_child(sh1)
 	_tomas_sp = Sprite2D.new()
 	_tomas_sp.name = "TomasSprite"
@@ -143,10 +140,7 @@ func _build_arena() -> void:
 		sh2.scale = Vector2(1.36, 0.62)
 		sh2.position = Vector2(0, 0)
 		sh2.z_index = -1
-		var sm2 := CanvasItemMaterial.new()
-		sm2.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-		sh2.material = sm2
-		sh2.modulate = Color(1.0, 1.0, 1.0, 0.92)
+		sh2.modulate = Color(1.0, 1.0, 1.0, 0.88)
 		_rival_node.add_child(sh2)
 	_rival_sp = Sprite2D.new()
 	_rival_sp.name = "RivalSprite"

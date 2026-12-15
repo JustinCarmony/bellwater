@@ -19,20 +19,20 @@ def build_contact_shadow() -> None:
     ny = (yy - (h - 1) * 0.5) / (h * 0.44)
     r2 = nx * nx + ny * ny
 
-    # Inner tight boot-contact core + softer ambient occlusion penumbra
-    core = np.exp(-r2 * 4.2) * 0.54
-    penumbra = np.exp(-r2 * 1.45) * 0.32
-    alpha = np.clip(core + penumbra, 0.0, 0.78)
-    alpha[r2 > 1.35] = 0.0
-    # Smooth radial edge taper
-    edge = np.clip((1.35 - r2) / 0.45, 0.0, 1.0)
+    # Inner tight boot-contact core + softer ambient occlusion penumbra (normal alpha blend)
+    core = np.exp(-r2 * 4.4) * 0.48
+    penumbra = np.exp(-r2 * 1.55) * 0.24
+    alpha = np.clip(core + penumbra, 0.0, 0.66)
+    alpha[r2 > 1.25] = 0.0
+    # Smooth radial edge taper all the way to exact 0 well inside the quad
+    edge = np.clip((1.25 - r2) / 0.45, 0.0, 1.0)
     alpha = alpha * edge
 
     out = np.zeros((h, w, 4), dtype=np.uint8)
-    # Warm dark umber-sepia matching Mediterranean watercolor shadows (#20140B)
-    out[:, :, 0] = 32
-    out[:, :, 1] = 20
-    out[:, :, 2] = 11
+    # Warm dark umber-sepia matching Mediterranean watercolor shadows (#1E120A)
+    out[:, :, 0] = 30
+    out[:, :, 1] = 18
+    out[:, :, 2] = 10
     out[:, :, 3] = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
     Image.fromarray(out, "RGBA").save(UI_DIR / "shadow_ellipse.png")
     print(f"Built rich contact shadow: {UI_DIR / 'shadow_ellipse.png'} (peak alpha={int(out[:,:,3].max())})")
@@ -54,12 +54,13 @@ def build_watercolor_paper_grain() -> None:
     tooth = np.real(np.fft.ifft2(fft * filt))
     tooth = (tooth - tooth.mean()) / (tooth.std() + 1e-6)
 
-    # Slight warm-cream paper tone centered near neutral white for subtle multiply/overlay blending
-    val = np.clip(246.0 + tooth * 11.0, 212.0, 255.0)
+    # Very subtle cold-press paper tooth baked directly into RGB near pure white (242..255)
+    # so hardware BLEND_MODE_MUL (dst * src_rgb) stays bright, airy, and crisp!
+    val = np.clip(251.5 + tooth * 3.8, 240.0, 255.0)
     out = np.zeros((size, size, 4), dtype=np.uint8)
     out[:, :, 0] = np.clip(val, 0, 255).astype(np.uint8)
-    out[:, :, 1] = np.clip(val - 3.0, 0, 255).astype(np.uint8)
-    out[:, :, 2] = np.clip(val - 9.0, 0, 255).astype(np.uint8)
+    out[:, :, 1] = np.clip(val - 0.8, 0, 255).astype(np.uint8)
+    out[:, :, 2] = np.clip(val - 2.2, 0, 255).astype(np.uint8)
     out[:, :, 3] = 255
     Image.fromarray(out, "RGBA").save(UI_DIR / "watercolor_paper_grain.png")
     print(f"Built watercolor paper grain: {UI_DIR / 'watercolor_paper_grain.png'}")

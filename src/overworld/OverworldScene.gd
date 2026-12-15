@@ -284,10 +284,7 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 			sh.scale = Vector2(float(ss[0]), float(ss[1]))
 			sh.position = Vector2(0, -2)
 			sh.z_index = -1
-			var smat := CanvasItemMaterial.new()
-			smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-			sh.material = smat
-			sh.modulate = Color(1.0, 1.0, 1.0, 0.88)
+			sh.modulate = Color(1.0, 1.0, 1.0, 0.85)
 			pnode.add_child(sh)
 
 		var sp := Sprite2D.new()
@@ -375,10 +372,7 @@ func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: V
 		sh.scale = Vector2(0.58 * _actor_scale, 0.32 * _actor_scale)
 		sh.position = Vector2(0, 0)
 		sh.z_index = -1
-		var smat := CanvasItemMaterial.new()
-		smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-		sh.material = smat
-		sh.modulate = Color(1.0, 1.0, 1.0, 0.90)
+		sh.modulate = Color(1.0, 1.0, 1.0, 0.88)
 		root.add_child(sh)
 
 	var sp := Sprite2D.new()

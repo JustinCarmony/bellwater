@@ -209,6 +209,7 @@ func safe_clear_children(container: Node, discard_bin: Node = null) -> void:
 
 
 var _ground_shader: Shader = null
+var _cast_shadow_shader: Shader = null
 
 
 func get_scene_lighting_profile(scene_key: String) -> Dictionary:
@@ -281,13 +282,22 @@ func make_cast_shadow_sprite(src: Sprite2D, profile: Dictionary) -> Sprite2D:
 	cs.frame = src.frame
 	cs.flip_h = src.flip_h
 	cs.offset = src.offset
-	var sy_mult := float(profile.get("shadow_y", 0.34))
+	var sy_mult := float(profile.get("shadow_y", 0.38))
 	cs.scale = Vector2(src.scale.x, src.scale.y * sy_mult)
 	cs.skew = float(profile.get("sun_skew", 0.52))
 	cs.position = Vector2(0, 1)
 	cs.z_index = -1
-	var scol: Color = profile.get("shadow_color", Color(0.14, 0.10, 0.07, 0.38))
-	cs.modulate = Color(scol.r * 0.25, scol.g * 0.22, scol.b * 0.20, scol.a)
+	var scol: Color = profile.get("shadow_color", Color(0.12, 0.08, 0.05, 0.44))
+	if _cast_shadow_shader == null:
+		_cast_shadow_shader = load("res://assets/shaders/cast_shadow.gdshader") as Shader
+	if _cast_shadow_shader != null:
+		var cmat := ShaderMaterial.new()
+		cmat.shader = _cast_shadow_shader
+		cmat.set_shader_parameter("shadow_color", scol)
+		cmat.set_shader_parameter("frame_v_count", float(maxi(1, src.vframes)))
+		cs.material = cmat
+	else:
+		cs.modulate = Color(scol.r * 0.25, scol.g * 0.22, scol.b * 0.20, scol.a)
 	cs.set_meta("is_cast_shadow", true)
 	cs.set_meta("shadow_tint", [scol.r, scol.g, scol.b, scol.a])
 	return cs
@@ -308,7 +318,7 @@ func add_paper_grain_overlay(parent: Node) -> CanvasLayer:
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
 	tr.material = mat
-	tr.modulate = Color(1.0, 0.99, 0.97, 0.30)
+	tr.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	tr.set_meta("is_paper_grain", true)
 	cl.add_child(tr)
 	return cl

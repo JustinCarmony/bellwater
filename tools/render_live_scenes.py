@@ -106,7 +106,7 @@ def apply_ground_shader(img: Image.Image, gs: dict) -> Image.Image:
 
 
 def multiply_composite(canvas: Image.Image, src: Image.Image, dx: int, dy: int):
-    """True Godot CanvasItemMaterial BLEND_MODE_MUL composite onto canvas."""
+    """Exact hardware Godot CanvasItemMaterial BLEND_MODE_MUL (GL_DST_COLOR, GL_ZERO -> dst * src_rgb)."""
     vw, vh = canvas.size
     sw, sh = src.size
     cx0, cy0 = max(0, dx), max(0, dy)
@@ -117,9 +117,8 @@ def multiply_composite(canvas: Image.Image, src: Image.Image, dx: int, dy: int):
     src_crop = src.crop((cx0 - dx, cy0 - dy, cx1 - dx, cy1 - dy))
     d = np.array(dst_crop, dtype=np.float32) / 255.0
     s = np.array(src_crop, dtype=np.float32) / 255.0
-    sa = s[:, :, 3:4]
-    # Multiply blend: dst * (1 - sa) + (dst * src) * sa
-    blended = d[:, :, :3] * (1.0 - sa) + (d[:, :, :3] * s[:, :, :3]) * sa
+    # True hardware multiply ignores src_alpha — mirrors Metal/Vulkan/OpenGL 1:1 so GPU bugs can never hide!
+    blended = d[:, :, :3] * s[:, :, :3]
     out = np.empty_like(d)
     out[:, :, :3] = np.clip(blended * 255.0, 0.0, 255.0)
     out[:, :, 3] = np.clip(d[:, :, 3] * 255.0, 0.0, 255.0)
@@ -300,14 +299,14 @@ def composite_shot(json_path: Path) -> Path:
                 dy = int(round(py))
 
             if it.get("is_cast_shadow", False):
-                tint = it.get("shadow_tint", [0.14, 0.10, 0.07, 0.38])
+                tint = it.get("shadow_tint", [0.12, 0.08, 0.05, 0.44])
                 skew_rad = float(it.get("skew", 0.50))
                 sh_img, pad = build_cast_shadow(sub, skew_rad, tint, dw, dh)
                 if sh_img is not None:
                     sdx = dx - pad
                     sdy = dy - 4
                     if sdx + sh_img.width > 0 and sdy + sh_img.height > 0 and sdx < vw and sdy < vh:
-                        multiply_composite(canvas, sh_img, sdx, sdy)
+                        canvas.alpha_composite(sh_img, (sdx, sdy))
             else:
                 if (dw, dh) != sub.size:
                     sub = sub.resize((dw, dh), Image.Resampling.LANCZOS)

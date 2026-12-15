@@ -463,10 +463,7 @@ func _spawn_combatants() -> void:
 			sh.scale = Vector2(0.92, 0.44)
 			sh.position = Vector2(0, 0)
 			sh.z_index = -1
-			var smat := CanvasItemMaterial.new()
-			smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-			sh.material = smat
-			sh.modulate = Color(1.0, 1.0, 1.0, 0.92)
+			sh.modulate = Color(1.0, 1.0, 1.0, 0.88)
 			node.add_child(sh)
 
 		var sp := Sprite2D.new()
@@ -528,10 +525,7 @@ func _spawn_combatants() -> void:
 			sh.scale = Vector2(1.25 * sc, 0.58 * sc) if sc > 1.2 else Vector2(1.06 * sc, 0.50 * sc)
 			sh.position = Vector2(0, 0)
 			sh.z_index = -1
-			var smat := CanvasItemMaterial.new()
-			smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-			sh.material = smat
-			sh.modulate = Color(1.0, 1.0, 1.0, 0.92)
+			sh.modulate = Color(1.0, 1.0, 1.0, 0.88)
 			node.add_child(sh)
 
 		var sp := Sprite2D.new()
