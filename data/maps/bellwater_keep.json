@@ -31,10 +31,10 @@
     {"id": "keep_smithy_prop", "texture": "res://assets/art/props/keep_smithy.png", "pos": [1405, 425], "scale": 0.80, "shadow_scale": [2.0, 0.8], "require_recruited": "dario"},
     {"id": "keep_bakery_prop", "texture": "res://assets/art/props/keep_bakery_table.png", "pos": [685, 495], "scale": 0.78, "shadow_scale": [1.4, 0.6], "require_recruited": "rosa"},
     {"id": "keep_stall_prop", "texture": "res://assets/art/props/market_stall.png", "pos": [505, 445], "scale": 0.74, "shadow_scale": [1.4, 0.55], "require_recruited": "farid"},
-    {"id": "keep_herbs_prop", "texture": "res://assets/art/props/herb_garden_bed.png", "pos": [1175, 365], "scale": 0.76, "shadow_scale": [1.4, 0.55], "require_recruited": "tessa"},
+    {"id": "keep_herbs_prop", "texture": "res://assets/art/props/herb_garden_bed.png", "pos": [1175, 365], "scale": 0.76, "shadow_scale": [1.4, 0.55], "no_cast_shadow": true, "require_recruited": "tessa"},
     {"id": "keep_sloop_prop", "texture": "res://assets/art/props/keep_sloop.png", "pos": [1735, 860], "scale": 0.92, "bob": true, "shadow_scale": [1.8, 0.7], "require_recruited": "pietro"},
     {"id": "tier2_banner_l", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1095, 545], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 2},
-    {"id": "tier2_banner_r", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1295, 515], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 2},
+    {"id": "tier2_banner_r", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1355, 525], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 2},
     {"id": "tier3_banner_l", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [615, 365], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 3},
     {"id": "tier3_banner_r", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1475, 475], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 3},
     {"id": "tier3_lantern_1", "texture": "res://assets/art/props/stone_lantern.png", "pos": [895, 370], "scale": 0.52, "shadow_scale": [0.4, 0.25], "min_tier": 2}
@@ -49,7 +49,7 @@
     {"id": "tessa_keep", "name": "Tessa", "sprite": "res://assets/art/sprites/tessa_overworld.png", "pos": [1175, 425], "facing": "down", "dialogue_id": "keep_tessa_herbs", "require_recruited": "tessa"},
     {"id": "noemi_keep", "name": "Noemi", "sprite": "res://assets/art/sprites/noemi_overworld.png", "pos": [1265, 725], "facing": "down", "dialogue_id": "keep_noemi_skiff", "require_recruited": "noemi"},
     {"id": "goran_keep", "name": "Goran", "sprite": "res://assets/art/sprites/goran_overworld.png", "pos": [865, 585], "facing": "up", "dialogue_id": "keep_goran_wall", "require_recruited": "goran"},
-    {"id": "ines_keep", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [1055, 485], "facing": "left", "dialogue_id": "keep_ines_yard", "require_recruited": "ines"},
+    {"id": "ines_keep", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [1028, 478], "facing": "left", "dialogue_id": "keep_ines_yard", "require_recruited": "ines"},
     {"id": "matteo_keep", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1415, 515], "facing": "left", "dialogue_id": "keep_matteo_watch", "require_recruited": "matteo"}
   ],
   "exits": [

@@ -10,7 +10,8 @@ import math
 import subprocess
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 DOM_DIR = ROOT / "screenshots" / "dom"
@@ -61,13 +62,107 @@ def rgba_tuple(arr, mod=(1.0, 1.0, 1.0, 1.0)):
 def apply_modulate(img: Image.Image, mod):
     if mod[0] >= 0.99 and mod[1] >= 0.99 and mod[2] >= 0.99 and mod[3] >= 0.99:
         return img
-    import numpy as np
     arr = np.array(img, dtype=np.float32)
     arr[:, :, 0] = np.clip(arr[:, :, 0] * mod[0], 0, 255)
     arr[:, :, 1] = np.clip(arr[:, :, 1] * mod[1], 0, 255)
     arr[:, :, 2] = np.clip(arr[:, :, 2] * mod[2], 0, 255)
     arr[:, :, 3] = np.clip(arr[:, :, 3] * mod[3], 0, 255)
     return Image.fromarray(arr.astype(np.uint8), mode="RGBA")
+
+
+def apply_ground_shader(img: Image.Image, gs: dict) -> Image.Image:
+    """1:1 Python mirror of assets/shaders/watercolor_ground_integrate.gdshader."""
+    arr = np.array(img, dtype=np.float32) / 255.0
+    rgb = arr[:, :, :3]
+    a = arr[:, :, 3]
+    amb = np.array(gs.get("ambient", [1.0, 0.96, 0.89]), dtype=np.float32).reshape((1, 1, 3))
+    bnc = np.array(gs.get("bounce", [0.95, 0.86, 0.72]), dtype=np.float32).reshape((1, 1, 3))
+    b_str = float(gs.get("bounce_strength", 0.16))
+    ink_str = float(gs.get("ink_lift", 0.14))
+
+    # 1. Warm sepia ink lift on harsh dark outlines
+    lum = rgb[:, :, 0] * 0.299 + rgb[:, :, 1] * 0.587 + rgb[:, :, 2] * 0.114
+    darkness = np.clip((0.26 - lum) / 0.26, 0.0, 1.0)[:, :, None]
+    warm_ink = np.array([0.15, 0.10, 0.072], dtype=np.float32).reshape((1, 1, 3))
+    rgb = rgb + (warm_ink - rgb) * (darkness * ink_str)
+
+    # 2. Scene ambient lighting wash
+    rgb = np.clip(rgb * amb, 0.0, 1.0)
+
+    # 3. Bottom-up ground bounce light on lowest 34% of the opaque silhouette (boots/hems)
+    ys = np.where(a.max(axis=1) > 0.15)[0]
+    if len(ys) >= 4:
+        y_top, y_bot = float(ys[0]), float(ys[-1])
+        h_span = max(1.0, y_bot - y_top)
+        row_v = (np.arange(arr.shape[0], dtype=np.float32) - y_top) / h_span
+        foot_w = np.clip((row_v - 0.64) / 0.36, 0.0, 1.0)
+        foot_w = (foot_w * foot_w)[:, None, None]
+        rgb = rgb * (1.0 - foot_w * b_str) + bnc * (foot_w * b_str)
+
+    out = np.empty_like(arr)
+    out[:, :, :3] = np.clip(rgb * 255.0, 0.0, 255.0)
+    out[:, :, 3] = np.clip(a * 255.0, 0.0, 255.0)
+    return Image.fromarray(out.astype(np.uint8), mode="RGBA")
+
+
+def multiply_composite(canvas: Image.Image, src: Image.Image, dx: int, dy: int):
+    """True Godot CanvasItemMaterial BLEND_MODE_MUL composite onto canvas."""
+    vw, vh = canvas.size
+    sw, sh = src.size
+    cx0, cy0 = max(0, dx), max(0, dy)
+    cx1, cy1 = min(vw, dx + sw), min(vh, dy + sh)
+    if cx1 <= cx0 or cy1 <= cy0:
+        return
+    dst_crop = canvas.crop((cx0, cy0, cx1, cy1))
+    src_crop = src.crop((cx0 - dx, cy0 - dy, cx1 - dx, cy1 - dy))
+    d = np.array(dst_crop, dtype=np.float32) / 255.0
+    s = np.array(src_crop, dtype=np.float32) / 255.0
+    sa = s[:, :, 3:4]
+    # Multiply blend: dst * (1 - sa) + (dst * src) * sa
+    blended = d[:, :, :3] * (1.0 - sa) + (d[:, :, :3] * s[:, :, :3]) * sa
+    out = np.empty_like(d)
+    out[:, :, :3] = np.clip(blended * 255.0, 0.0, 255.0)
+    out[:, :, 3] = np.clip(d[:, :, 3] * 255.0, 0.0, 255.0)
+    canvas.paste(Image.fromarray(out.astype(np.uint8), mode="RGBA"), (cx0, cy0))
+
+
+def build_cast_shadow(sub: Image.Image, skew_rad: float, tint, dw: int, dh: int):
+    """Build a flattened, sun-skewed, penumbra-blurred directional silhouette shadow anchored at the bottom boot plane."""
+    sh_img = sub.resize((dw, dh), Image.Resampling.LANCZOS) if (dw, dh) != sub.size else sub
+    alpha = np.array(sh_img, dtype=np.float32)[:, :, 3] / 255.0
+    ys = np.where(alpha.max(axis=1) > 0.12)[0]
+    if len(ys) == 0:
+        return None, 0
+    y_top, y_bot = float(ys[0]), float(ys[-1])
+    h_span = max(1.0, y_bot - y_top)
+    # Stronger crisp shadow near feet, softly dissipating toward the head tip
+    row_v = (np.arange(dh, dtype=np.float32) - y_top) / h_span
+    fade = np.clip(0.42 + 0.58 * np.clip(row_v, 0.0, 1.0), 0.0, 1.0)[:, None]
+    tr, tg, tb, ta = [float(x) for x in tint]
+    # Fill RGB with warm sepia multiply tint (darker multiply color = richer shadow)
+    out_arr = np.zeros((dh, dw, 4), dtype=np.uint8)
+    out_arr[:, :, 0] = int(max(0, min(255, round(tr * 255 * 0.72))))
+    out_arr[:, :, 1] = int(max(0, min(255, round(tg * 255 * 0.68))))
+    out_arr[:, :, 2] = int(max(0, min(255, round(tb * 255 * 0.65))))
+    out_arr[:, :, 3] = np.clip(alpha * fade * ta * 255.0, 0, 255).astype(np.uint8)
+    sil = Image.fromarray(out_arr, mode="RGBA")
+
+    # Horizontal affine shear anchored at bottom boot line (y = y_bot)
+    shear = math.tan(skew_rad)
+    pad = int(math.ceil(abs(shear) * dh)) + 8
+    pw = dw + pad * 2
+    ph = dh + 8
+    # PIL AFFINE maps destination (x, y) -> source (a*x + b*y + c, d*x + e*y + f)
+    # We want dst_x = src_x + pad + (y_bot - y) * shear => src_x = dst_x - pad - shear * y_bot + shear * y
+    c_off = -pad - shear * y_bot
+    sheared = sil.transform(
+        (pw, ph),
+        Image.Transform.AFFINE,
+        (1.0, shear, c_off, 0.0, 1.0, -4.0),
+        resample=Image.Resampling.BILINEAR,
+    )
+    sheared = sheared.filter(ImageFilter.GaussianBlur(radius=1.5))
+    return sheared, pad
 
 
 def render_nine_slice(tex: Image.Image, w: int, h: int, margins) -> Image.Image:
@@ -157,8 +252,8 @@ def composite_shot(json_path: Path) -> Path:
         z = int(it.get("z", 0))
         order = int(it.get("order", 0))
         if in_ys:
-            # All Y-sorted world nodes share primary band 0, ordered by sort_y then local z (shadow=-1 behind sprite=0)
-            return (layer, 0, float(it.get("sort_y", 0.0)), z, order)
+            # Godot 4 renders by (CanvasLayer, z_index) first, then Y-sorts within each z-band!
+            return (layer, z, float(it.get("sort_y", 0.0)), 0, order)
         # Non-Y-sorted items (ground z=-10, ambient motes z=5, UI controls on layer>0)
         return (layer, z, 0.0, 0, order)
 
@@ -193,10 +288,6 @@ def composite_shot(json_path: Path) -> Path:
             sx, sy = [float(x) for x in it.get("scale", [1.0, 1.0])]
             dw = max(1, int(round(fw * abs(sx))))
             dh = max(1, int(round(fh * abs(sy))))
-            if (dw, dh) != sub.size:
-                sub = sub.resize((dw, dh), Image.Resampling.LANCZOS)
-            sub = apply_modulate(sub, mod)
-
             px, py = [float(x) for x in it.get("pos", [0.0, 0.0])]
             ox, oy = [float(x) for x in it.get("offset", [0.0, 0.0])]
             px += ox * sx
@@ -207,9 +298,27 @@ def composite_shot(json_path: Path) -> Path:
             else:
                 dx = int(round(px))
                 dy = int(round(py))
-            # Safe composite clipping to viewport
-            if dx + dw > 0 and dy + dh > 0 and dx < vw and dy < vh:
-                canvas.alpha_composite(sub, (dx, dy))
+
+            if it.get("is_cast_shadow", False):
+                tint = it.get("shadow_tint", [0.14, 0.10, 0.07, 0.38])
+                skew_rad = float(it.get("skew", 0.50))
+                sh_img, pad = build_cast_shadow(sub, skew_rad, tint, dw, dh)
+                if sh_img is not None:
+                    sdx = dx - pad
+                    sdy = dy - 4
+                    if sdx + sh_img.width > 0 and sdy + sh_img.height > 0 and sdx < vw and sdy < vh:
+                        multiply_composite(canvas, sh_img, sdx, sdy)
+            else:
+                if (dw, dh) != sub.size:
+                    sub = sub.resize((dw, dh), Image.Resampling.LANCZOS)
+                if it.get("ground_shader"):
+                    sub = apply_ground_shader(sub, it["ground_shader"])
+                sub = apply_modulate(sub, mod)
+                if dx + dw > 0 and dy + dh > 0 and dx < vw and dy < vh:
+                    if it.get("blend_mul", False):
+                        multiply_composite(canvas, sub, dx, dy)
+                    else:
+                        canvas.alpha_composite(sub, (dx, dy))
 
         elif itype == "texture_rect":
             tex = get_tex(it.get("texture", ""))
@@ -220,7 +329,18 @@ def composite_shot(json_path: Path) -> Path:
                 continue
             im = tex.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if it.get("flip_h", False) else tex
             smode = int(it.get("stretch_mode", 0))
-            if smode == 6:  # KEEP_ASPECT_COVERED
+            if smode == 1 or it.get("is_paper_grain", False):  # STRETCH_TILE (e.g., watercolor paper tooth!)
+                tile_w, tile_h = im.size
+                tiled = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+                for ty in range(0, h, tile_h):
+                    for tx in range(0, w, tile_w):
+                        tiled.paste(im, (tx, ty))
+                tiled = apply_modulate(tiled, mod)
+                if it.get("blend_mul", False):
+                    multiply_composite(canvas, tiled, x, y)
+                else:
+                    canvas.alpha_composite(tiled, (x, y))
+            elif smode == 6:  # KEEP_ASPECT_COVERED
                 sc = max(w / float(im.width), h / float(im.height))
                 nw, nh = int(round(im.width * sc)), int(round(im.height * sc))
                 im = im.resize((nw, nh), Image.Resampling.LANCZOS)

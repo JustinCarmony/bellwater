@@ -210,13 +210,14 @@ def check_map_geometry_and_sprites():
         #    at BOTH 1280x720 and 1280x800, across BOTH idle frames (0 and 1)!
         test_heroes = ["tomas", "bram", "sera", "pietro", "clara", "dario"]
         hero_masks = {}
+        hero_scale = 0.74
         for hid in test_heroes:
             im = Image.open(ASSETS_DIR / "art" / "sprites" / f"{hid}_battle.png").convert("RGBA")
             fw, fh = im.width // 3, im.height // 2
             hero_masks[hid] = []
             for f in (0, 1):
                 sub = im.crop((f * fw, 0, (f + 1) * fw, fh))
-                sw, sh = int(round(fw * 0.78)), int(round(fh * 0.78))
+                sw, sh = int(round(fw * hero_scale)), int(round(fh * hero_scale))
                 rs = sub.resize((sw, sh), Image.Resampling.BILINEAR)
                 hero_masks[hid].append(np.array(rs)[:, :, 3] > 127)
 
@@ -226,14 +227,14 @@ def check_map_geometry_and_sprites():
             for f_cnt in range(7):
                 b_cnt = 6 - f_cnt
                 if f_cnt >= 5:
-                    f_slots = [(0.47, 0.02), (0.61, 0.02), (0.75, 0.02), (0.51, 0.98), (0.65, 0.98), (0.79, 0.98)]
-                    b_slots = [(0.92, 0.48)]
+                    f_slots = [(0.45, 0.02), (0.58, 0.02), (0.71, 0.02), (0.49, 0.98), (0.62, 0.98), (0.75, 0.98)]
+                    b_slots = [(0.86, 0.48)]
                 elif b_cnt >= 4:
-                    f_slots = [(0.47, 0.02), (0.51, 0.98)]
-                    b_slots = [(0.64, 0.02), (0.78, 0.02), (0.92, 0.02), (0.67, 0.98), (0.80, 0.98), (0.93, 0.98)]
+                    f_slots = [(0.45, 0.02), (0.49, 0.98)]
+                    b_slots = [(0.60, 0.02), (0.73, 0.02), (0.86, 0.02), (0.63, 0.98), (0.75, 0.98), (0.87, 0.98)]
                 else:
-                    f_slots = [(0.48, 0.02), (0.64, 0.02), (0.54, 0.98), (0.70, 0.98)]
-                    b_slots = [(0.81, 0.02), (0.93, 0.02), (0.87, 0.98)]
+                    f_slots = [(0.47, 0.02), (0.61, 0.02), (0.52, 0.98), (0.66, 0.98)]
+                    b_slots = [(0.76, 0.02), (0.83, 0.98), (0.87, 0.02)]
                 positions = []
                 for idx in range(f_cnt):
                     u, v = f_slots[idx]
@@ -246,9 +247,9 @@ def check_map_geometry_and_sprites():
                     for hid, px, py in positions:
                         m = hero_masks[hid][frame_idx]
                         mh, mw = m.shape
-                        # Sprite2D centered=true, offset=(0,-96), scale=0.78 -> center at (px, py - 96*0.78)
+                        # Sprite2D centered=true, offset=(0,-101), scale=0.74 -> center at (px, py - 101*0.74)
                         x0 = int(round(px - mw * 0.5))
-                        y0 = int(round(py - 96.0 * 0.78 - mh * 0.5))
+                        y0 = int(round(py - 101.0 * hero_scale - mh * 0.5))
                         cx0, cy0 = max(0, x0), max(0, y0)
                         cx1, cy1 = min(vw, x0 + mw), min(vh, y0 + mh)
                         if cx1 > cx0 and cy1 > cy0:

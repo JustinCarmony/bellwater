@@ -36,7 +36,7 @@
     {"id": "ines", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [685, 215], "facing": "down", "dialogue_id": "recruit_ines", "hide_if_recruited": "ines"},
     {"id": "matteo", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1665, 225], "facing": "left", "dialogue_id": "recruit_matteo", "hide_if_recruited": "matteo"},
     {"id": "lukas", "name": "Lukas", "sprite": "res://assets/art/sprites/lukas_overworld.png", "pos": [1125, 565], "facing": "left", "dialogue_id": "recruit_lukas", "hide_if_recruited": "lukas"},
-    {"id": "marsh_patrol", "name": "Mire Salt-Crabs", "sprite": "res://assets/art/sprites/enemy_salt_crab_battle.png", "hframes": 2, "vframes": 2, "pos": [1285, 365], "facing": "left", "dialogue_id": "event_salt_pans_skirmish", "hide_if_flag": "salt_pans_patrol_won"}
+    {"id": "marsh_patrol", "name": "Mire Salt-Crabs", "sprite": "res://assets/art/sprites/enemy_salt_crab_battle.png", "hframes": 2, "vframes": 2, "pos": [665, 445], "facing": "left", "dialogue_id": "event_salt_pans_skirmish", "hide_if_flag": "salt_pans_patrol_won"}
   ],
   "exits": [
     {"id": "valve_a_trig", "label": "Inspect West Sluice Wheel (A)", "pos": [595, 395], "radius": 72, "dialogue_id": "salt_valve_a"},

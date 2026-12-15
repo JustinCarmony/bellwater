@@ -12,6 +12,7 @@ var map_size: Vector2 = Vector2(2048, 1152)
 var walk_bounds: Rect2 = Rect2(80, 320, 1888, 540)
 var _walk_polygons: Array[PackedVector2Array] = []
 var _actor_scale: float = 1.14
+var _lighting_profile: Dictionary = {}
 
 var _ground_sprite: Sprite2D
 var _world_sort: Node2D
@@ -81,6 +82,8 @@ func _build_layers() -> void:
 	_camera.position_smoothing_enabled = true
 	_camera.position_smoothing_speed = 6.5
 	add_child(_camera)
+
+	ThemeHelper.add_paper_grain_overlay(self)
 
 	# Minimalist Unobtrusive Overworld HUD (hidden cleanly during cutscenes!)
 	_hud_layer = CanvasLayer.new()
@@ -259,6 +262,7 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 			_mote_nodes.append({"node": msp, "vx": randf_range(5.0, 12.0), "vy": randf_range(-8.0, -3.0), "phase": randf_range(0.0, TAU)})
 
 	# Y-Sorted Buildings, Occlusion Masks & Dynamic Bellwater Keep Tier Props!
+	_lighting_profile = ThemeHelper.get_scene_lighting_profile(map_id)
 	var shadow_tex := ThemeHelper.load_tex("res://assets/ui/shadow_ellipse.png")
 	for prop in map_data.get("props", []):
 		if not _passes_visibility_rules(prop):
@@ -270,14 +274,20 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		_world_sort.add_child(pnode)
 
 		var no_shadow := GameState.is_truthy(prop.get("no_shadow", false))
+		var is_bob := GameState.is_truthy(prop.get("bob", false))
+		var no_cast := no_shadow or is_bob or GameState.is_truthy(prop.get("no_cast_shadow", false))
 		if shadow_tex != null and not no_shadow:
 			var sh := Sprite2D.new()
 			sh.name = "Shadow"
 			sh.texture = shadow_tex
 			var ss: Array = prop.get("shadow_scale", [1.4, 0.7])
 			sh.scale = Vector2(float(ss[0]), float(ss[1]))
-			sh.position = Vector2(0, -4)
+			sh.position = Vector2(0, -2)
 			sh.z_index = -1
+			var smat := CanvasItemMaterial.new()
+			smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+			sh.material = smat
+			sh.modulate = Color(1.0, 1.0, 1.0, 0.88)
 			pnode.add_child(sh)
 
 		var sp := Sprite2D.new()
@@ -289,9 +299,16 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		if sp.texture != null:
 			var exact_b := GameState.is_truthy(prop.get("exact_bottom", false))
 			sp.offset = Vector2(0, -sp.texture.get_height() * 0.5 + (0.0 if exact_b else 8.0))
+		if not no_shadow:
+			var gmat := ThemeHelper.make_ground_material(_lighting_profile, 1.0)
+			if gmat != null:
+				sp.material = gmat
+		if sp.texture != null and not no_cast:
+			var cs := ThemeHelper.make_cast_shadow_sprite(sp, _lighting_profile)
+			pnode.add_child(cs)
 		pnode.add_child(sp)
 
-		if GameState.is_truthy(prop.get("bob", false)):
+		if is_bob:
 			_bobbing_props.append({"node": sp, "base_y": sp.position.y, "phase": randf_range(0.0, TAU)})
 
 	# Spawn Player (Tomas) — supports "__saved__" exact coordinate restore from SaveManager!
@@ -323,7 +340,8 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 			str(npc.get("facing", "down")),
 			str(npc.get("dialogue_id", "")),
 			GameState.safe_int(npc.get("hframes", 3), 3),
-			GameState.safe_int(npc.get("vframes", 4), 4)
+			GameState.safe_int(npc.get("vframes", 4), 4),
+			GameState.is_truthy(npc.get("no_cast_shadow", false))
 		)
 
 	for ex in map_data.get("exits", []):
@@ -343,20 +361,24 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 	_update_contextual_prompt()
 
 
-func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: Vector2, facing: String, dialogue_id: String, hf: int = 3, vf: int = 4) -> void:
+func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: Vector2, facing: String, dialogue_id: String, hf: int = 3, vf: int = 4, no_cast_shadow: bool = false) -> void:
 	var root := Node2D.new()
 	root.name = "Actor_" + aid
 	root.position = pos
 	_world_sort.add_child(root)
 
 	var shadow_tex := ThemeHelper.load_tex("res://assets/ui/shadow_ellipse.png")
-	if shadow_tex != null:
+	if shadow_tex != null and not no_cast_shadow:
 		var sh := Sprite2D.new()
 		sh.name = "Shadow"
 		sh.texture = shadow_tex
-		sh.scale = Vector2(0.56 * _actor_scale, 0.32 * _actor_scale)
-		sh.position = Vector2(0, 2)
+		sh.scale = Vector2(0.58 * _actor_scale, 0.32 * _actor_scale)
+		sh.position = Vector2(0, 0)
 		sh.z_index = -1
+		var smat := CanvasItemMaterial.new()
+		smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		sh.material = smat
+		sh.modulate = Color(1.0, 1.0, 1.0, 0.90)
 		root.add_child(sh)
 
 	var sp := Sprite2D.new()
@@ -364,14 +386,19 @@ func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: V
 	sp.texture = ThemeHelper.load_tex(sprite_path)
 	sp.hframes = hf
 	sp.vframes = vf
-	sp.scale = Vector2(_actor_scale, _actor_scale)
-	sp.offset = Vector2(0, -56 if vf == 4 else -96)
-	root.add_child(sp)
+	sp.scale = Vector2(_actor_scale, _actor_scale) if vf == 4 else Vector2(0.42 * _actor_scale, 0.42 * _actor_scale)
+	sp.offset = Vector2(0, -57 if vf == 4 else -117)
+	var gmat := ThemeHelper.make_ground_material(_lighting_profile, float(vf))
+	if gmat != null:
+		sp.material = gmat
 	if vf == 4:
 		_apply_actor_frame(sp, facing, 1)
 	else:
 		sp.frame = 0
-		sp.scale = Vector2(0.54 * _actor_scale, 0.54 * _actor_scale)
+	if sp.texture != null and not no_cast_shadow:
+		var cs := ThemeHelper.make_cast_shadow_sprite(sp, _lighting_profile)
+		root.add_child(cs)
+	root.add_child(sp)
 
 	_actors[aid] = {
 		"id": aid,
@@ -399,6 +426,12 @@ func _dir_to_row(facing: String) -> int:
 func _apply_actor_frame(sp: Sprite2D, facing: String, col: int) -> void:
 	var row := _dir_to_row(facing)
 	sp.frame = row * 3 + clampi(col, 0, 2)
+	var p := sp.get_parent()
+	if p != null:
+		var cs := p.get_node_or_null("CastShadow") as Sprite2D
+		if cs != null:
+			cs.frame = sp.frame
+			cs.flip_h = sp.flip_h
 
 
 func _world_to_screen(world_pos: Vector2) -> Vector2:

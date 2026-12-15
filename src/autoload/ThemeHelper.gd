@@ -206,3 +206,109 @@ func safe_clear_children(container: Node, discard_bin: Node = null) -> void:
 		if discard_bin != null and is_instance_valid(discard_bin):
 			ch.reparent(discard_bin, false)
 		ch.queue_free()
+
+
+var _ground_shader: Shader = null
+
+
+func get_scene_lighting_profile(scene_key: String) -> Dictionary:
+	## Per-map / per-backdrop lighting, ground bounce, and sun shadow angle matched to the painted art!
+	if "inn" in scene_key or "hall" in scene_key:
+		return {
+			"ambient": Color(1.03, 0.90, 0.76, 1.0),
+			"bounce": Color(0.92, 0.74, 0.54, 1.0),
+			"bounce_strength": 0.24,
+			"ink_lift": 0.17,
+			"sun_skew": -0.46,
+			"shadow_y": 0.40,
+			"shadow_color": Color(0.10, 0.05, 0.02, 0.52)
+		}
+	if "salt" in scene_key:
+		return {
+			"ambient": Color(0.97, 0.98, 0.99, 1.0),
+			"bounce": Color(0.92, 0.93, 0.90, 1.0),
+			"bounce_strength": 0.17,
+			"ink_lift": 0.13,
+			"sun_skew": -0.48,
+			"shadow_y": 0.38,
+			"shadow_color": Color(0.10, 0.13, 0.18, 0.46)
+		}
+	if "citadel" in scene_key or "duel" in scene_key:
+		return {
+			"ambient": Color(1.04, 0.92, 0.82, 1.0),
+			"bounce": Color(0.95, 0.79, 0.64, 1.0),
+			"bounce_strength": 0.22,
+			"ink_lift": 0.16,
+			"sun_skew": 0.58,
+			"shadow_y": 0.40,
+			"shadow_color": Color(0.13, 0.08, 0.07, 0.52)
+		}
+	return {
+		"ambient": Color(1.01, 0.96, 0.89, 1.0),
+		"bounce": Color(0.95, 0.86, 0.72, 1.0),
+		"bounce_strength": 0.18,
+		"ink_lift": 0.15,
+		"sun_skew": 0.54,
+		"shadow_y": 0.40,
+		"shadow_color": Color(0.12, 0.08, 0.05, 0.50)
+	}
+
+
+func make_ground_material(profile: Dictionary, frame_v_count: float = 4.0) -> ShaderMaterial:
+	if _ground_shader == null:
+		_ground_shader = load("res://assets/shaders/watercolor_ground_integrate.gdshader") as Shader
+	if _ground_shader == null:
+		return null
+	var mat := ShaderMaterial.new()
+	mat.shader = _ground_shader
+	var amb: Color = profile.get("ambient", Color(1.01, 0.96, 0.89, 1.0))
+	var bnc: Color = profile.get("bounce", Color(0.95, 0.86, 0.72, 1.0))
+	mat.set_shader_parameter("ambient_tint", Vector3(amb.r, amb.g, amb.b))
+	mat.set_shader_parameter("ground_bounce_color", Vector3(bnc.r, bnc.g, bnc.b))
+	mat.set_shader_parameter("ground_bounce_strength", float(profile.get("bounce_strength", 0.16)))
+	mat.set_shader_parameter("ink_lift_strength", float(profile.get("ink_lift", 0.14)))
+	mat.set_shader_parameter("frame_v_count", frame_v_count)
+	return mat
+
+
+func make_cast_shadow_sprite(src: Sprite2D, profile: Dictionary) -> Sprite2D:
+	## Creates a flattened, sun-skewed silhouette shadow Sprite2D anchored at the exact boot plane!
+	var cs := Sprite2D.new()
+	cs.name = "CastShadow"
+	cs.texture = src.texture
+	cs.hframes = src.hframes
+	cs.vframes = src.vframes
+	cs.frame = src.frame
+	cs.flip_h = src.flip_h
+	cs.offset = src.offset
+	var sy_mult := float(profile.get("shadow_y", 0.34))
+	cs.scale = Vector2(src.scale.x, src.scale.y * sy_mult)
+	cs.skew = float(profile.get("sun_skew", 0.52))
+	cs.position = Vector2(0, 1)
+	cs.z_index = -1
+	var scol: Color = profile.get("shadow_color", Color(0.14, 0.10, 0.07, 0.38))
+	cs.modulate = Color(scol.r * 0.25, scol.g * 0.22, scol.b * 0.20, scol.a)
+	cs.set_meta("is_cast_shadow", true)
+	cs.set_meta("shadow_tint", [scol.r, scol.g, scol.b, scol.a])
+	return cs
+
+
+func add_paper_grain_overlay(parent: Node) -> CanvasLayer:
+	## Subtle unified cold-press watercolor paper grain over BOTH background and sprites!
+	var cl := CanvasLayer.new()
+	cl.name = "PaperGrainOverlay"
+	cl.layer = 5
+	parent.add_child(cl)
+	var tr := TextureRect.new()
+	tr.name = "PaperGrainTex"
+	tr.texture = load_tex("res://assets/ui/watercolor_paper_grain.png")
+	tr.stretch_mode = TextureRect.STRETCH_TILE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	tr.material = mat
+	tr.modulate = Color(1.0, 0.99, 0.97, 0.30)
+	tr.set_meta("is_paper_grain", true)
+	cl.add_child(tr)
+	return cl

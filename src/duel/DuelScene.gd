@@ -13,6 +13,7 @@ var _tomas_node: Node2D
 var _tomas_sp: Sprite2D
 var _rival_node: Node2D
 var _rival_sp: Sprite2D
+var _lighting_profile: Dictionary = {}
 
 var _tomas_hp: int = 120
 var _tomas_max_hp: int = 120
@@ -80,10 +81,13 @@ func _exit_tree() -> void:
 
 
 func _build_arena() -> void:
+	var bpath := str(duel_data.get("backdrop", "res://assets/art/backdrops/duel_highbridge.png"))
+	_lighting_profile = ThemeHelper.get_scene_lighting_profile(bpath)
+
 	_backdrop = TextureRect.new()
 	_backdrop.name = "DuelBackdrop"
 	_backdrop.z_index = -10
-	_backdrop.texture = ThemeHelper.load_tex(str(duel_data.get("backdrop", "res://assets/art/backdrops/duel_highbridge.png")))
+	_backdrop.texture = ThemeHelper.load_tex(bpath)
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -93,6 +97,8 @@ func _build_arena() -> void:
 	_arena.name = "DuelArena"
 	add_child(_arena)
 
+	ThemeHelper.add_paper_grain_overlay(self)
+
 	var shadow_tex := ThemeHelper.load_tex("res://assets/ui/shadow_ellipse.png")
 
 	# Tomas (Right side on open walkway flagstones, facing left)
@@ -101,10 +107,15 @@ func _build_arena() -> void:
 	_arena.add_child(_tomas_node)
 	if shadow_tex != null:
 		var sh1 := Sprite2D.new()
+		sh1.name = "Shadow"
 		sh1.texture = shadow_tex
-		sh1.scale = Vector2(1.36, 0.68)
-		sh1.position = Vector2(0, 8)
+		sh1.scale = Vector2(1.36, 0.62)
+		sh1.position = Vector2(0, 0)
 		sh1.z_index = -1
+		var sm1 := CanvasItemMaterial.new()
+		sm1.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		sh1.material = sm1
+		sh1.modulate = Color(1.0, 1.0, 1.0, 0.92)
 		_tomas_node.add_child(sh1)
 	_tomas_sp = Sprite2D.new()
 	_tomas_sp.name = "TomasSprite"
@@ -112,8 +123,13 @@ func _build_arena() -> void:
 	_tomas_sp.hframes = 3
 	_tomas_sp.vframes = 2
 	_tomas_sp.frame = 0
-	_tomas_sp.scale = Vector2(1.28, 1.28)
-	_tomas_sp.offset = Vector2(0, -96)
+	_tomas_sp.scale = Vector2(1.24, 1.24)
+	_tomas_sp.offset = Vector2(0, -101)
+	var gm1 := ThemeHelper.make_ground_material(_lighting_profile, 2.0)
+	if gm1 != null:
+		_tomas_sp.material = gm1
+	if _tomas_sp.texture != null:
+		_tomas_node.add_child(ThemeHelper.make_cast_shadow_sprite(_tomas_sp, _lighting_profile))
 	_tomas_node.add_child(_tomas_sp)
 
 	# Rival (Left side on open walkway flagstones, facing right)
@@ -122,10 +138,15 @@ func _build_arena() -> void:
 	_arena.add_child(_rival_node)
 	if shadow_tex != null:
 		var sh2 := Sprite2D.new()
+		sh2.name = "Shadow"
 		sh2.texture = shadow_tex
-		sh2.scale = Vector2(1.36, 0.68)
-		sh2.position = Vector2(0, 8)
+		sh2.scale = Vector2(1.36, 0.62)
+		sh2.position = Vector2(0, 0)
 		sh2.z_index = -1
+		var sm2 := CanvasItemMaterial.new()
+		sm2.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		sh2.material = sm2
+		sh2.modulate = Color(1.0, 1.0, 1.0, 0.92)
 		_rival_node.add_child(sh2)
 	_rival_sp = Sprite2D.new()
 	_rival_sp.name = "RivalSprite"
@@ -134,8 +155,13 @@ func _build_arena() -> void:
 	_rival_sp.vframes = 2
 	_rival_sp.frame = 0
 	_rival_sp.flip_h = true
-	_rival_sp.scale = Vector2(1.28, 1.28)
-	_rival_sp.offset = Vector2(0, -96)
+	_rival_sp.scale = Vector2(1.24, 1.24)
+	_rival_sp.offset = Vector2(0, -101)
+	var gm2 := ThemeHelper.make_ground_material(_lighting_profile, 2.0)
+	if gm2 != null:
+		_rival_sp.material = gm2
+	if _rival_sp.texture != null:
+		_rival_node.add_child(ThemeHelper.make_cast_shadow_sprite(_rival_sp, _lighting_profile))
 	_rival_node.add_child(_rival_sp)
 
 	_vfx_layer = Node2D.new()
@@ -575,6 +601,14 @@ func _process(delta: float) -> void:
 		var f := int(_anim_t * 2.0) % 2
 		_tomas_sp.frame = f
 		_rival_sp.frame = f
+	var tcs := _tomas_node.get_node_or_null("CastShadow") as Sprite2D
+	if tcs != null:
+		tcs.frame = _tomas_sp.frame
+		tcs.flip_h = _tomas_sp.flip_h
+	var rcs := _rival_node.get_node_or_null("CastShadow") as Sprite2D
+	if rcs != null:
+		rcs.frame = _rival_sp.frame
+		rcs.flip_h = _rival_sp.flip_h
 	if _shake_amp > 0.1:
 		_arena.position = Vector2(randf_range(-_shake_amp, _shake_amp), randf_range(-_shake_amp, _shake_amp))
 		_shake_amp = maxf(0.0, _shake_amp - delta * 28.0)

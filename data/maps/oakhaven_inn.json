@@ -39,6 +39,7 @@
       "pos": [905, 388],
       "facing": "down",
       "dialogue_id": "npc_maren_inn",
+      "no_cast_shadow": true,
       "hide_if_recruited": "maren"
     }
   ],

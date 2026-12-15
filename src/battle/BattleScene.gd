@@ -14,6 +14,7 @@ var encounter_data: Dictionary = {}
 
 var _backdrop: TextureRect
 var _arena_layer: Node2D
+var _lighting_profile: Dictionary = {}
 var _vfx_layer: Node2D
 var _active_ring: Sprite2D
 var _target_chevron: Sprite2D
@@ -70,10 +71,13 @@ func _ready() -> void:
 
 
 func _build_visual_arena() -> void:
+	var bpath := str(encounter_data.get("backdrop", "res://assets/art/backdrops/battle_oakhaven_pier.png"))
+	_lighting_profile = ThemeHelper.get_scene_lighting_profile(bpath)
+
 	_backdrop = TextureRect.new()
 	_backdrop.name = "BattleBackdrop"
 	_backdrop.z_index = -10
-	_backdrop.texture = ThemeHelper.load_tex(str(encounter_data.get("backdrop", "res://assets/art/backdrops/battle_oakhaven_pier.png")))
+	_backdrop.texture = ThemeHelper.load_tex(bpath)
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -83,6 +87,8 @@ func _build_visual_arena() -> void:
 	_arena_layer.name = "ArenaLayer"
 	_arena_layer.y_sort_enabled = true
 	add_child(_arena_layer)
+
+	ThemeHelper.add_paper_grain_overlay(self)
 
 	# Glowing Brass Ground Ring marking the currently acting combatant above the cobblestones (-10) & below boots!
 	_active_ring = Sprite2D.new()
@@ -454,9 +460,13 @@ func _spawn_combatants() -> void:
 			var sh := Sprite2D.new()
 			sh.name = "Shadow"
 			sh.texture = shadow_tex
-			sh.scale = Vector2(1.02, 0.52)
-			sh.position = Vector2(0, 6)
+			sh.scale = Vector2(0.92, 0.44)
+			sh.position = Vector2(0, 0)
 			sh.z_index = -1
+			var smat := CanvasItemMaterial.new()
+			smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+			sh.material = smat
+			sh.modulate = Color(1.0, 1.0, 1.0, 0.92)
 			node.add_child(sh)
 
 		var sp := Sprite2D.new()
@@ -465,8 +475,14 @@ func _spawn_combatants() -> void:
 		sp.hframes = 3
 		sp.vframes = 2
 		sp.frame = 0
-		sp.scale = Vector2(0.78, 0.78)
-		sp.offset = Vector2(0, -96)
+		sp.scale = Vector2(0.74, 0.74)
+		sp.offset = Vector2(0, -101)
+		var gmat := ThemeHelper.make_ground_material(_lighting_profile, 2.0)
+		if gmat != null:
+			sp.material = gmat
+		if sp.texture != null:
+			var cs := ThemeHelper.make_cast_shadow_sprite(sp, _lighting_profile)
+			node.add_child(cs)
 		node.add_child(sp)
 
 		_heroes.append({
@@ -509,9 +525,13 @@ func _spawn_combatants() -> void:
 			var sh := Sprite2D.new()
 			sh.name = "Shadow"
 			sh.texture = shadow_tex
-			sh.scale = Vector2(1.12 * sc, 0.54 * sc)
-			sh.position = Vector2(0, 6)
+			sh.scale = Vector2(1.25 * sc, 0.58 * sc) if sc > 1.2 else Vector2(1.06 * sc, 0.50 * sc)
+			sh.position = Vector2(0, 0)
 			sh.z_index = -1
+			var smat := CanvasItemMaterial.new()
+			smat.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+			sh.material = smat
+			sh.modulate = Color(1.0, 1.0, 1.0, 0.92)
 			node.add_child(sh)
 
 		var sp := Sprite2D.new()
@@ -520,15 +540,23 @@ func _spawn_combatants() -> void:
 		sp.hframes = 2
 		sp.vframes = 2
 		sp.frame = 0
-		sp.scale = Vector2(0.84 * sc, 0.84 * sc)
-		sp.offset = Vector2(0, -104)
+		var e_sc := (0.76 * sc) if sc > 1.2 else (0.84 * sc)
+		sp.scale = Vector2(e_sc, e_sc)
+		var efh := (sp.texture.get_height() / 2.0) if sp.texture != null else 256.0
+		sp.offset = Vector2(0, -(efh * 0.5 - 10.0))
+		var gmat := ThemeHelper.make_ground_material(_lighting_profile, 2.0)
+		if gmat != null:
+			sp.material = gmat
+		if sp.texture != null:
+			var cs := ThemeHelper.make_cast_shadow_sprite(sp, _lighting_profile)
+			node.add_child(cs)
 		node.add_child(sp)
 
 		# Parchment-and-wood framed enemy plaque with name + HP bar (cleanly above towering bosses, below regular foes!)
 		var plaque := PanelContainer.new()
 		plaque.name = "EnemyPlaque"
 		plaque.z_index = 2
-		plaque.position = Vector2(-68, -296) if sc > 1.2 else Vector2(-58, 14)
+		plaque.position = Vector2(-68, -386) if sc > 1.2 else Vector2(-58, 12)
 		plaque.custom_minimum_size = Vector2(136, 30) if sc > 1.2 else Vector2(116, 30)
 		var psb := StyleBoxFlat.new()
 		psb.bg_color = Color(0.95, 0.90, 0.80, 0.92)
@@ -585,12 +613,13 @@ func _spawn_combatants() -> void:
 
 func _layout_arena() -> void:
 	## Mathematically + pixel-alpha verified zero-overlap formation across ALL 7 splits (6F/0B..0F/6B)
-	## at 1280x720, 1280x800, 1728x1117, and 1920x1080!
+	## at 1280x720, 1280x800, 1728x1117, and 1920x1080 — planted cleanly on flat cobblestone/dike footing!
 	var vp := get_viewport_rect().size
 	if vp.x < 100.0:
 		vp = Vector2(1280, 720)
-	var quay_top := vp.y * 0.535
-	var quay_bot := vp.y - 196.0  # 139px sunlit dry-flagstone lane (> 133px max opaque sprite height at 0.78 scale!)
+	var is_small_party := _heroes.size() <= 4
+	var quay_top := vp.y * (0.615 if is_small_party else 0.535)
+	var quay_bot := vp.y - 196.0
 
 	var front_heroes: Array[Dictionary] = []
 	var back_heroes: Array[Dictionary] = []
@@ -603,29 +632,38 @@ func _layout_arena() -> void:
 	var f_cnt := front_heroes.size()
 	var b_cnt := back_heroes.size()
 
-	# Adaptive 2-tier stagger: vertical gap >= 139px (> max sprite height) & same-tier dx >= 154px (> max sprite width)
 	var front_slots: Array[Vector2] = []
 	var back_slots: Array[Vector2] = []
-	if f_cnt >= 5:
+	if is_small_party:
+		# 4-hero skirmishes stay strictly on open sunlit foreground cobblestones (ZERO crates/bollards!)
 		front_slots = [
-			Vector2(0.47, 0.02), Vector2(0.61, 0.02), Vector2(0.75, 0.02),
-			Vector2(0.51, 0.98), Vector2(0.65, 0.98), Vector2(0.79, 0.98)
+			Vector2(0.49, 0.16), Vector2(0.59, 0.90),
+			Vector2(0.69, 0.24), Vector2(0.79, 0.92)
 		]
-		back_slots = [Vector2(0.92, 0.48)]
-	elif b_cnt >= 4:
-		front_slots = [Vector2(0.47, 0.02), Vector2(0.51, 0.98)]
 		back_slots = [
-			Vector2(0.64, 0.02), Vector2(0.78, 0.02), Vector2(0.92, 0.02),
-			Vector2(0.67, 0.98), Vector2(0.80, 0.98), Vector2(0.93, 0.98)
+			Vector2(0.82, 0.68), Vector2(0.71, 0.90),
+			Vector2(0.86, 0.20), Vector2(0.60, 0.20)
+		]
+	elif f_cnt >= 5:
+		front_slots = [
+			Vector2(0.45, 0.02), Vector2(0.58, 0.02), Vector2(0.71, 0.02),
+			Vector2(0.49, 0.98), Vector2(0.62, 0.98), Vector2(0.75, 0.98)
+		]
+		back_slots = [Vector2(0.86, 0.48)]
+	elif b_cnt >= 4:
+		front_slots = [Vector2(0.45, 0.02), Vector2(0.49, 0.98)]
+		back_slots = [
+			Vector2(0.60, 0.02), Vector2(0.73, 0.02), Vector2(0.86, 0.02),
+			Vector2(0.63, 0.98), Vector2(0.75, 0.98), Vector2(0.87, 0.98)
 		]
 	else:
-		# Balanced splits (4F/2B, 3F/3B, 2F/2B, etc.) with crisp Front vs Back corridor
+		# Balanced 6-hero splits (4F/2B, 3F/3B) — keep 2nd back slot on flat foreground stone clear of salt mound!
 		front_slots = [
-			Vector2(0.48, 0.02), Vector2(0.64, 0.02),
-			Vector2(0.54, 0.98), Vector2(0.70, 0.98)
+			Vector2(0.47, 0.02), Vector2(0.61, 0.02),
+			Vector2(0.52, 0.98), Vector2(0.66, 0.98)
 		]
 		back_slots = [
-			Vector2(0.81, 0.02), Vector2(0.93, 0.02), Vector2(0.87, 0.98)
+			Vector2(0.76, 0.02), Vector2(0.83, 0.98), Vector2(0.87, 0.02)
 		]
 
 	for i in range(front_heroes.size()):
@@ -644,14 +682,16 @@ func _layout_arena() -> void:
 
 	# Generously spaced enemy slots on left half of cobblestone quay (ZERO plaque or HUD tray clipping!)
 	var e_slots := [
-		Vector2(0.24, 0.22), Vector2(0.36, 0.64), Vector2(0.20, 0.68),
-		Vector2(0.12, 0.28), Vector2(0.14, 0.62), Vector2(0.34, 0.30)
+		Vector2(0.22, 0.16), Vector2(0.35, 0.52), Vector2(0.18, 0.56),
+		Vector2(0.12, 0.24), Vector2(0.14, 0.54), Vector2(0.32, 0.24)
 	]
 	for i in range(_enemies.size()):
 		var e: Dictionary = _enemies[i]
 		var slot := GameState.safe_int(e["slot"], i)
 		var uv: Vector2 = e_slots[slot % e_slots.size()]
 		var pos := Vector2(vp.x * uv.x, lerpf(quay_top, quay_bot, uv.y))
+		if float(e.get("scale", 1.0)) > 1.2:
+			pos = Vector2(vp.x * 0.23, lerpf(quay_top, quay_bot, 0.92))
 		e["home_pos"] = pos
 		(e["node"] as Node2D).position = pos
 
@@ -692,13 +732,25 @@ func _process(delta: float) -> void:
 	_anim_t += delta
 	var idle_f := int(_anim_t * 2.2) % 2
 	for h in _heroes:
+		var hsp := h["sprite"] as Sprite2D
 		if int(h["hp"]) > 0 and str(h["pose"]) == "idle":
-			(h["sprite"] as Sprite2D).frame = idle_f
-			(h["sprite"] as Sprite2D).position.y = sin(_anim_t * 3.0 + float(h["slot_idx"])) * 2.0
+			hsp.frame = idle_f
+			hsp.position.y = sin(_anim_t * 3.0 + float(h["slot_idx"])) * 2.0
+		var hcs := (h["node"] as Node2D).get_node_or_null("CastShadow") as Sprite2D
+		if hcs != null:
+			hcs.frame = hsp.frame
+			hcs.flip_h = hsp.flip_h
+			hcs.visible = int(h["hp"]) > 0
 	for e in _enemies:
+		var esp := e["sprite"] as Sprite2D
 		if int(e["hp"]) > 0 and str(e["pose"]) == "idle":
-			(e["sprite"] as Sprite2D).frame = idle_f
-			(e["sprite"] as Sprite2D).position.y = sin(_anim_t * 2.7 + float(e["slot"])) * 2.0
+			esp.frame = idle_f
+			esp.position.y = sin(_anim_t * 2.7 + float(e["slot"])) * 2.0
+		var ecs := (e["node"] as Node2D).get_node_or_null("CastShadow") as Sprite2D
+		if ecs != null:
+			ecs.frame = esp.frame
+			ecs.flip_h = esp.flip_h
+			ecs.visible = int(e["hp"]) > 0
 
 	if _active_ring.visible:
 		var pulse := 0.88 + 0.06 * sin(_anim_t * 4.5)

@@ -176,7 +176,7 @@ func _capture_shot(spec: Dictionary) -> void:
 
 	if kind == "pier":
 		# Walk Tomas near Nadia on open sunlit pier flagstones (real exploration state!)
-		scene_node.move_player_to(Vector2(1118, 548), "right")
+		scene_node.move_player_to(Vector2(1095, 565), "right")
 	elif kind == "battle":
 		# Real untouched first turn state (Sera's real live turn, full arena + active brass ring + enemy plaques!)
 		pass
@@ -345,7 +345,7 @@ func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, paren
 			var sz := sp.texture.get_size()
 			var gp := sp.global_position + cam_off
 			var sc := sp.global_scale
-			items.append({
+			var sp_item := {
 				"type": "sprite2d",
 				"name": sp.name,
 				"order": order[0],
@@ -362,9 +362,29 @@ func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, paren
 				"offset": [sp.offset.x, sp.offset.y],
 				"pos": [gp.x, gp.y],
 				"scale": [sc.x, sc.y],
+				"skew": sp.skew,
 				"flip_h": sp.flip_h,
 				"modulate": _col_to_arr(sp.modulate)
-			})
+			}
+			if sp.has_meta("is_cast_shadow"):
+				sp_item["is_cast_shadow"] = true
+				sp_item["shadow_tint"] = sp.get_meta("shadow_tint")
+			if sp.material is CanvasItemMaterial:
+				var cim := sp.material as CanvasItemMaterial
+				if cim.blend_mode == CanvasItemMaterial.BLEND_MODE_MUL:
+					sp_item["blend_mul"] = true
+			elif sp.material is ShaderMaterial:
+				var sm := sp.material as ShaderMaterial
+				var amb = sm.get_shader_parameter("ambient_tint")
+				var bnc = sm.get_shader_parameter("ground_bounce_color")
+				if amb is Vector3 and bnc is Vector3:
+					sp_item["ground_shader"] = {
+						"ambient": [amb.x, amb.y, amb.z],
+						"bounce": [bnc.x, bnc.y, bnc.z],
+						"bounce_strength": float(sm.get_shader_parameter("ground_bounce_strength")),
+						"ink_lift": float(sm.get_shader_parameter("ink_lift_strength"))
+					}
+			items.append(sp_item)
 			order[0] += 1
 	elif node is Control:
 		var c := node as Control
@@ -389,6 +409,10 @@ func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, paren
 				base["texture"] = tp
 				base["stretch_mode"] = tr.stretch_mode
 				base["flip_h"] = tr.flip_h
+				if tr.has_meta("is_paper_grain"):
+					base["is_paper_grain"] = true
+				if tr.material is CanvasItemMaterial and (tr.material as CanvasItemMaterial).blend_mode == CanvasItemMaterial.BLEND_MODE_MUL:
+					base["blend_mul"] = true
 				items.append(base)
 				order[0] += 1
 		elif c is ColorRect:
