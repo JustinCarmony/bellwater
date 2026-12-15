@@ -72,6 +72,7 @@ func _ready() -> void:
 func _build_visual_arena() -> void:
 	_backdrop = TextureRect.new()
 	_backdrop.name = "BattleBackdrop"
+	_backdrop.z_index = -10
 	_backdrop.texture = ThemeHelper.load_tex(str(encounter_data.get("backdrop", "res://assets/art/backdrops/battle_oakhaven_pier.png")))
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -83,11 +84,11 @@ func _build_visual_arena() -> void:
 	_arena_layer.y_sort_enabled = true
 	add_child(_arena_layer)
 
-	# Glowing Brass Ground Ring marking the currently acting combatant on the stone quay!
+	# Glowing Brass Ground Ring marking the currently acting combatant above the cobblestones (-10) & below boots!
 	_active_ring = Sprite2D.new()
 	_active_ring.name = "ActiveTurnRing"
 	_active_ring.texture = ThemeHelper.load_tex("res://assets/ui/active_ring.png")
-	_active_ring.scale = Vector2(0.88, 0.72)
+	_active_ring.scale = Vector2(0.95, 0.78)
 	_active_ring.z_index = -2
 	_active_ring.visible = false
 	add_child(_active_ring)
@@ -588,14 +589,14 @@ func _layout_arena() -> void:
 	var quay_top := vp.y * 0.56
 	var quay_bot := vp.y - 232.0  # Leaves crisp clearance above bottom cedar tray + plaques
 
-	# Move Tomas slightly further left on open quay so Bram & Tomas have crisp visual breathing room
+	# Clear spatial Front vs Back row lanes on open sunlit flagstones (zero bollard/crate collision!)
 	var front_slots := [
-		Vector2(0.54, 0.14), Vector2(0.71, 0.44), Vector2(0.60, 0.90),
-		Vector2(0.74, 0.14), Vector2(0.63, 0.62), Vector2(0.75, 0.88)
+		Vector2(0.55, 0.24), Vector2(0.62, 0.56), Vector2(0.57, 0.90),
+		Vector2(0.65, 0.26), Vector2(0.59, 0.74), Vector2(0.66, 0.88)
 	]
 	var back_slots := [
-		Vector2(0.84, 0.18), Vector2(0.89, 0.58), Vector2(0.83, 0.92),
-		Vector2(0.92, 0.24), Vector2(0.80, 0.42), Vector2(0.91, 0.82)
+		Vector2(0.77, 0.30), Vector2(0.82, 0.62), Vector2(0.78, 0.92),
+		Vector2(0.85, 0.34), Vector2(0.87, 0.66), Vector2(0.86, 0.90)
 	]
 	var f_i := 0
 	var b_i := 0
@@ -666,13 +667,16 @@ func _process(delta: float) -> void:
 		_arena_layer.position = Vector2.ZERO
 
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
 func _start_next_round() -> void:
 	if _battle_over:
 		return
 	_turn_queue.clear()
 	for h in _heroes:
 		if int(h["hp"]) > 0:
-			h["guarding"] = false
 			if int(h["def_buff_turns"]) > 0:
 				h["def_buff_turns"] = int(h["def_buff_turns"]) - 1
 			_turn_queue.append(h)
@@ -683,8 +687,19 @@ func _start_next_round() -> void:
 	_advance_turn()
 
 
-func _advance_turn() -> void:
+func _close_submenu(restore_commands: bool = false) -> void:
+	_submenu_panel.visible = false
 	_highlighted_target = {}
+	ThemeHelper.safe_clear_children(_submenu_box, _discard_bin)
+	_update_field_markers()
+	if restore_commands and _awaiting_input and not _battle_over:
+		_set_commands_enabled(true)
+		if _cmd_grid.get_child_count() > 0:
+			(_cmd_grid.get_child(0) as Button).grab_focus()
+
+
+func _advance_turn() -> void:
+	_close_submenu(false)
 	if _check_battle_end():
 		return
 	while _turn_queue.size() > 0:
@@ -692,12 +707,14 @@ func _advance_turn() -> void:
 		if int(u["hp"]) <= 0:
 			continue
 		_active_unit = u
+		# Clear guard ONLY when this hero's own next turn begins (so slow heroes keep Guard through enemy turns!)
+		if bool(u["is_hero"]):
+			u["guarding"] = false
 		_refresh_hud()
 		_update_field_markers()
 		if bool(u["is_hero"]):
 			_awaiting_input = true
 			_banner_lbl.text = "%s's Turn — %s" % [str(u["name"]), str(encounter_data.get("title", "Battle"))]
-			_submenu_panel.visible = false
 			_set_commands_enabled(true)
 			if _cmd_grid.get_child_count() > 0:
 				(_cmd_grid.get_child(0) as Button).grab_focus()
@@ -826,6 +843,11 @@ func _mini_bar(txt: String, val: int, max_v: int, col: Color) -> Control:
 # Player Commands & Full Target Selection (with On-Field Chevron!)
 # ---------------------------------------------------------------------------
 func _open_submenu(title_txt: String, entries: Array) -> void:
+	## Strictly modal submenu: locks main command grid & validates turn ownership before every callback!
+	if not _awaiting_input or _active_unit.is_empty() or not bool(_active_unit["is_hero"]):
+		return
+	var owner_id := str(_active_unit["id"])
+	_set_commands_enabled(false)
 	ThemeHelper.safe_clear_children(_submenu_box, _discard_bin)
 	var hdr := Label.new()
 	hdr.text = title_txt
@@ -852,10 +874,11 @@ func _open_submenu(title_txt: String, entries: Array) -> void:
 				_update_field_markers()
 			)
 		b.pressed.connect(func():
+			if not _awaiting_input or _active_unit.is_empty() or str(_active_unit["id"]) != owner_id:
+				_close_submenu(false)
+				return
 			AudioManager.play_sfx("ui_confirm")
-			_submenu_panel.visible = false
-			_highlighted_target = {}
-			_update_field_markers()
+			_close_submenu(false)
 			cb.call()
 		)
 		_submenu_box.add_child(b)
@@ -869,9 +892,7 @@ func _open_submenu(title_txt: String, entries: Array) -> void:
 	ThemeHelper.style_button(cancel_b, 15, false)
 	cancel_b.pressed.connect(func():
 		AudioManager.play_sfx("ui_cancel")
-		_submenu_panel.visible = false
-		_highlighted_target = {}
-		_update_field_markers()
+		_close_submenu(true)
 	)
 	_submenu_box.add_child(cancel_b)
 	_submenu_panel.visible = true
@@ -880,6 +901,43 @@ func _open_submenu(title_txt: String, entries: Array) -> void:
 		_update_field_markers()
 	if first_btn != null:
 		first_btn.grab_focus()
+	else:
+		cancel_b.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _submenu_panel.visible and event.is_action_pressed("ui_cancel"):
+		AudioManager.play_sfx("ui_cancel")
+		_close_submenu(true)
+		get_viewport().set_input_as_handled()
+
+
+func _get_live_hero_by_id(cid: String) -> Dictionary:
+	for h in _heroes:
+		if str(h["id"]) == cid:
+			return h
+	return {}
+
+
+func _are_partners_alive(partners: Array) -> bool:
+	for p in partners:
+		var h := _get_live_hero_by_id(str(p))
+		if h.is_empty() or int(h["hp"]) <= 0:
+			return false
+	return true
+
+
+func get_live_pair_arts(actor_id: String) -> Array[Dictionary]:
+	## Validates every partner against LIVE battle HP (never stale GameState HP!).
+	var out: Array[Dictionary] = []
+	for pid in DataRegistry.pair_arts.keys():
+		var pa: Dictionary = DataRegistry.pair_arts[pid]
+		var partners: Array = pa.get("partners", [])
+		if not partners.has(actor_id):
+			continue
+		if _are_partners_alive(partners):
+			out.append(pa)
+	return out
 
 
 func _living_enemies() -> Array[Dictionary]:
@@ -954,7 +1012,7 @@ func _on_cmd_seal() -> void:
 
 
 func _on_cmd_pair() -> void:
-	var arts := GameState.get_available_pair_arts(str(_active_unit["id"]))
+	var arts := get_live_pair_arts(str(_active_unit["id"]))
 	var entries := []
 	for pa in arts:
 		var cost := GameState.safe_int(pa.get("sp_cost", 10), 10)
@@ -975,6 +1033,7 @@ func _on_cmd_pair() -> void:
 
 
 func _on_cmd_guard() -> void:
+	_close_submenu(false)
 	_awaiting_input = false
 	_set_commands_enabled(false)
 	_active_unit["guarding"] = true
@@ -1009,6 +1068,7 @@ func _on_cmd_item() -> void:
 
 
 func _on_cmd_row() -> void:
+	_close_submenu(false)
 	_awaiting_input = false
 	_set_commands_enabled(false)
 	_active_unit["row"] = "back" if str(_active_unit["row"]) == "front" else "front"
@@ -1061,10 +1121,12 @@ func _exec_seal_skill(actor: Dictionary, sk: Dictionary, picked_target: Dictiona
 		for h in targets:
 			if int(h["hp"]) > 0:
 				var amt := int(round(power + float(actor["mag"]) * 0.45))
-				h["hp"] = mini(int(h["max_hp"]), int(h["hp"]) + amt)
+				var prev_hp := int(h["hp"])
+				h["hp"] = mini(int(h["max_hp"]), prev_hp + amt)
+				var actual := int(h["hp"]) - prev_hp
 				var hpos := (h["node"] as Node2D).position
 				_spawn_vfx_burst(hpos + Vector2(0, -90), "heal")
-				_spawn_floating_text(hpos + Vector2(0, -145), "+%d" % amt, ThemeHelper.OLIVE_HP)
+				_spawn_floating_text(hpos + Vector2(0, -145), "+%d" % actual if actual > 0 else "FULL", ThemeHelper.OLIVE_HP)
 	elif kind == "buff_def":
 		AudioManager.play_sfx("heal_chime")
 		for h in _heroes:
@@ -1092,16 +1154,31 @@ func _exec_seal_skill(actor: Dictionary, sk: Dictionary, picked_target: Dictiona
 
 
 func _exec_pair_art(actor: Dictionary, pa: Dictionary, picked_target: Dictionary) -> void:
+	var partners: Array = pa.get("partners", [str(actor["id"])])
+	# Re-validate live partner HP right before spending SP or displaying cut-in!
+	if not _are_partners_alive(partners):
+		_banner_lbl.text = "A bonded partner has fallen — Pair Art unavailable."
+		_awaiting_input = true
+		_set_commands_enabled(true)
+		return
+	var cost := GameState.safe_int(pa.get("sp_cost", 10), 10)
+	if int(actor["sp"]) < cost:
+		_awaiting_input = true
+		_set_commands_enabled(true)
+		return
 	_awaiting_input = false
 	_set_commands_enabled(false)
-	var cost := GameState.safe_int(pa.get("sp_cost", 10), 10)
 	actor["sp"] = maxi(0, int(actor["sp"]) - cost)
 	AudioManager.play_sfx("pair_art")
 
-	var partners: Array = pa.get("partners", [str(actor["id"])])
 	var p1 := str(partners[0])
 	var p2 := str(partners[1]) if partners.size() > 1 else p1
-	_banner_lbl.text = "%s!" % str(pa.get("name", "Pair Art"))
+	var partner_unit := _get_live_hero_by_id(p2 if p2 != str(actor["id"]) else p1)
+	_banner_lbl.text = "%s & %s unleash %s!" % [
+		str(DataRegistry.get_character(p1).get("name", p1)),
+		str(DataRegistry.get_character(p2).get("name", p2)),
+		str(pa.get("name", "Pair Art"))
+	]
 	_show_pair_cutin(p1, p2, str(pa.get("name", "Pair Art")), str(pa.get("callout", "")))
 	if DisplayServer.get_name() != "headless":
 		await get_tree().create_timer(1.0).timeout
@@ -1119,11 +1196,16 @@ func _exec_pair_art(actor: Dictionary, pa: Dictionary, picked_target: Dictionary
 	var power := float(pa.get("power", 2.2))
 	var vfx_k := str(pa.get("vfx", "water"))
 	if not targets.is_empty():
+		if not partner_unit.is_empty() and partner_unit != actor:
+			partner_unit["pose"] = "attack"
+			(partner_unit["sprite"] as Sprite2D).frame = 2
 		await _animate_lunge_with_contact(actor, targets[0], 2, func():
 			for e in targets:
 				var dmg := maxi(18, int(round(float(actor["atk"]) * power * 1.25 - float(e["def"]) * 0.35)))
 				await _apply_damage(e, dmg, vfx_k)
 		)
+		if not partner_unit.is_empty():
+			partner_unit["pose"] = "idle"
 	_advance_turn()
 
 
@@ -1150,22 +1232,28 @@ func _exec_battle_item(actor: Dictionary, iid: String, idef: Dictionary, target:
 	if kind == "heal_party_hp":
 		for h in _heroes:
 			if int(h["hp"]) > 0:
-				h["hp"] = mini(int(h["max_hp"]), int(h["hp"]) + power)
+				var prev := int(h["hp"])
+				h["hp"] = mini(int(h["max_hp"]), prev + power)
+				var act := int(h["hp"]) - prev
 				var hp_pos := (h["node"] as Node2D).position
 				_spawn_vfx_burst(hp_pos + Vector2(0, -90), "heal")
-				_spawn_floating_text(hp_pos + Vector2(0, -145), "+%d" % power, ThemeHelper.OLIVE_HP)
+				_spawn_floating_text(hp_pos + Vector2(0, -145), "+%d" % act if act > 0 else "FULL", ThemeHelper.OLIVE_HP)
 	elif kind == "heal_sp":
-		target["sp"] = mini(int(target["max_sp"]), int(target["sp"]) + power)
-		_spawn_floating_text((target["node"] as Node2D).position + Vector2(0, -145), "+%d SP" % power, ThemeHelper.AEGEAN_TEAL)
+		var prev_s := int(target["sp"])
+		target["sp"] = mini(int(target["max_sp"]), prev_s + power)
+		var act_s := int(target["sp"]) - prev_s
+		_spawn_floating_text((target["node"] as Node2D).position + Vector2(0, -145), "+%d SP" % act_s if act_s > 0 else "FULL", ThemeHelper.AEGEAN_TEAL)
 	elif kind == "revive":
 		target["hp"] = mini(int(target["max_hp"]), power)
 		(target["sprite"] as Sprite2D).modulate = Color(1, 1, 1, 1)
 		_spawn_vfx_burst((target["node"] as Node2D).position + Vector2(0, -90), "heal")
 		_spawn_floating_text((target["node"] as Node2D).position + Vector2(0, -145), "REVIVED!", ThemeHelper.OLIVE_HP)
 	else:
-		target["hp"] = mini(int(target["max_hp"]), int(target["hp"]) + power)
+		var prev_h := int(target["hp"])
+		target["hp"] = mini(int(target["max_hp"]), prev_h + power)
+		var act_h := int(target["hp"]) - prev_h
 		_spawn_vfx_burst((target["node"] as Node2D).position + Vector2(0, -90), "heal")
-		_spawn_floating_text((target["node"] as Node2D).position + Vector2(0, -145), "+%d" % power, ThemeHelper.OLIVE_HP)
+		_spawn_floating_text((target["node"] as Node2D).position + Vector2(0, -145), "+%d" % act_h if act_h > 0 else "FULL", ThemeHelper.OLIVE_HP)
 	_banner_lbl.text = "%s used %s!" % [str(actor["name"]), str(idef.get("name", iid))]
 	_advance_turn()
 
@@ -1256,8 +1344,10 @@ func _apply_damage(target: Dictionary, dmg: int, vfx_kind: String) -> void:
 func _spawn_vfx_burst(pos: Vector2, kind: String) -> void:
 	## Illustrated Hand-Painted Watercolor VFX (ZERO flat ColorRect rectangles!)
 	var vfx_path := "res://assets/art/vfx/vfx_slash.png"
-	if "water" in kind or "wind" in kind:
+	if "water" in kind:
 		vfx_path = "res://assets/art/vfx/vfx_water.png"
+	elif "wind" in kind:
+		vfx_path = "res://assets/art/vfx/vfx_wind.png"
 	elif "heavy" in kind:
 		vfx_path = "res://assets/art/vfx/vfx_heavy.png"
 	elif "heal" in kind:

@@ -477,7 +477,7 @@ def render_track(name: str, composer_fn, reverb_wet: str = "0.28", loop_sec: flo
         src_for_ogg = wav_loop
     subprocess.run([
         "ffmpeg", "-y", "-v", "error", "-i", str(src_for_ogg),
-        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "libvorbis", "-q:a", "5", str(ogg_p)
+        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "5", str(ogg_p)
     ], check=True)
     print(f"MUSIC_OK: {ogg_p.relative_to(ROOT)} ({ogg_p.stat().st_size // 1024} KB)")
 

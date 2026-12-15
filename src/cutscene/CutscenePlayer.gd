@@ -39,41 +39,7 @@ func _build_ui() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
 
-	# Subtle warm backing halo behind portraits so characters separate crisply from sunlit stone
-	var back_left := PanelContainer.new()
-	back_left.name = "PortraitBackLeft"
-	back_left.anchor_left = 0.0
-	back_left.anchor_right = 0.0
-	back_left.anchor_top = 1.0
-	back_left.anchor_bottom = 1.0
-	back_left.offset_left = 54
-	back_left.offset_right = 310
-	back_left.offset_top = -414
-	back_left.offset_bottom = -146
-	var halo_sb := StyleBoxFlat.new()
-	halo_sb.bg_color = Color(0.95, 0.90, 0.80, 0.56)
-	halo_sb.border_color = Color(0.45, 0.31, 0.19, 0.45)
-	halo_sb.set_border_width_all(2)
-	halo_sb.set_corner_radius_all(12)
-	back_left.add_theme_stylebox_override("panel", halo_sb)
-	back_left.visible = false
-	_root.add_child(back_left)
-
-	var back_right := PanelContainer.new()
-	back_right.name = "PortraitBackRight"
-	back_right.anchor_left = 1.0
-	back_right.anchor_right = 1.0
-	back_right.anchor_top = 1.0
-	back_right.anchor_bottom = 1.0
-	back_right.offset_left = -310
-	back_right.offset_right = -54
-	back_right.offset_top = -414
-	back_right.offset_bottom = -146
-	back_right.add_theme_stylebox_override("panel", halo_sb)
-	back_right.visible = false
-	_root.add_child(back_right)
-
-	# Expressive Hand-Painted Watercolor Portrait Busts (positioned cleanly above dialogue tray!)
+	# Expressive Hand-Painted Watercolor Portrait Busts (cleanly above dialogue tray, no debug boxes!)
 	_portrait_left = TextureRect.new()
 	_portrait_left.name = "PortraitLeft"
 	_portrait_left.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -207,20 +173,16 @@ func show_snapshot_line(speaker: String, portrait_id: String, side: String, line
 
 func _set_portrait(portrait_id: String, side: String) -> void:
 	var tex := ThemeHelper.load_tex("res://assets/art/portraits/%s.png" % portrait_id) if portrait_id != "" else null
-	var bl := _root.get_node_or_null("PortraitBackLeft") as Control
-	var br := _root.get_node_or_null("PortraitBackRight") as Control
 	if side == "right":
 		_portrait_right.texture = tex
 		_portrait_right.visible = tex != null
 		_portrait_right.modulate = Color(1, 1, 1, 1)
 		_portrait_left.modulate = Color(0.75, 0.70, 0.65, 0.85)
-		if br: br.visible = tex != null
 	else:
 		_portrait_left.texture = tex
 		_portrait_left.visible = tex != null
 		_portrait_left.modulate = Color(1, 1, 1, 1)
 		_portrait_right.modulate = Color(0.75, 0.70, 0.65, 0.85)
-		if bl: bl.visible = tex != null
 
 
 func _run_next_step() -> void:
@@ -252,6 +214,8 @@ func _run_next_step() -> void:
 				if _host and _host.has_method("choreo_emote"):
 					await _host.choreo_emote(str(step.get("actor", "player")), str(step.get("icon", "!")))
 			"camera_pan":
+				_portrait_left.visible = false
+				_portrait_right.visible = false
 				if _host and _host.has_method("choreo_camera_pan"):
 					var p_arr: Array = step.get("pos", [640, 360])
 					await _host.choreo_camera_pan(Vector2(float(p_arr[0]), float(p_arr[1])), float(step.get("duration", 0.7)))

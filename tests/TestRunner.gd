@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_data_and_state()
 	_test_save_and_load()
 	_test_audio_loop_duplication()
+	await _test_battle_combat_correctness()
 	await _test_scene_mount_and_orphan_audit()
 
 	if _failures.is_empty():
@@ -84,6 +85,52 @@ func _test_audio_loop_duplication() -> void:
 	AudioManager.play_music("battle_brine", false)
 	_assert(AudioManager.get_current_track() == "battle_brine", "Non-loop BGM track set without mutating cache")
 	AudioManager.stop_music()
+
+
+func _test_battle_combat_correctness() -> void:
+	GameState.new_game()
+	SceneRouter.pending_encounter_id = "oakhaven_lock_skirmish"
+	var ps: PackedScene = load("res://src/battle/BattleScene.tscn") as PackedScene
+	var bs: Control = ps.instantiate() as Control
+	get_tree().root.add_child(bs)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 1. Modal target selection locks main command grid & closes cleanly on Back / turn advance
+	bs._on_cmd_attack()
+	_assert(bs._submenu_panel.visible, "Attack opens target submenu")
+	for ch in bs._cmd_grid.get_children():
+		if ch is Button:
+			_assert((ch as Button).disabled, "Main command grid disabled while submenu is modal")
+	bs._close_submenu(true)
+	_assert(not bs._submenu_panel.visible, "Submenu closes cleanly")
+	_assert(not (bs._cmd_grid.get_child(0) as Button).disabled, "Main command grid re-enabled after Back")
+
+	# 2. Pair Arts check LIVE battle HP (not stale GameState HP!)
+	var sera_arts_before: Array = bs.get_live_pair_arts("sera")
+	_assert(sera_arts_before.size() >= 1, "Sera has Hook & Sling while Tomas is alive")
+	var tomas_unit: Dictionary = bs._get_live_hero_by_id("tomas")
+	tomas_unit["hp"] = 0
+	var sera_arts_after: Array = bs.get_live_pair_arts("sera")
+	_assert(sera_arts_after.is_empty(), "KO'd Tomas removes Hook & Sling immediately in live battle")
+	var sera_sp_before: int = int(bs._get_live_hero_by_id("sera")["sp"])
+	bs._exec_pair_art(bs._get_live_hero_by_id("sera"), DataRegistry.pair_arts["harbor_hook_and_sling"], {})
+	_assert(int(bs._get_live_hero_by_id("sera")["sp"]) == sera_sp_before, "Pair Art refuses to spend SP when partner is KO'd")
+	tomas_unit["hp"] = int(tomas_unit["max_hp"])
+
+	# 3. Guard persists across round boundary until guarding hero's own next turn
+	var bram_unit: Dictionary = bs._get_live_hero_by_id("bram")
+	bram_unit["guarding"] = true
+	bs._start_next_round()
+	_assert(bool(bram_unit["guarding"]), "Slow hero Bram retains Guard across round wrap until his own turn")
+
+	# 4. Active ring z_index sits above backdrop (-10 < -2)
+	_assert(bs._backdrop.z_index < bs._active_ring.z_index, "ActiveTurnRing renders above BattleBackdrop")
+
+	bs.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert(absf(Engine.time_scale - 1.0) < 0.001, "Engine.time_scale clean after BattleScene exit")
 
 
 func _test_scene_mount_and_orphan_audit() -> void:
