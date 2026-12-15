@@ -23,7 +23,7 @@
         {"id": "u_bram", "name": "Harbor Skiffs", "leader": "Bram", "portrait": "bram_determined", "faction": "ally", "unit_type": "skiff", "node": "harbor_cove", "hp": 10, "max_hp": 10, "atk": 5, "def": 2, "order_name": "Tide Flank", "order_desc": "Bonus +2 ATK & +1 DEF on Water"},
         {"id": "e_henrik", "name": "Veren Toll-Guard", "leader": "Captain Henrik", "portrait": "henrik_stern", "faction": "enemy", "unit_type": "infantry", "node": "olive_ridge", "hp": 11, "max_hp": 11, "atk": 5, "def": 3},
         {"id": "e_levy", "name": "Canal Halberds", "leader": "Toll Warden", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "salt_flats", "hp": 9, "max_hp": 9, "atk": 4, "def": 2},
-        {"id": "e_arbalest", "name": "Veren Arbalests", "leader": "Bridge Sergeant", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "veren_camp", "hp": 8, "max_hp": 8, "atk": 4, "def": 2}
+        {"id": "e_arbalest", "name": "Veren Arbalests", "leader": "Bridge Sergeant", "portrait": "veren_sergeant_neutral", "faction": "enemy", "unit_type": "infantry", "node": "veren_camp", "hp": 8, "max_hp": 8, "atk": 4, "def": 2}
       ]
     },
     "war_sluice_harbor": {
@@ -49,8 +49,8 @@
         {"id": "u_pietro", "name": "Bellwater Sloop", "leader": "Pietro", "require_recruited": "pietro", "fallback_leader": "Bram", "fallback_portrait": "bram_determined", "portrait": "pietro_determined", "faction": "ally", "unit_type": "skiff", "node": "outer_channel", "hp": 11, "max_hp": 11, "atk": 6, "def": 3, "order_name": "Ram the Boom", "order_desc": "Bonus +2 ATK & +1 DEF on Water"},
         {"id": "u_dario", "name": "Harbor Sappers", "leader": "Dario", "require_recruited": "dario", "fallback_leader": "Sera", "fallback_portrait": "sera_determined", "portrait": "dario_determined", "faction": "ally", "unit_type": "amphibious", "node": "bellwater_pier", "hp": 11, "max_hp": 11, "atk": 6, "def": 3, "order_name": "Chain-Cutter", "order_desc": "Can cross Water or Stone"},
         {"id": "e_galley", "name": "Veren Toll-Galley", "leader": "Harbor Captain", "portrait": "veren_captain_stern", "faction": "enemy", "unit_type": "skiff", "node": "boom_chain", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
-        {"id": "e_bastion", "name": "Lock-Guard Pikemen", "leader": "Bastion Warden", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "lock_bastion", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
-        {"id": "e_citadel", "name": "Citadel Garrison", "leader": "Gate Commander", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "citadel_quay", "hp": 11, "max_hp": 11, "atk": 5, "def": 3}
+        {"id": "e_bastion", "name": "Lock-Guard Pikemen", "leader": "Bastion Warden", "portrait": "veren_lieutenant_stern", "faction": "enemy", "unit_type": "infantry", "node": "lock_bastion", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
+        {"id": "e_citadel", "name": "Citadel Garrison", "leader": "Gate Commander", "portrait": "veren_sergeant_neutral", "faction": "enemy", "unit_type": "infantry", "node": "citadel_quay", "hp": 11, "max_hp": 11, "atk": 5, "def": 3}
       ]
     }
   }

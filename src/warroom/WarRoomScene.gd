@@ -14,6 +14,7 @@ var _turn_lbl: Label
 var _objective_lbl: Label
 var _selected_card_lbl: Label
 var _terrain_info_lbl: Label
+var _enemy_intent_lbl: Label
 var _action_box: VBoxContainer
 var _end_btn: Button
 var _clash_overlay: Control
@@ -147,8 +148,15 @@ func _build_ui() -> void:
 	var rules_lbl := Label.new()
 	rules_lbl.text = "Terrain bonuses apply live in every clash. Skiffs rule Water; Infantry hold Bridges & Forts."
 	rules_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ThemeHelper.style_label(rules_lbl, 14, ThemeHelper.INK_MUTED, "italic")
+	ThemeHelper.style_label(rules_lbl, 13, ThemeHelper.INK_MUTED, "italic")
 	svb.add_child(rules_lbl)
+
+	_enemy_intent_lbl = Label.new()
+	_enemy_intent_lbl.name = "EnemyIntentPreview"
+	_enemy_intent_lbl.text = ""
+	_enemy_intent_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeHelper.style_label(_enemy_intent_lbl, 13, ThemeHelper.TERRACOTTA, "semibold")
+	svb.add_child(_enemy_intent_lbl)
 
 	_end_btn = Button.new()
 	_end_btn.name = "BtnEndPhase"
@@ -436,6 +444,61 @@ func _redraw_board() -> void:
 			_board_layer.add_child(tok)
 
 	_refresh_folio()
+	_update_enemy_intent_preview()
+
+
+func _compute_enemy_intent(u: Dictionary) -> Dictionary:
+	## Shared AI planner used by BOTH the live Enemy Intent Preview and _end_player_phase().
+	var goal_node := str(war_data.get("defeat_node", ""))
+	var nd: Dictionary = _nodes.get(str(u["node"]), {})
+	# 1. Seize empty defeat_node immediately if adjacent
+	if goal_node != "" and (nd.get("neighbors", []) as Array).has(goal_node) and _unit_at(goal_node).is_empty() and _can_unit_enter_node(u, goal_node):
+		return {"action": "seize", "node": goal_node, "desc": "Seize %s!" % str(_nodes[goal_node]["name"])}
+	# 2. Attack adjacent ally: prioritize goal defender, then weakest HP ally!
+	var best_target: Dictionary = {}
+	for nb in nd.get("neighbors", []):
+		var occ := _unit_at(str(nb))
+		if not occ.is_empty() and str(occ["faction"]) == "ally" and int(occ["hp"]) > 0:
+			if best_target.is_empty():
+				best_target = occ
+			else:
+				var cur_on_goal := str(nb) == goal_node
+				var best_on_goal := str(best_target["node"]) == goal_node
+				if cur_on_goal and not best_on_goal:
+					best_target = occ
+				elif cur_on_goal == best_on_goal and int(occ["hp"]) < int(best_target["hp"]):
+					best_target = occ
+	if not best_target.is_empty():
+		return {"action": "attack", "target": best_target, "desc": "Strike %s (HP %d)" % [str(best_target["name"]), int(best_target["hp"])]}
+	# 3. March along unblocked BFS toward goal_node
+	if goal_node != "":
+		var nxt := _bfs_next_step(str(u["node"]), goal_node, u)
+		if nxt != "" and _unit_at(nxt).is_empty():
+			return {"action": "move", "node": nxt, "desc": "Advance -> %s" % str(_nodes[nxt]["name"])}
+	# 4. Fallback when goal route is blocked: advance toward nearest reachable ally, else Fortify!
+	for ally in _units:
+		if str(ally["faction"]) == "ally" and int(ally["hp"]) > 0:
+			var step := _bfs_next_step(str(u["node"]), str(ally["node"]), u)
+			if step != "" and _unit_at(step).is_empty():
+				return {"action": "move", "node": step, "desc": "Flank -> %s" % str(_nodes[step]["name"])}
+	return {"action": "fortify", "desc": "Fortify (+2 DEF)"}
+
+
+func _update_enemy_intent_preview() -> void:
+	if _enemy_intent_lbl == null:
+		return
+	var lines: Array[String] = []
+	for u in _units:
+		if str(u["faction"]) != "enemy" or int(u["hp"]) <= 0:
+			continue
+		var plan := _compute_enemy_intent(u)
+		lines.append("• %s: %s" % [str(u["name"]), str(plan["desc"])])
+		if lines.size() >= 2:
+			break
+	if lines.is_empty():
+		_enemy_intent_lbl.text = ""
+	else:
+		_enemy_intent_lbl.text = "ENEMY INTENT:\n" + "\n".join(lines)
 
 
 func _refresh_folio() -> void:
@@ -601,35 +664,23 @@ func _end_player_phase() -> void:
 	_player_phase = false
 	_redraw_board()
 
-	var goal_node := str(war_data.get("defeat_node", ""))
 	for u in _units:
 		if str(u["faction"]) != "enemy" or int(u["hp"]) <= 0:
 			continue
-		var nd: Dictionary = _nodes.get(str(u["node"]), {})
-		var acted := false
-		# First: if goal node is empty & directly adjacent, seize it to win!
-		if goal_node != "" and (nd.get("neighbors", []) as Array).has(goal_node) and _unit_at(goal_node).is_empty() and _can_unit_enter_node(u, goal_node):
-			u["node"] = goal_node
-			AudioManager.play_sfx("wood_token")
-			acted = true
-		if not acted:
-			# Second: clash with an adjacent ally (prioritizing any ally defending the goal node!)
-			var best_target: Dictionary = {}
-			for nb in nd.get("neighbors", []):
-				var occ := _unit_at(str(nb))
-				if not occ.is_empty() and str(occ["faction"]) == "ally":
-					if best_target.is_empty() or str(nb) == goal_node:
-						best_target = occ
-			if not best_target.is_empty():
-				await _execute_clash(u, best_target, false)
-				acted = true
-		if not acted and goal_node != "":
-			# Third: march via BFS along the shortest valid path toward the objective!
-			var nxt := _bfs_next_step(str(u["node"]), goal_node, u)
-			if nxt != "" and _unit_at(nxt).is_empty():
-				u["node"] = nxt
+		var plan := _compute_enemy_intent(u)
+		var act := str(plan.get("action", ""))
+		if act == "seize" or act == "move":
+			var dest := str(plan.get("node", ""))
+			if dest != "" and _unit_at(dest).is_empty():
+				u["node"] = dest
 				AudioManager.play_sfx("wood_token")
-				acted = true
+		elif act == "attack":
+			var tgt: Dictionary = plan.get("target", {})
+			if not tgt.is_empty() and int(tgt.get("hp", 0)) > 0:
+				await _execute_clash(u, tgt, false)
+		elif act == "fortify":
+			u["fortified"] = true
+			AudioManager.play_sfx("wood_token")
 		if _check_war_end():
 			return
 

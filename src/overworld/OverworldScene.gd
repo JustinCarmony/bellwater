@@ -325,9 +325,12 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		)
 
 	for ex in map_data.get("exits", []):
-		if not _passes_visibility_rules(ex):
+		var unlocked := _passes_visibility_rules(ex)
+		if not unlocked and str(ex.get("locked_text", "")) == "":
 			continue
-		_exits.append(ex)
+		var ex_copy: Dictionary = ex.duplicate(true)
+		ex_copy["_locked"] = not unlocked
+		_exits.append(ex_copy)
 
 	_camera.limit_left = 0
 	_camera.limit_top = 0
@@ -535,14 +538,17 @@ func _update_contextual_prompt() -> void:
 		if d < rad and d < best_dist:
 			best_dist = d
 			var elbl := str(ex.get("label", "Interact"))
-			var ex_id := str(ex.get("id", ""))
-			if ex_id == "valve_a_trig" and GameState.has_flag("valve_a_open"):
-				elbl += " [OPEN]"
-			elif ex_id == "valve_b_trig" and GameState.has_flag("valve_b_open"):
-				elbl += " [OPEN]"
-			elif ex_id == "valve_c_trig" and GameState.has_flag("valve_c_open"):
-				elbl += " [OPEN]"
-			_active_interact = {"kind": "exit", "data": ex, "label": "[E] %s" % elbl}
+			if bool(ex.get("_locked", false)):
+				_active_interact = {"kind": "locked_exit", "data": ex, "label": "[E] Inspect — %s (Barred)" % elbl}
+			else:
+				var ex_id := str(ex.get("id", ""))
+				if ex_id == "valve_a_trig" and GameState.has_flag("valve_a_open"):
+					elbl += " [OPEN]"
+				elif ex_id == "valve_b_trig" and GameState.has_flag("valve_b_open"):
+					elbl += " [OPEN]"
+				elif ex_id == "valve_c_trig" and GameState.has_flag("valve_c_open"):
+					elbl += " [OPEN]"
+				_active_interact = {"kind": "exit", "data": ex, "label": "[E] %s" % elbl}
 			target_world_pos = ep + Vector2(0, -84)
 
 	if _active_interact.is_empty():
@@ -575,6 +581,12 @@ func _trigger_interact() -> void:
 	AudioManager.play_sfx("ui_confirm")
 	if _active_interact["kind"] == "npc":
 		_start_cutscene(str(_active_interact["dialogue_id"]))
+	elif _active_interact["kind"] == "locked_exit":
+		var ex: Dictionary = _active_interact["data"]
+		_prompt_panel.visible = false
+		_loc_panel.visible = false
+		_menu_pill.visible = false
+		_cutscene.start_inline_bark("Tomas", str(ex.get("locked_text", "That path is barred for now.")), "tomas_determined", self)
 	elif _active_interact["kind"] == "exit":
 		var ex: Dictionary = _active_interact["data"]
 		if str(ex.get("dialogue_id", "")) != "":

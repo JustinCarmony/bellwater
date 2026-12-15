@@ -1,58 +1,12 @@
 {
   "scenes": {
-    "intro_sluice_citadel": {
-      "id": "intro_sluice_citadel",
-      "steps": [
-        {
-          "type": "play_sfx",
-          "sfx": "bell_toll"
-        },
-        {
-          "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_determined",
-          "side": "left",
-          "text": "There are the Twin Floodgates. Every grain barge and salt skiff on this coast passes under those two stone arches."
-        },
-        {
-          "type": "say",
-          "speaker": "Sera",
-          "portrait": "sera_determined",
-          "side": "right",
-          "text": "Look how high Veren banked the river behind the upper doors. One frost with those sluices shut and our canals freeze dry."
-        },
-        {
-          "type": "say",
-          "speaker": "Bram",
-          "portrait": "bram_stern",
-          "side": "right",
-          "text": "Wait — look on the southern bastion steps. That's Captain Henrik standing bareheaded with his Veren cloak folded over his arm."
-        },
-        {
-          "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_neutral",
-          "side": "left",
-          "text": "His partisan's grounded. Let's hear what happened inside the gatehouse before we hit the bridge guard."
-        },
-        {
-          "type": "set_flag",
-          "flag": "citadel_intro_seen",
-          "value": true
-        },
-        {
-          "type": "set_objective",
-          "text": "Speak with Captain Henrik on the bastion and clear the Citadel bridge vanguard."
-        }
-      ]
-    },
     "event_citadel_vanguard": {
       "id": "event_citadel_vanguard",
       "steps": [
         {
           "type": "say",
           "speaker": "Citadel Bridge Guard",
-          "portrait": "veren_captain_stern",
+          "portrait": "veren_sergeant_neutral",
           "side": "right",
           "text": "Halt! Margrave Aldric sealed the Twin Floodgate deck. Even Captain Henrik stepped down rather than defy his writ!"
         },
@@ -66,9 +20,9 @@
         {
           "type": "say",
           "speaker": "Citadel Bridge Guard",
-          "portrait": "veren_captain_stern",
+          "portrait": "veren_sergeant_neutral",
           "side": "right",
-          "text": "Orders are orders! Knights, hold the bridge arch!"
+          "text": "Orders are orders! Halberds forward — hold the bridge arch!"
         },
         {
           "type": "start_battle",
@@ -124,50 +78,83 @@
       "id": "before_nadia_duel",
       "steps": [
         {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "right",
+          "text": "Stop here, Tomas. Aldric is behind that upper arch with his wax seal still resting beside the charter."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "He just rolled an iron siege ram at our own floodgate gears, Nadia. Even Henrik threw down his coat rather than enforce a winter lock-out."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "right",
+          "text": "I know! I argued with him for an hour when I read that frost clause. His upland granaries are half empty — he's terrified of bread riots inland."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_determined",
+          "side": "right",
+          "text": "Two barges of coastal salt buy forty carts of valley wheat. If you storm that courtyard like conquerors, his lords burn the parchment and march three regiments in April."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_neutral",
+          "side": "left",
+          "text": "Look over the stone rail at the channel, Nadia. Fishing skiffs from Oakhaven, Mire, and Highbridge — not a single fire-arrow among them."
+        },
+        {
+          "type": "choice",
+          "prompt": "How do you answer Nadia before steel is drawn?",
+          "options": [
+            {
+              "label": "We don't surrender the canal keys to buy one winter's flour.",
+              "next_scene": "nadia_parley_keys"
+            },
+            {
+              "label": "Then walk beside all of us and write terms neither side can break.",
+              "next_scene": "nadia_parley_equal"
+            }
+          ]
+        }
+      ]
+    },
+    "nadia_parley_keys": {
+      "id": "nadia_parley_keys",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "If Oakhaven signs away the floodgate keys today, every bad harvest inland becomes our famine tomorrow. Neighbors trade — they don't kneel."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "right",
+          "text": "Easy to say in October while the sea still yields mackerel. What happens when January gales shut the bay and Aldric remembers who broke his ram?"
+        },
+        {
           "type": "play_sfx",
           "sfx": "steel_draw"
         },
         {
           "type": "say",
           "speaker": "Nadia",
-          "portrait": "nadia_troubled",
-          "side": "right",
-          "text": "Stop here, Tomas. Aldric is behind that upper arch with his seal still on the desk."
-        },
-        {
-          "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_determined",
-          "side": "left",
-          "text": "He just aimed a siege ram at our own floodgate gears, Nadia. Even Henrik threw down his commission rather than enforce that winter closure."
-        },
-        {
-          "type": "say",
-          "speaker": "Nadia",
-          "portrait": "nadia_troubled",
-          "side": "right",
-          "text": "I know! I argued with him for an hour when I saw that clause. His upland granaries are half empty — he's terrified of bread riots inland."
-        },
-        {
-          "type": "say",
-          "speaker": "Nadia",
           "portrait": "nadia_determined",
           "side": "right",
-          "text": "If you storm that gatehouse like conquerors, his council burns the charter and marches three regiments in April. Can you really hold this coast in spring?"
-        },
-        {
-          "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_determined",
-          "side": "left",
-          "text": "Look down at the harbor, Nadia. Three towns' skiffs holding the channel — we didn't come to starve Veren. We came to trade as equals."
-        },
-        {
-          "type": "say",
-          "speaker": "Nadia",
-          "portrait": "nadia_determined",
-          "side": "right",
-          "text": "Big promises come cheap until steel bites. Show me your hands won't shake when winter hits, Tomas — draw your boat-hook."
+          "text": "Big promises come cheap until steel bites. Show me your hands won't shake when winter hits, Tomas — raise your boat-hook."
         },
         {
           "type": "say",
@@ -175,6 +162,47 @@
           "portrait": "tomas_warm",
           "side": "left",
           "text": "Just like when we were ten on the Oakhaven seawall. Whoever yields first listens to the other."
+        },
+        {
+          "type": "start_duel",
+          "duel_id": "duel_nadia_walkway"
+        }
+      ]
+    },
+    "nadia_parley_equal": {
+      "id": "nadia_parley_equal",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — eighteen crafts stand behind you."
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_troubled",
+          "side": "right",
+          "text": "And if I step aside right now and let you face Aldric, can you really hold your nerve when he threatens three regiments in spring?"
+        },
+        {
+          "type": "play_sfx",
+          "sfx": "steel_draw"
+        },
+        {
+          "type": "say",
+          "speaker": "Nadia",
+          "portrait": "nadia_determined",
+          "side": "right",
+          "text": "Prove you aren't just the stubborn boy from the lock-house, Tomas. Cross steel with me on this span and show me you're ready."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Fair. No holding back — and when we finish, we walk through that upper arch together."
         },
         {
           "type": "start_duel",

@@ -189,6 +189,30 @@
           "text": "Twenty-two years in Veren's coat, and I never pictured taking supper in a coastal abbey beside the lad who broke my padlock."
         },
         {
+          "type": "choice",
+          "prompt": "Talk with Captain Henrik:",
+          "options": [
+            {
+              "label": "Ask about Maren's rosemary broth and the old watch",
+              "next_scene": "henrik_keep_watch_talk"
+            },
+            {
+              "label": "Join Henrik and Matteo talking about Veren's badge",
+              "next_scene": "pair_henrik_matteo",
+              "require_recruited": "matteo"
+            },
+            {
+              "label": "Rest easy, Captain",
+              "action": "close"
+            }
+          ]
+        }
+      ]
+    },
+    "henrik_keep_watch_talk": {
+      "id": "henrik_keep_watch_talk",
+      "steps": [
+        {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",

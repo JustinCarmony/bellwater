@@ -165,6 +165,30 @@ func start_scene(scene_id: String, host: Node) -> void:
 	_run_next_step()
 
 
+func start_inline_bark(speaker: String, line_text: String, portrait_id: String, host: Node) -> void:
+	## Plays a crisp one-line atmospheric bark (e.g. locked exit feedback) without needing a JSON scene.
+	_host = host
+	_steps = [{
+		"type": "say",
+		"speaker": speaker,
+		"portrait": portrait_id,
+		"side": "left",
+		"text": line_text
+	}]
+	_step_idx = 0
+	_running = true
+	_pending_action = {}
+	_waiting_advance = false
+	_waiting_choice = false
+	_root.visible = true
+	_dialogue_panel.visible = false
+	_speaker_panel.visible = false
+	_portrait_left.visible = false
+	_portrait_right.visible = false
+	_choice_box.visible = false
+	_run_next_step()
+
+
 func show_snapshot_line(speaker: String, portrait_id: String, side: String, line_text: String) -> void:
 	## Deterministic helper for live visual rendering & tests
 	_running = true

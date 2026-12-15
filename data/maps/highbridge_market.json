@@ -44,7 +44,7 @@
   ],
   "exits": [
     {"id": "west_road", "label": "Return West to Sluice-Gate Road", "pos": [195, 775], "radius": 86, "target_map": "sluice_road", "target_spawn": "from_highbridge"},
-    {"id": "east_citadel", "label": "Approach The Sluice Citadel", "pos": [1865, 335], "radius": 92, "target_map": "sluice_citadel", "target_spawn": "from_highbridge", "require_all_flags": ["duel_henrik_won", "war_sluice_harbor_won"]}
+    {"id": "east_citadel", "label": "Approach The Sluice Citadel", "pos": [1865, 335], "radius": 92, "target_map": "sluice_citadel", "target_spawn": "from_highbridge", "require_all_flags": ["duel_henrik_won", "war_sluice_harbor_won"], "locked_text": "The Citadel approaches stay sealed by Veren's iron boom-chain. Face Henrik on Highbridge, then break the harbor blockade from Bellwater Keep."}
   ],
   "on_enter_cutscene": {
     "flag_not_set": "highbridge_intro_seen",

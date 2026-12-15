@@ -38,9 +38,5 @@
   ],
   "exits": [
     {"id": "south_highbridge", "label": "Fall Back to Highbridge Market", "pos": [595, 920], "radius": 86, "target_map": "highbridge_market", "target_spawn": "from_citadel"}
-  ],
-  "on_enter_cutscene": {
-    "flag_not_set": "citadel_intro_seen",
-    "dialogue_id": "intro_sluice_citadel"
-  }
+  ]
 }

@@ -23,6 +23,7 @@ func _run() -> void:
 	_test_audio_loop_duplication()
 	await _test_battle_combat_correctness()
 	await _test_warroom_and_progression_locks()
+	await _test_phase3_e2e_and_polish()
 	await _test_scene_mount_and_orphan_audit()
 
 	if _failures.is_empty():
@@ -237,6 +238,155 @@ func _test_warroom_and_progression_locks() -> void:
 	ws2.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+
+func _test_phase3_e2e_and_polish() -> void:
+	# 1. Automated 6-Hero Battle Zero-Overlap Bounding-Box Proof across 4F/2B, 3F/3B, 6F/0B, 0F/6B!
+	var formations := [
+		["front", "front", "front", "front", "back", "back"],
+		["front", "front", "front", "back", "back", "back"],
+		["front", "front", "front", "front", "front", "front"],
+		["back", "back", "back", "back", "back", "back"]
+	]
+	var bps: PackedScene = load("res://src/battle/BattleScene.tscn") as PackedScene
+	for form in formations:
+		GameState.new_game()
+		GameState.story_lock_hero("nadia")
+		for cid in ["pietro", "clara", "dario"]:
+			GameState.recruit_hero(cid, true)
+		for i in range(GameState.active_party.size()):
+			GameState.get_hero(GameState.active_party[i])["row"] = str(form[i])
+		SceneRouter.pending_encounter_id = "salt_pans_boss"
+		var bs: Control = bps.instantiate() as Control
+		get_tree().root.add_child(bs)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var ov: int = bs.get_hero_layout_overlap_count()
+		_assert(ov == 0, "6-Hero Battle formation %s must have 0 overlaps (got %d)" % [str(form), ov])
+		bs.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+	# 2. War-Room Real UI Button Brace (+3 DEF), Token-Click Volley, Weakest-Target AI, Occupied BFS & Intent Preview!
+	GameState.new_game()
+	SceneRouter.pending_war_id = "war_causeway_defense"
+	var wps: PackedScene = load("res://src/warroom/WarRoomScene.tscn") as PackedScene
+	var ws: Control = wps.instantiate() as Control
+	get_tree().root.add_child(ws)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# Click the actual Brace Line (+3 DEF) button in _action_box!
+	var brace_btn: Button = null
+	for ch in ws._action_box.get_children():
+		if ch is Button and "Brace Line" in (ch as Button).text:
+			brace_btn = ch as Button
+			break
+	_assert(brace_btn != null, "Tomas's Brace Line (+3 DEF) button rendered in War Room folio")
+	if brace_btn != null:
+		brace_btn.pressed.emit()
+		await get_tree().process_frame
+		var tu: Dictionary = ws._unit_at("causeway")
+		_assert(bool(tu["fortified"]) and ws.get_effective_def(tu) == int(tu["def"]) + 1 + 3, "Pressing Brace Line button grants live +3 DEF")
+	# Verify Enemy Intent preview is populated and selects weakest adjacent ally!
+	_assert("ENEMY INTENT:" in ws._enemy_intent_lbl.text, "Enemy Intent preview displayed in Command Folio")
+	var henrik_e: Dictionary = ws._unit_at("olive_ridge")
+	var clara_u: Dictionary = ws._unit_at("abbey_gate")
+	var tomas_u: Dictionary = ws._unit_at("causeway")
+	# Verify token-click Volley on Clara (move Clara to causeway, clear Tomas, attack Henrik via Token_e_henrik!)
+	tomas_u["hp"] = 0
+	clara_u["node"] = "causeway"
+	clara_u["acted"] = false
+	ws._selected_unit = clara_u
+	ws._redraw_board()
+	await get_tree().process_frame
+	var clara_hp_pre := int(clara_u["hp"])
+	var henrik_hp_pre := int(henrik_e["hp"])
+	var h_tok: Button = ws._board_layer.get_node_or_null("Token_e_henrik") as Button
+	_assert(h_tok != null, "Enemy token button Token_e_henrik exists on War Board")
+	if h_tok != null:
+		h_tok.pressed.emit()
+		await get_tree().process_frame
+		_assert(int(henrik_e["hp"]) < henrik_hp_pre, "Clicking enemy token damages defender")
+		_assert(int(clara_u["hp"]) == clara_hp_pre, "Clicking enemy token with Clara applies Ranged Volley (0 counter damage)")
+	# Verify BFS avoids occupied intermediate nodes
+	var step_blocked: String = ws._bfs_next_step("veren_camp", "abbey_gate", ws._unit_at("veren_camp"))
+	_assert(step_blocked == "", "BFS avoids routing through occupied intermediate nodes when both paths are occupied")
+	ws.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 3. Duel Phase 2 Momentum Shift (<55% HP) & Rematch Opening Tell!
+	GameState.new_game()
+	GameState.set_flag("duel_nadia_walkway_attempted", true)
+	SceneRouter.pending_duel_id = "duel_nadia_walkway"
+	var dps: PackedScene = load("res://src/duel/DuelScene.tscn") as PackedScene
+	var ds: Control = dps.instantiate() as Control
+	get_tree().root.add_child(ds)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert("run far" in ds._tell_text.text, "Rematch duel opens with bespoke rematch tell after retreat")
+	ds._rival_hp = 50
+	ds._round_idx = 1
+	ds._prepare_round()
+	_assert(ds._phase2_triggered and "holding back" in ds._clash_banner.text, "Duel triggers Phase 2 momentum shift below 55% HP")
+	ds.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 4. Overworld Locked Exit Feedback (visible Barred prompt before flag, unlocks after flag!)
+	GameState.new_game()
+	GameState.set_flag("sluice_road_intro_seen", true)
+	SceneRouter.pending_map_id = "sluice_road"
+	var ops: PackedScene = load("res://src/overworld/OverworldScene.tscn") as PackedScene
+	var ow: Node2D = ops.instantiate() as Node2D
+	get_tree().root.add_child(ow)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ow.move_player_to(Vector2(700, 480), "up")
+	ow._update_contextual_prompt()
+	_assert(ow._active_interact.get("kind", "") == "locked_exit" and "Barred" in str(ow._active_interact.get("label", "")), "Locked exit shows Barred inspection prompt instead of vanishing")
+	ow.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 5. Full End-to-End Campaign Playthrough Simulation (Fresh Game -> BOTH Policies & BOTH Endings!)
+	GameState.new_game()
+	_assert(GameState.active_party.size() == 4 and GameState.active_party.has("nadia"), "E2E: starts with 4 heroes including Nadia")
+	GameState.set_flag("oakhaven_skirmish_won", true)
+	GameState.story_lock_hero("nadia")
+	_assert(GameState.is_story_locked("nadia") and not GameState.active_party.has("nadia"), "E2E: Nadia story-locked after Oakhaven")
+	for cid in ["maren", "pietro", "clara", "dario", "goran", "elena", "ines", "matteo", "lukas", "rosa", "farid", "tessa", "noemi", "henrik"]:
+		GameState.recruit_hero(cid, false)
+	_assert(GameState.recruited_roster.size() == 18 and GameState.keep_tier == 3, "E2E: All 18 companions recruited & Bellwater Keep Tier 3 reached")
+	for f in ["sluice_road_cleared", "war_causeway_won", "valve_a_open", "valve_b_open", "valve_c_open", "salt_pans_boss_won", "duel_henrik_won", "war_sluice_harbor_won", "citadel_outer_gate_won", "citadel_ram_won", "duel_nadia_won"]:
+		GameState.set_flag(f, true)
+	GameState.recruit_hero("nadia", true)
+	_assert(not GameState.is_story_locked("nadia"), "E2E: Nadia rejoined cleanly after Citadel duel")
+	# Test EndingScreen under BOTH compact_policy branches ("salt_convoy" & "joint_watch")!
+	var eps: PackedScene = load("res://src/ui/EndingScreen.tscn") as PackedScene
+	for pol in ["salt_convoy", "joint_watch"]:
+		GameState.set_flag("compact_policy", pol)
+		var es: Control = eps.instantiate() as Control
+		get_tree().root.add_child(es)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var found_clause := false
+		var found_epilogue := false
+		for n in es.find_children("*", "Label", true, false):
+			var lt := (n as Label).text
+			if pol == "salt_convoy" and "Salt-for-Wheat Clause" in lt:
+				found_clause = true
+			if pol == "joint_watch" and "Joint Watch Clause" in lt:
+				found_clause = true
+			if pol == "joint_watch" and "Joint Watch tribunal" in lt:
+				found_epilogue = true
+			if pol == "salt_convoy" and "Free Coast Charter" in lt:
+				found_epilogue = true
+		_assert(found_clause, "E2E Ending renders policy clause for %s" % pol)
+		_assert(found_epilogue, "E2E Ending renders policy-reactive Nadia epilogue for %s" % pol)
+		es.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
 
 
 func _test_scene_mount_and_orphan_audit() -> void:

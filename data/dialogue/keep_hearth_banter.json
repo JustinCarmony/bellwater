@@ -705,6 +705,873 @@
           "text": "Don't hold back if you cross blades with him, Tomas — he respects honesty over obedience."
         }
       ]
+    },
+    "pair_bram_pietro": {
+      "id": "pair_bram_pietro",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_neutral",
+          "side": "right",
+          "text": "Look at him, Tomas — forty years at the tiller and Bram still claims a cedar strake can't take November swell."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_warm",
+          "side": "left",
+          "text": "Cedar rides fast in fair wind, shipwright. Try bumping an Oakhaven stone piling in cross-tide and tell me how cedar likes limestone."
+        },
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_determined",
+          "side": "right",
+          "text": "Only hits the piling if the helmsman forgets where the rudder sits! My hulls turn on a copper penny."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_neutral",
+          "side": "left",
+          "text": "Funny — last winter I hauled your copper penny off the Mire mudflat with my ugly oak tugboat."
+        },
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_neutral",
+          "side": "right",
+          "text": "That was an unmarked eel-weir and you swore on two jugs of cider you'd stop telling apprentices."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Wait until the harbor opens again. You two can settle it with a fair race from Bellwater to Highbridge Bridge."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_warm",
+          "side": "left",
+          "text": "Deal. Loser scrubs salt barnacles off both keels come April."
+        },
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_determined",
+          "side": "right",
+          "text": "Bring a stiff wire brush, old man — my sloop already has the wind."
+        }
+      ]
+    },
+    "pair_dario_goran": {
+      "id": "pair_dario_goran",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "right",
+          "text": "Good iron holds a gate together for ten winters, Dario. Dry-fitted limestone holds a seawall for three hundred."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_neutral",
+          "side": "left",
+          "text": "And what swings the oak door inside your three-hundred-year stone arch, mason? Forged pintles and brass bushings."
+        },
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "right",
+          "text": "Salt eats iron every tide. A quarry block only gets tougher once brine cures the pores."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_determined",
+          "side": "left",
+          "text": "Not if you quench the hinge in olive oil and pack the pin with tallow. My grandfather's lock-bolts at Oakhaven never rusted once."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "My uncle still greased those exact bolts every Sunday morning. Never jammed in a gale."
+        },
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_determined",
+          "side": "right",
+          "text": "Hmph. Fair enough, smith. Cut me twelve oiled iron tie-rods for the east bastion and I'll admit metal has its uses."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_determined",
+          "side": "left",
+          "text": "Draw the measurements on a slate and leave it by the anvil. Better yet — bring your own chalk so you can't blame my eyes."
+        }
+      ]
+    },
+    "pair_maren_rosa": {
+      "id": "pair_maren_rosa",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Maren",
+          "portrait": "maren_neutral",
+          "side": "left",
+          "text": "Tell me the truth, Rosa — how much olive oil do you brush across the crust before it hits the hearth stone?"
+        },
+        {
+          "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_neutral",
+          "side": "right",
+          "text": "Just enough to make the rosemary crackle, never enough to grease a sailor's fingers on the oars. Two spoons per tray."
+        },
+        {
+          "type": "say",
+          "speaker": "Maren",
+          "portrait": "maren_neutral",
+          "side": "left",
+          "text": "I always used salted butter back in Oakhaven, though Veren's toll killed our butter carts three weeks ago."
+        },
+        {
+          "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_neutral",
+          "side": "right",
+          "text": "Wait until the Highbridge groves press again in October. I'll send four clay jars down to your inn before the first storm."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Half the watch volunteered for extra parapet duty just because the breeze carries your baking straight up the stairs."
+        },
+        {
+          "type": "say",
+          "speaker": "Maren",
+          "portrait": "maren_determined",
+          "side": "left",
+          "text": "Good! A garrison that smells dinner stays awake on watch. Now fetch two buckets of cistern water, Tomas — soup doesn't stir itself."
+        },
+        {
+          "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_determined",
+          "side": "right",
+          "text": "And don't let Bram sneak a heel off the cooling rack before the bell rings."
+        }
+      ]
+    },
+    "pair_henrik_matteo": {
+      "id": "pair_henrik_matteo",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_neutral",
+          "side": "left",
+          "text": "Never thought I'd see you standing on this side of the abbey wall without the padlock badge, Captain."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "You tore yours off three days before I did, Corporal. Turns out the youngest scout in my company had the clearest eyes."
+        },
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_neutral",
+          "side": "left",
+          "text": "My father still farms barley twelve miles above Veren. When I left the patrol, I kept wondering if he'd call me a traitor."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_stern",
+          "side": "right",
+          "text": "Your father trades barley for Mire salt so his winter pork doesn't spoil. Starving these coves hurts him as much as Oakhaven."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_neutral",
+          "side": "left",
+          "text": "Once we sign an open compact with Aldric, nobody on the ridge has to choose between inland bread and coastal salt."
+        },
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_determined",
+          "side": "left",
+          "text": "I hope you're right, Tomas. I'd like to ride home next spring without hiding my face under a hood."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_determined",
+          "side": "right",
+          "text": "You'll ride home in daylight, Matteo. I'll sign your discharge paper myself if Aldric's clerks dare ask."
+        }
+      ]
+    },
+    "pair_sera_tessa": {
+      "id": "pair_sera_tessa",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_neutral",
+          "side": "right",
+          "text": "Hold the mortar still, Sera — you're grinding sage like you're trying to crack a Veren helmet."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_warm",
+          "side": "left",
+          "text": "Sorry! Habit from braiding sling-cords all morning. How fine does the leaf have to get before we add beeswax?"
+        },
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_neutral",
+          "side": "right",
+          "text": "Fine enough to smear smooth across a rope burn without stinging. Watch the oil sheen along the rim."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_neutral",
+          "side": "left",
+          "text": "Before the blockade, I only patched scraped knees on Oakhaven jetty. Never thought I'd be boiling field dressings for twenty folk."
+        },
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_determined",
+          "side": "right",
+          "text": "You've got steady hands and a quick eye, Sera. Once this coast settles down, Oakhaven could use a real dispensary right by the pier."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Maren already offered the sunny storage shed beside the Lantern & Rope if you ever want it, Sera."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_warm",
+          "side": "left",
+          "text": "Careful — talk like that and I might actually trade my sling pouch for an apothecary apron."
+        }
+      ]
+    },
+    "pair_clara_elena": {
+      "id": "pair_clara_elena",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_neutral",
+          "side": "left",
+          "text": "Found the original sixty-year harbor charter tucked inside the abbey vestry chest, Clara. Look at the wax seal at the bottom."
+        },
+        {
+          "type": "say",
+          "speaker": "Clara",
+          "portrait": "clara_neutral",
+          "side": "right",
+          "text": "Four stamps — Oakhaven, Highbridge, Mire, and Margrave Aldric's own grandfather. Not a single inland toll above two crowns a hull."
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_neutral",
+          "side": "left",
+          "text": "My grandmother copied the tide-tables in the margins. Back then, the Citadel floodgates were meant to stop winter storm surges, never grain barges."
+        },
+        {
+          "type": "say",
+          "speaker": "Clara",
+          "portrait": "clara_determined",
+          "side": "right",
+          "text": "Bring this parchment to the Citadel table, Tomas. Aldric's own lords respect precedent — seeing his grandfather's signature strips away every excuse."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Nadia's father used to quote that charter during town meetings. Seeing the real ink will steady her too."
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_determined",
+          "side": "left",
+          "text": "I wrapped it in oiled linen so sea spray won't smudge a single letter. Guard it well."
+        }
+      ]
+    },
+    "pair_ines_noemi": {
+      "id": "pair_ines_noemi",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_neutral",
+          "side": "left",
+          "text": "You're telling me there's a four-foot deep channel straight behind the Mire reed bank at dead low tide?"
+        },
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_determined",
+          "side": "right",
+          "text": "Four feet and clean shell bottom, pilot. Veren's flat-bottom patrol boats never check it because the reeds look dry from fifty yards out."
+        },
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_determined",
+          "side": "left",
+          "text": "That cuts twenty minutes off every night run to Highbridge — and keeps my keel clear of the main watch lantern."
+        },
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_neutral",
+          "side": "right",
+          "text": "Just pole past the crooked willow stump on the port side. Two feet right of it sits an old sunken salt-barge."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Between your marsh eyes and Noemi's oars, Veren's harbor cutters might as well drop anchor and go home."
+        },
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_neutral",
+          "side": "left",
+          "text": "Wait till Clara sees this inked onto the strategy chart. She might actually crack a smile."
+        }
+      ]
+    },
+    "pair_farid_lukas": {
+      "id": "pair_farid_lukas",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_neutral",
+          "side": "left",
+          "text": "Four barrels of third-press olive oil for gear grease? Lukas, my friend, you're robbing me in broad daylight!"
+        },
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_neutral",
+          "side": "right",
+          "text": "Third-press dregs are bitter as brine — nobody's dipping bread in it, merchant. Let the Citadel gears seize and your spice barges sit dry till June."
+        },
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_neutral",
+          "side": "left",
+          "text": "Hmm. Bitter dregs or not, I still haul four oak casks uphill. Throw in a tune-up for my pier hoist winch and we have a deal."
+        },
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_determined",
+          "side": "right",
+          "text": "Done — and I'll shim your cracked brass ratchet so it stops waking half of Highbridge every morning."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Feels good hearing coastal trades bargain without a Veren bailiff standing over the scale."
+        },
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_determined",
+          "side": "left",
+          "text": "Honest haggling is the heartbeat of a free harbor, Tomas. Never let a nobleman tell you otherwise."
+        }
+      ]
+    },
+    "pair_bram_henrik": {
+      "id": "pair_bram_henrik",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_neutral",
+          "side": "left",
+          "text": "Still take your cider warm with a pinch of clove, Henrik, or did twenty years in Veren spoil your palate?"
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "Didn't think you remembered that winter storm in eighty-four, helmsman. You pulled two of my supply mules out of the Oakhaven ditch."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_warm",
+          "side": "left",
+          "text": "Poor beasts were up to their bellies in mud while your lieutenant shouted regulations at the rain. Had to step in."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "We kept this road peaceful for twenty years on simple respect. Hurts watching two bad harvests tear it all loose."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "We haven't torn it beyond mending, Captain. One honest signature at the Citadel puts the trade road back together."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_determined",
+          "side": "right",
+          "text": "Then let's finish our mugs and make sure Aldric listens when we knock."
+        }
+      ]
+    },
+    "pair_pietro_dario": {
+      "id": "pair_pietro_dario",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_neutral",
+          "side": "left",
+          "text": "Feel the balance on these bronze rudder-pintles Dario cast this morning, Tomas. Zero air pockets, clean bevel along the eye."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_determined",
+          "side": "right",
+          "text": "Poured them twice because the first mold cooled uneven in the sea draft. If your sloop rams an iron boom-chain, I won't have my hinge snapping."
+        },
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_determined",
+          "side": "left",
+          "text": "My cedar prow won't split either. Laminated the stem-post with oak ribs yesterday afternoon."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Veren's harbor galley won't know what hit their chain."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
+          "portrait": "dario_neutral",
+          "side": "right",
+          "text": "Just bring the sloop back in one piece, Pietro — bronze isn't cheap right now."
+        }
+      ]
+    },
+    "pair_goran_elena": {
+      "id": "pair_goran_elena",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "left",
+          "text": "Checked the bell-tower arch this morning, Elena. Two keystone joints loosened in last winter's frost, so I wedged fresh limestone shims."
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_neutral",
+          "side": "right",
+          "text": "That explains why the bronze bell rang half a note cleaner at sunrise. Thank you, Goran."
+        },
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "left",
+          "text": "Fine casting on that bell. My grandfather helped haul it up the abbey scaffolding sixty years back with hemp block-and-tackle."
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_determined",
+          "side": "right",
+          "text": "Every stone in this keep holds a coastal family's sweat. Maybe that's why Veren never understood what it meant to lock the channel."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "When the Compact is signed, we'll ring four strokes across the bay for all of them."
+        }
+      ]
+    },
+    "pair_maren_henrik": {
+      "id": "pair_maren_henrik",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Maren",
+          "portrait": "maren_neutral",
+          "side": "left",
+          "text": "Sit down before you stiffen up, Henrik. Corner ladle of rosemary bean stew — and put your coin purse away."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "My levies padlocked your harbor pier three days ago, Maren. I don't deserve a free bowl."
+        },
+        {
+          "type": "say",
+          "speaker": "Maren",
+          "portrait": "maren_neutral",
+          "side": "left",
+          "text": "You also paid fair silver for every loaf your boys ate and stopped a drunken sergeant from kicking my shutter. Sit and eat."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Never argue with Maren when she's holding the silver ladle, Captain. Even Bram surrenders."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_determined",
+          "side": "right",
+          "text": "Fair enough. My compliments to the kitchen — best meal I've had since leaving Highbridge."
+        }
+      ]
+    },
+    "pair_clara_henrik": {
+      "id": "pair_clara_henrik",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "Your tide-markers on this oak table are sharper than the Admiralty maps inside Veren Keep, Clara. Who sounded the south shoals?"
+        },
+        {
+          "type": "say",
+          "speaker": "Clara",
+          "portrait": "clara_neutral",
+          "side": "left",
+          "text": "Six summers in an open dory with a lead line and a notebook, Captain. Your surveyors stayed aboard deep-draft sloops and guessed the shallows."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_neutral",
+          "side": "right",
+          "text": "That explains how Bram's harbor skiffs slipped straight behind my left flank on Bellwater Causeway. I lost two minutes wondering how they floated there."
+        },
+        {
+          "type": "say",
+          "speaker": "Clara",
+          "portrait": "clara_determined",
+          "side": "left",
+          "text": "Three feet of water at half-tide — plenty for cedar planks, lethal for Veren iron-keel cutters. You fight well when you aren't defending a bad writ, Henrik."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Put your two heads over the Twin Floodgates next. Between Clara's soundings and your knowledge of Veren's watch rotation, we won't waste a single life."
+        },
+        {
+          "type": "say",
+          "speaker": "Captain Henrik",
+          "portrait": "henrik_determined",
+          "side": "right",
+          "text": "Agreed. Fetch a charcoal stick, Clara — I'll mark where Aldric's signalmen change shifts."
+        }
+      ]
+    },
+    "pair_lukas_goran": {
+      "id": "pair_lukas_goran",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_neutral",
+          "side": "left",
+          "text": "Took a lantern under the abbey cistern culvert this morning, Goran. Whoever cut those drainage arches understood salt frost better than any modern guild."
+        },
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "right",
+          "text": "Old Mire quarry-stone, keyed dry with lead wedges along the sill. Not a speck of lime mortar to wash out when spring tide climbs."
+        },
+        {
+          "type": "say",
+          "speaker": "Lukas",
+          "portrait": "lukas_determined",
+          "side": "left",
+          "text": "If we copy that exact spillway pitch on Oakhaven's lower lock next spring, the harbor won't silt up for thirty years."
+        },
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_determined",
+          "side": "right",
+          "text": "Draw the bevel angles on cedar board, engineer. My quarry crew can dress every block before the May rains."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Hear that? You two are already rebuilding the coast before we've even finished opening the Citadel."
+        },
+        {
+          "type": "say",
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "right",
+          "text": "A mason who doesn't plan for spring isn't worth his chisel, Tomas."
+        }
+      ]
+    },
+    "pair_rosa_farid": {
+      "id": "pair_rosa_farid",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_neutral",
+          "side": "left",
+          "text": "Be honest, Farid — you marked down Highbridge olive oil by two copper last autumn while charging Oakhaven three extra pennies a jug."
+        },
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_neutral",
+          "side": "right",
+          "text": "Cartage across three tollgates costs oats, axle grease, and two grumpy mules, Rosa! You think those clay jars sprout wings and glide downhill?"
+        },
+        {
+          "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_determined",
+          "side": "left",
+          "text": "Wait until Noemi's skiff runs straight from Highbridge Wharf to Oakhaven Pier at two crowns a hull. No more road-tax excuses, merchant."
+        },
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_determined",
+          "side": "right",
+          "text": "Ha! Cut my cartage in half and I'll gladly pay your press two silver more a cask — and still sell cheaper on the quay."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "See? Fair tolls don't ruin merchants — they double the trade."
+        },
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_determined",
+          "side": "right",
+          "text": "Tell that to Margrave Aldric's treasury clerks. They think wealth comes from squeezing a dry sponge."
+        }
+      ]
+    },
+    "pair_ines_matteo": {
+      "id": "pair_ines_matteo",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_neutral",
+          "side": "left",
+          "text": "Still squinting toward the inland olive ridge every dusk, Matteo? Veren's cavalry won't risk the mud flats after sunset."
+        },
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_neutral",
+          "side": "right",
+          "text": "Old sentry habit. Besides, I used to ride that exact ridge trail carrying dispatches between Highbridge and the upland pass."
+        },
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_neutral",
+          "side": "left",
+          "text": "You know where the fresh spring runs beside the third milestone? I used to hide salt sacks under the cedar roots there."
+        },
+        {
+          "type": "say",
+          "speaker": "Matteo",
+          "portrait": "matteo_neutral",
+          "side": "right",
+          "text": "Wait — those were your sacks? Half our patrol thought smugglers were ghosting across the hills at midnight!"
+        },
+        {
+          "type": "say",
+          "speaker": "Ines",
+          "portrait": "ines_determined",
+          "side": "left",
+          "text": "Not smugglers, corporal — Mire salt-rakers trying to pay Oakhaven's bakers before winter. Glad you're holding our lantern now."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Between the two of you watching both ridge and marsh, nothing moves along this coast without Bellwater knowing first."
+        }
+      ]
+    },
+    "pair_tessa_elena": {
+      "id": "pair_tessa_elena",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_neutral",
+          "side": "left",
+          "text": "Those lavender slips you planted along the south abbey steps already caught the noon sun, Tessa. Haven't seen blossoms there since my mother's day."
+        },
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_neutral",
+          "side": "right",
+          "text": "Salt mist actually sweetens wild rosemary and thyme if limestone shields the roots from winter wind. Best herb terrace on the whole cape."
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_neutral",
+          "side": "left",
+          "text": "Whenever fever struck Oakhaven in January, folks had to row all the way to Highbridge for willow bark. Now both towns can draw from Bellwater."
+        },
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_determined",
+          "side": "right",
+          "text": "Once the Compact holds, I'm teaching six coastal apprentices how to dry and store salves right here in the cloister loft."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Bellwater Keep was supposed to be a fortress, and you turned it back into a harbor sanctuary."
+        },
+        {
+          "type": "say",
+          "speaker": "Elena",
+          "portrait": "elena_determined",
+          "side": "left",
+          "text": "A sanctuary worth defending is the strongest fortress on earth, Tomas."
+        }
+      ]
+    },
+    "pair_noemi_pietro": {
+      "id": "pair_noemi_pietro",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_neutral",
+          "side": "left",
+          "text": "Trimmed the foresail sheet two inches aft on your new sloop this morning, Pietro. Pointed five degrees closer into the sea breeze."
+        },
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_determined",
+          "side": "right",
+          "text": "Finally a pilot who reads a yardarm by feel instead of wrenching the tiller like an ox-cart! Did she ship any spray over the bow?"
+        },
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_determined",
+          "side": "left",
+          "text": "Dry as a hearth-loaf all the way past the outer channel buoys. Veren's heavy cutters couldn't touch her wake even with twelve oars."
+        },
+        {
+          "type": "say",
+          "speaker": "Pietro",
+          "portrait": "pietro_neutral",
+          "side": "right",
+          "text": "Good. When we push into Sluice Harbor, hang tight to the lee of the stone breakwater until Dario's sappers cut the iron link."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "The two of you make crossing an armed blockade sound like an afternoon regatta."
+        },
+        {
+          "type": "say",
+          "speaker": "Noemi",
+          "portrait": "noemi_determined",
+          "side": "left",
+          "text": "With a Pietro hull under my boots, Tomas, it nearly is."
+        }
+      ]
     }
   }
 }

@@ -209,6 +209,16 @@
               "next_scene": "clara_aldric_brief"
             },
             {
+              "label": "Read the sixty-year harbor charter with Elena",
+              "next_scene": "pair_clara_elena",
+              "require_recruited": "elena"
+            },
+            {
+              "label": "Compare coastal tide-charts with Captain Henrik",
+              "next_scene": "pair_clara_henrik",
+              "require_recruited": "henrik"
+            },
+            {
               "label": "Hold Tier 2 Keep Council",
               "next_scene": "keep_council_tier2",
               "min_tier": 2,
@@ -389,17 +399,38 @@
         },
         {
           "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_determined",
+          "side": "left",
+          "text": "Look up at the Twin Floodgates. Every grain barge and salt skiff on this coast passes beneath those two stone arches."
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_determined",
+          "side": "right",
+          "text": "Look how high Veren banked the river behind the upper doors. One hard frost with those sluices shut and our canals freeze dry."
+        },
+        {
+          "type": "say",
+          "speaker": "Bram",
+          "portrait": "bram_stern",
+          "side": "right",
+          "text": "Wait — look on the southern bastion steps. That's Captain Henrik standing bareheaded with his Veren cloak folded over his arm."
+        },
+        {
+          "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "The landing steps beneath the Twin Floodgates are open. Fishing boats from three harbors are holding the outer bay behind us."
+          "text": "Fishing boats from all three harbors are holding the outer channel behind us. Now Aldric has to look down and see the whole coast."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Good. Now Aldric can look out his gatehouse window and see the whole coast. Let's climb to the Citadel and bring Nadia home."
+          "text": "Henrik's partisan is grounded. Let's hear what happened inside the gatehouse before we face the bridge guard and bring Nadia home."
         },
         {
           "type": "set_objective",
@@ -460,6 +491,11 @@
               "next_scene": "banter_dario_craft"
             },
             {
+              "label": "Listen to Dario and Goran debate iron vs stone",
+              "next_scene": "pair_dario_goran",
+              "require_recruited": "goran"
+            },
+            {
               "label": "Keep the bellows moving, Dario",
               "action": "close"
             }
@@ -494,6 +530,16 @@
               "next_scene": "banter_maren_nadia"
             },
             {
+              "label": "Watch Maren and Rosa swap hearth secrets",
+              "next_scene": "pair_maren_rosa",
+              "require_recruited": "rosa"
+            },
+            {
+              "label": "Join Maren serving supper to Captain Henrik",
+              "next_scene": "pair_maren_henrik",
+              "require_recruited": "henrik"
+            },
+            {
               "label": "Just checking the kettle, Maren",
               "action": "close"
             }
@@ -522,6 +568,16 @@
             {
               "label": "Ask what he thinks of Nadia's choice",
               "next_scene": "banter_bram_nadia"
+            },
+            {
+              "label": "Listen to Bram and Pietro argue cedar vs oak",
+              "next_scene": "pair_bram_pietro",
+              "require_recruited": "pietro"
+            },
+            {
+              "label": "Share a warm mug with Bram and Henrik",
+              "next_scene": "pair_bram_henrik",
+              "require_recruited": "henrik"
             },
             {
               "label": "Talk about marching on the Citadel",
@@ -563,6 +619,11 @@
               "next_scene": "banter_lukas_citadel"
             },
             {
+              "label": "Inspect the abbey cistern culvert with Goran",
+              "next_scene": "pair_lukas_goran",
+              "require_recruited": "goran"
+            },
+            {
               "label": "Good work, Lukas",
               "action": "close"
             }
@@ -591,6 +652,11 @@
             {
               "label": "Ask why she stayed alone four winters",
               "next_scene": "banter_elena_winters"
+            },
+            {
+              "label": "Walk the south herb terrace with Tessa",
+              "next_scene": "pair_tessa_elena",
+              "require_recruited": "tessa"
             },
             {
               "label": "Leave her in peace",
@@ -623,6 +689,11 @@
               "next_scene": "banter_noemi_fog"
             },
             {
+              "label": "Compare Mire soundings with Ines",
+              "next_scene": "pair_ines_noemi",
+              "require_recruited": "ines"
+            },
+            {
               "label": "See you on the pier, Noemi",
               "action": "close"
             }
@@ -653,6 +724,16 @@
               "next_scene": "banter_pietro_bram"
             },
             {
+              "label": "Inspect Dario's bronze rudder-pintles",
+              "next_scene": "pair_pietro_dario",
+              "require_recruited": "dario"
+            },
+            {
+              "label": "Tune the sloop's lateen sail with Noemi",
+              "next_scene": "pair_noemi_pietro",
+              "require_recruited": "noemi"
+            },
+            {
               "label": "Keep caulking, Pietro",
               "action": "close"
             }
@@ -681,6 +762,11 @@
             {
               "label": "Ask how she and Maren split the kitchen",
               "next_scene": "banter_rosa_maren"
+            },
+            {
+              "label": "Hear Rosa challenge Farid's olive-oil prices",
+              "next_scene": "pair_rosa_farid",
+              "require_recruited": "farid"
             },
             {
               "label": "Smells good, Rosa",
@@ -735,6 +821,11 @@
             {
               "label": "Ask Farid about coastal trade routes",
               "next_scene": "banter_farid_trade"
+            },
+            {
+              "label": "Watch Farid haggle gear oil with Lukas",
+              "next_scene": "pair_farid_lukas",
+              "require_recruited": "lukas"
             },
             {
               "label": "Close ledger",
@@ -796,6 +887,10 @@
             {
               "label": "Ask how Sera's sling practice is going",
               "next_scene": "banter_tessa_sera"
+            },
+            {
+              "label": "Watch Tessa and Sera mix sage poultice",
+              "next_scene": "pair_sera_tessa"
             },
             {
               "label": "Stay safe, Tessa",
@@ -884,6 +979,11 @@
               "next_scene": "banter_goran_tide"
             },
             {
+              "label": "Inspect the tide-bell belfry with Elena",
+              "next_scene": "pair_goran_elena",
+              "require_recruited": "elena"
+            },
+            {
               "label": "Solid work, Goran",
               "action": "close"
             }
@@ -912,6 +1012,11 @@
             {
               "label": "Ask how she reads Veren signal flags",
               "next_scene": "banter_ines_signals"
+            },
+            {
+              "label": "Compare inland ridge notes with Matteo",
+              "next_scene": "pair_ines_matteo",
+              "require_recruited": "matteo"
             },
             {
               "label": "Keep sharp eyes, Ines",

@@ -73,8 +73,8 @@
   "exits": [
     {"id": "west_oakhaven", "label": "Return West to Oakhaven Pier", "pos": [135, 725], "radius": 84, "target_map": "oakhaven_pier", "target_spawn": "after_battle"},
     {"id": "south_bellwater", "label": "Cross Bridge to Bellwater Keep", "pos": [1335, 915], "radius": 88, "target_map": "bellwater_keep", "target_spawn": "from_road"},
-    {"id": "north_salt_pans", "label": "Take Aqueduct Path to Salt Pans of Mire", "pos": [700, 460], "radius": 82, "target_map": "salt_pans", "target_spawn": "from_road", "require_flag": "war_causeway_won"},
-    {"id": "east_highbridge", "label": "Continue East to Highbridge Market", "pos": [1895, 330], "radius": 92, "target_map": "highbridge_market", "target_spawn": "from_road", "require_all_flags": ["sluice_road_cleared", "war_causeway_won", "salt_pans_boss_won"]}
+    {"id": "north_salt_pans", "label": "Take Aqueduct Path to Salt Pans of Mire", "pos": [700, 460], "radius": 82, "target_map": "salt_pans", "target_spawn": "from_road", "require_flag": "war_causeway_won", "locked_text": "Veren's vanguard still holds the northern marsh causeway. Cross south to Bellwater Keep and break their push at Clara's war table first."},
+    {"id": "east_highbridge", "label": "Continue East to Highbridge Market", "pos": [1895, 330], "radius": 92, "target_map": "highbridge_market", "target_spawn": "from_road", "require_all_flags": ["sluice_road_cleared", "war_causeway_won", "salt_pans_boss_won"], "locked_text": "Highbridge's stone tollgate stays barred until we clear the road patrol, hold Bellwater Causeway, and open the Salt Pans floodgates."}
   ],
   "on_enter_cutscene": {
     "flag_not_set": "sluice_road_intro_seen",

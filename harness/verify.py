@@ -164,14 +164,12 @@ def check_map_geometry_and_sprites():
                 if not _is_walkable_pt(sx + dx, sy + dy, wb, polys, cols):
                     errors.append(f"{mp.name}: spawn '{sname}' ({sx+dx},{sy+dy}) blocked by walkmesh or 36x20 collider!")
                     break
-        # Grid BFS reachability (16px grid) from default spawn to all other spawns, exits, and NPCs!
-        def_sp = md.get("spawns", {}).get("default")
-        if def_sp:
-            step = 16
-            sx0, sy0 = int(round(def_sp[0] / step)) * step, int(round(def_sp[1] / step)) * step
-            # Snap start if rounding stepped slightly off
+        # Grid BFS reachability (16px grid) from EVERY spawn point to all exits and NPCs!
+        step = 16
+        for sname, sp_pt in md.get("spawns", {}).items():
+            sx0, sy0 = int(round(sp_pt[0] / step)) * step, int(round(sp_pt[1] / step)) * step
             if not _is_walkable_pt(sx0, sy0, wb, polys, cols):
-                sx0, sy0 = int(def_sp[0]), int(def_sp[1])
+                sx0, sy0 = int(sp_pt[0]), int(sp_pt[1])
             q = deque([(sx0, sy0)])
             seen = {(sx0, sy0)}
             while q:
@@ -185,12 +183,12 @@ def check_map_geometry_and_sprites():
                 ex_p = ex.get("pos", [0, 0])
                 rad = float(ex.get("radius", 68.0)) + 16.0
                 if not any((x - ex_p[0]) ** 2 + (y - ex_p[1]) ** 2 <= rad * rad for x, y in seen):
-                    errors.append(f"{mp.name}: exit '{ex.get('id')}' at {ex_p} unreachable from default spawn!")
+                    errors.append(f"{mp.name}: exit '{ex.get('id')}' at {ex_p} unreachable from spawn '{sname}'!")
             for npc in md.get("npcs", []):
                 np_p = npc.get("pos", [0, 0])
                 rad = 105.0 + 16.0
                 if not any((x - np_p[0]) ** 2 + (y - np_p[1]) ** 2 <= rad * rad for x, y in seen):
-                    errors.append(f"{mp.name}: NPC '{npc.get('id')}' at {np_p} unreachable from default spawn!")
+                    errors.append(f"{mp.name}: NPC '{npc.get('id')}' at {np_p} unreachable from spawn '{sname}'!")
 
     # 2. Verify ZERO trapped raw #FF00FF chroma-key blobs across all sprites & portraits!
     try:

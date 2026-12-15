@@ -12,9 +12,12 @@ Gate 2 Overhauled Act I Narrative Script for Bellwater.
 
 import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DLG_DIR = os.path.join(ROOT, "data", "dialogue")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from narrative_banter_extra import build_pair_vignettes
 
 
 def say(speaker, portrait, side, text):
@@ -132,6 +135,8 @@ def build_act1_road_and_keep():
                      "require_flag": "duel_henrik_won", "hide_if_flag": "war_sluice_harbor_won"},
                     {"label": "Review Keep Coalition Status", "next_scene": "clara_keep_status"},
                     {"label": "Discuss Margrave Aldric's inland supply crisis", "next_scene": "clara_aldric_brief"},
+                    {"label": "Read the sixty-year harbor charter with Elena", "next_scene": "pair_clara_elena", "require_recruited": "elena"},
+                    {"label": "Compare coastal tide-charts with Captain Henrik", "next_scene": "pair_clara_henrik", "require_recruited": "henrik"},
                     {"label": "Hold Tier 2 Keep Council", "next_scene": "keep_council_tier2", "min_tier": 2, "hide_if_flag": "tier2_council_seen"},
                     {"label": "Hold Tier 3 Free Coast Council", "next_scene": "keep_council_tier3", "min_tier": 3},
                     {"label": "Step back from the table", "action": "close"}
@@ -199,10 +204,16 @@ def build_act1_road_and_keep():
                 flag("citadel_intro_seen", True),
                 say("Bram", "bram_warm", "right",
                     "Hear that iron chain snap? Half the gulls in the bay jumped ten feet off the pilings."),
-                say("Clara", "clara_determined", "right",
-                    "The landing steps beneath the Twin Floodgates are open. Fishing boats from three harbors are holding the outer bay behind us."),
                 say("Tomas", "tomas_determined", "left",
-                    "Good. Now Aldric can look out his gatehouse window and see the whole coast. Let's climb to the Citadel and bring Nadia home."),
+                    "Look up at the Twin Floodgates. Every grain barge and salt skiff on this coast passes beneath those two stone arches."),
+                say("Sera", "sera_determined", "right",
+                    "Look how high Veren banked the river behind the upper doors. One hard frost with those sluices shut and our canals freeze dry."),
+                say("Bram", "bram_stern", "right",
+                    "Wait — look on the southern bastion steps. That's Captain Henrik standing bareheaded with his Veren cloak folded over his arm."),
+                say("Clara", "clara_determined", "right",
+                    "Fishing boats from all three harbors are holding the outer channel behind us. Now Aldric has to look down and see the whole coast."),
+                say("Tomas", "tomas_determined", "left",
+                    "Henrik's partisan is grounded. Let's hear what happened inside the gatehouse before we face the bridge guard and bring Nadia home."),
                 obj("Speak with Captain Henrik on the bastion, break the Citadel vanguard, and confront Nadia.")
             ]
         },
@@ -226,6 +237,7 @@ def build_act1_road_and_keep():
                     {"label": "Temper Roster Weapons (+4 ATK)", "action": "upgrade_weapons"},
                     {"label": "Ask why he walked away from Veren's silver", "next_scene": "banter_dario_chains"},
                     {"label": "Ask how he gets along with Pietro and Goran", "next_scene": "banter_dario_craft"},
+                    {"label": "Listen to Dario and Goran debate iron vs stone", "next_scene": "pair_dario_goran", "require_recruited": "goran"},
                     {"label": "Keep the bellows moving, Dario", "action": "close"}
                 ])
             ]
@@ -239,6 +251,8 @@ def build_act1_road_and_keep():
                     {"label": "Rest by the abbey fire (Restore Full HP & SP)", "action": "rest_inn"},
                     {"label": "Ask how Oakhaven is holding up", "next_scene": "banter_maren_oakhaven"},
                     {"label": "Ask about Nadia's childhood visits", "next_scene": "banter_maren_nadia"},
+                    {"label": "Watch Maren and Rosa swap hearth secrets", "next_scene": "pair_maren_rosa", "require_recruited": "rosa"},
+                    {"label": "Join Maren serving supper to Captain Henrik", "next_scene": "pair_maren_henrik", "require_recruited": "henrik"},
                     {"label": "Just checking the kettle, Maren", "action": "close"}
                 ])
             ]
@@ -251,6 +265,8 @@ def build_act1_road_and_keep():
                 choice("Talk with Bram:", [
                     {"label": "Ask about his old tugboat days", "next_scene": "banter_bram_tugboat"},
                     {"label": "Ask what he thinks of Nadia's choice", "next_scene": "banter_bram_nadia"},
+                    {"label": "Listen to Bram and Pietro argue cedar vs oak", "next_scene": "pair_bram_pietro", "require_recruited": "pietro"},
+                    {"label": "Share a warm mug with Bram and Henrik", "next_scene": "pair_bram_henrik", "require_recruited": "henrik"},
                     {"label": "Talk about marching on the Citadel", "next_scene": "citadel_eve_camp", "require_flag": "duel_henrik_won"},
                     {"label": "Remember Tomas's uncle at Oakhaven Lock", "next_scene": "oakhaven_dock_council"},
                     {"label": "See you on the pier, Bram", "action": "close"}
@@ -265,6 +281,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Lukas:", [
                     {"label": "Ask how the sixty-year canal charter worked", "next_scene": "banter_lukas_charter"},
                     {"label": "Ask about the Sluice Citadel's twin gates", "next_scene": "banter_lukas_citadel"},
+                    {"label": "Inspect the abbey cistern culvert with Goran", "next_scene": "pair_lukas_goran", "require_recruited": "goran"},
                     {"label": "Good work, Lukas", "action": "close"}
                 ])
             ]
@@ -277,6 +294,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Elena:", [
                     {"label": "Ask about the bronze Bellwater tide-bell", "next_scene": "banter_elena_bell"},
                     {"label": "Ask why she stayed alone four winters", "next_scene": "banter_elena_winters"},
+                    {"label": "Walk the south herb terrace with Tessa", "next_scene": "pair_tessa_elena", "require_recruited": "tessa"},
                     {"label": "Leave her in peace", "action": "close"}
                 ])
             ]
@@ -289,6 +307,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Noemi:", [
                     {"label": "Ask what the Veren toll slips revealed", "next_scene": "banter_noemi_books"},
                     {"label": "Ask about running grain through fog", "next_scene": "banter_noemi_fog"},
+                    {"label": "Compare Mire soundings with Ines", "next_scene": "pair_ines_noemi", "require_recruited": "ines"},
                     {"label": "See you on the pier, Noemi", "action": "close"}
                 ])
             ]
@@ -301,6 +320,8 @@ def build_act1_road_and_keep():
                 choice("Talk with Pietro:", [
                     {"label": "Ask how coastal boats beat Veren galleys", "next_scene": "banter_pietro_boats"},
                     {"label": "Ask about his old wager with Bram", "next_scene": "banter_pietro_bram"},
+                    {"label": "Inspect Dario's bronze rudder-pintles", "next_scene": "pair_pietro_dario", "require_recruited": "dario"},
+                    {"label": "Tune the sloop's lateen sail with Noemi", "next_scene": "pair_noemi_pietro", "require_recruited": "noemi"},
                     {"label": "Keep caulking, Pietro", "action": "close"}
                 ])
             ]
@@ -313,6 +334,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Rosa:", [
                     {"label": "Ask about the olive terraces above Highbridge", "next_scene": "banter_rosa_olives"},
                     {"label": "Ask how she and Maren split the kitchen", "next_scene": "banter_rosa_maren"},
+                    {"label": "Hear Rosa challenge Farid's olive-oil prices", "next_scene": "pair_rosa_farid", "require_recruited": "farid"},
                     {"label": "Smells good, Rosa", "action": "close"}
                 ])
             ]
@@ -328,6 +350,7 @@ def build_act1_road_and_keep():
                     {"label": "Buy Brine Tonic (45 Crowns — +24 SP)", "action": "buy_item", "item_id": "brine_tonic", "qty": 1, "return_scene": "keep_farid_stall"},
                     {"label": "Buy Harbor Salts (80 Crowns — Revive)", "action": "buy_item", "item_id": "smelling_salts", "qty": 1, "return_scene": "keep_farid_stall"},
                     {"label": "Ask Farid about coastal trade routes", "next_scene": "banter_farid_trade"},
+                    {"label": "Watch Farid haggle gear oil with Lukas", "next_scene": "pair_farid_lukas", "require_recruited": "lukas"},
                     {"label": "Close ledger", "action": "close"}
                 ])
             ]
@@ -351,6 +374,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Tessa:", [
                     {"label": "Ask about tending bruised dockhands in Highbridge", "next_scene": "banter_tessa_mail"},
                     {"label": "Ask how Sera's sling practice is going", "next_scene": "banter_tessa_sera"},
+                    {"label": "Watch Tessa and Sera mix sage poultice", "next_scene": "pair_sera_tessa"},
                     {"label": "Stay safe, Tessa", "action": "close"}
                 ])
             ]
@@ -380,6 +404,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Goran:", [
                     {"label": "Ask about the old limestone quarries", "next_scene": "banter_goran_stone"},
                     {"label": "Ask how the sea-wall held at high tide", "next_scene": "banter_goran_tide"},
+                    {"label": "Inspect the tide-bell belfry with Elena", "next_scene": "pair_goran_elena", "require_recruited": "elena"},
                     {"label": "Solid work, Goran", "action": "close"}
                 ])
             ]
@@ -392,6 +417,7 @@ def build_act1_road_and_keep():
                 choice("Talk with Ines:", [
                     {"label": "Ask about charting the Mire shoals", "next_scene": "banter_ines_marsh"},
                     {"label": "Ask how she reads Veren signal flags", "next_scene": "banter_ines_signals"},
+                    {"label": "Compare inland ridge notes with Matteo", "next_scene": "pair_ines_matteo", "require_recruited": "matteo"},
                     {"label": "Keep sharp eyes, Ines", "action": "close"}
                 ])
             ]
@@ -597,31 +623,15 @@ def build_act1_salt_and_highbridge():
 
 def build_act1_citadel_climax():
     scenes = {
-        "intro_sluice_citadel": {
-            "id": "intro_sluice_citadel",
-            "steps": [
-                sfx("bell_toll"),
-                say("Tomas", "tomas_determined", "left",
-                    "There are the Twin Floodgates. Every grain barge and salt skiff on this coast passes under those two stone arches."),
-                say("Sera", "sera_determined", "right",
-                    "Look how high Veren banked the river behind the upper doors. One frost with those sluices shut and our canals freeze dry."),
-                say("Bram", "bram_stern", "right",
-                    "Wait — look on the southern bastion steps. That's Captain Henrik standing bareheaded with his Veren cloak folded over his arm."),
-                say("Tomas", "tomas_neutral", "left",
-                    "His partisan's grounded. Let's hear what happened inside the gatehouse before we hit the bridge guard."),
-                flag("citadel_intro_seen", True),
-                obj("Speak with Captain Henrik on the bastion and clear the Citadel bridge vanguard.")
-            ]
-        },
         "event_citadel_vanguard": {
             "id": "event_citadel_vanguard",
             "steps": [
-                say("Citadel Bridge Guard", "veren_captain_stern", "right",
+                say("Citadel Bridge Guard", "veren_sergeant_neutral", "right",
                     "Halt! Margrave Aldric sealed the Twin Floodgate deck. Even Captain Henrik stepped down rather than defy his writ!"),
                 say("Tomas", "tomas_determined", "left",
                     "Then stand aside like he did — we're here to open the locks, not burn the gatehouse."),
-                say("Citadel Bridge Guard", "veren_captain_stern", "right",
-                    "Orders are orders! Knights, hold the bridge arch!"),
+                say("Citadel Bridge Guard", "veren_sergeant_neutral", "right",
+                    "Orders are orders! Halberds forward — hold the bridge arch!"),
                 {"type": "start_battle", "encounter_id": "citadel_gate_clash"}
             ]
         },
@@ -643,21 +653,49 @@ def build_act1_citadel_climax():
         "before_nadia_duel": {
             "id": "before_nadia_duel",
             "steps": [
+                say("Nadia", "nadia_troubled", "right",
+                    "Stop here, Tomas. Aldric is behind that upper arch with his wax seal still resting beside the charter."),
+                say("Tomas", "tomas_determined", "left",
+                    "He just rolled an iron siege ram at our own floodgate gears, Nadia. Even Henrik threw down his coat rather than enforce a winter lock-out."),
+                say("Nadia", "nadia_troubled", "right",
+                    "I know! I argued with him for an hour when I read that frost clause. His upland granaries are half empty — he's terrified of bread riots inland."),
+                say("Nadia", "nadia_determined", "right",
+                    "Two barges of coastal salt buy forty carts of valley wheat. If you storm that courtyard like conquerors, his lords burn the parchment and march three regiments in April."),
+                say("Tomas", "tomas_neutral", "left",
+                    "Look over the stone rail at the channel, Nadia. Fishing skiffs from Oakhaven, Mire, and Highbridge — not a single fire-arrow among them."),
+                choice("How do you answer Nadia before steel is drawn?", [
+                    {"label": "We don't surrender the canal keys to buy one winter's flour.", "next_scene": "nadia_parley_keys"},
+                    {"label": "Then walk beside all of us and write terms neither side can break.", "next_scene": "nadia_parley_equal"}
+                ])
+            ]
+        },
+        "nadia_parley_keys": {
+            "id": "nadia_parley_keys",
+            "steps": [
+                say("Tomas", "tomas_determined", "left",
+                    "If Oakhaven signs away the floodgate keys today, every bad harvest inland becomes our famine tomorrow. Neighbors trade — they don't kneel."),
+                say("Nadia", "nadia_troubled", "right",
+                    "Easy to say in October while the sea still yields mackerel. What happens when January gales shut the bay and Aldric remembers who broke his ram?"),
                 sfx("steel_draw"),
-                say("Nadia", "nadia_troubled", "right",
-                    "Stop here, Tomas. Aldric is behind that upper arch with his seal still on the desk."),
-                say("Tomas", "tomas_determined", "left",
-                    "He just aimed a siege ram at our own floodgate gears, Nadia. Even Henrik threw down his commission rather than enforce that winter closure."),
-                say("Nadia", "nadia_troubled", "right",
-                    "I know! I argued with him for an hour when I saw that clause. His upland granaries are half empty — he's terrified of bread riots inland."),
                 say("Nadia", "nadia_determined", "right",
-                    "If you storm that gatehouse like conquerors, his council burns the charter and marches three regiments in April. Can you really hold this coast in spring?"),
-                say("Tomas", "tomas_determined", "left",
-                    "Look down at the harbor, Nadia. Three towns' skiffs holding the channel — we didn't come to starve Veren. We came to trade as equals."),
-                say("Nadia", "nadia_determined", "right",
-                    "Big promises come cheap until steel bites. Show me your hands won't shake when winter hits, Tomas — draw your boat-hook."),
+                    "Big promises come cheap until steel bites. Show me your hands won't shake when winter hits, Tomas — raise your boat-hook."),
                 say("Tomas", "tomas_warm", "left",
                     "Just like when we were ten on the Oakhaven seawall. Whoever yields first listens to the other."),
+                {"type": "start_duel", "duel_id": "duel_nadia_walkway"}
+            ]
+        },
+        "nadia_parley_equal": {
+            "id": "nadia_parley_equal",
+            "steps": [
+                say("Tomas", "tomas_warm", "left",
+                    "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — eighteen crafts stand behind you."),
+                say("Nadia", "nadia_troubled", "right",
+                    "And if I step aside right now and let you face Aldric, can you really hold your nerve when he threatens three regiments in spring?"),
+                sfx("steel_draw"),
+                say("Nadia", "nadia_determined", "right",
+                    "Prove you aren't just the stubborn boy from the lock-house, Tomas. Cross steel with me on this span and show me you're ready."),
+                say("Tomas", "tomas_determined", "left",
+                    "Fair. No holding back — and when we finish, we walk through that upper arch together."),
                 {"type": "start_duel", "duel_id": "duel_nadia_walkway"}
             ]
         },
@@ -783,10 +821,21 @@ def build_companions_recruitment():
             "steps": [
                 say("Clara", "clara_neutral", "right",
                     "Bravery without tide-charts gets honest crews grounded on sandbars, Tomas. I spent six years sounding every channel along this cape."),
-                say("Tomas", "tomas_warm", "left",
-                    "There's a six-foot oak table inside the Abbey Hall covered in dust. Make it our war table, Clara."),
+                say("Clara", "clara_neutral", "right",
+                    "Tell me one thing before I unroll my soundings: when Veren blinks and asks for terms, are we raiding their barges or writing a charter?"),
+                choice("How do you answer Clara?", [
+                    {"label": "Writing a fair charter — every chart you draw keeps blood off the quays.", "next_scene": "recruit_clara_yes"},
+                    {"label": "We'll settle terms once the causeway stops burning.", "next_scene": "recruit_clara_yes"}
+                ])
+            ]
+        },
+        "recruit_clara_yes": {
+            "id": "recruit_clara_yes",
+            "steps": [
                 say("Clara", "clara_determined", "right",
-                    "Fair bargain. Bring me reports from every cove and I'll show you where Veren's blockade is thin."),
+                    "Good. Clear the dust off that six-foot oak table inside the Abbey Hall. Bring me reports from every cove and I'll map where Veren's blockade is thin."),
+                say("Tomas", "tomas_warm", "left",
+                    "The hall table is yours, Clara. Glad to have steady charts behind us."),
                 recruit("clara", True)
             ]
         },
@@ -799,8 +848,12 @@ def build_companions_recruitment():
                     "I loaded my anvil onto a mule before dawn instead. Still don't know if fighting Veren is smart — I only know I won't forge harbor shackles."),
                 say("Tomas", "tomas_determined", "left",
                     "Bellwater Keep has an old east courtyard hearth waiting for bellows. Fire it up for the free coast, Dario."),
+                say("Dario", "dario_neutral", "right",
+                    "Salt wind rusts bad iron overnight. Promise me dry oak charcoal and honest work — no ornamental lordly breastplates."),
+                say("Tomas", "tomas_warm", "left",
+                    "Just boat-hooks, adzes, lock-pins, and whatever keeps our neighbors standing."),
                 say("Dario", "dario_determined", "right",
-                    "Keep me in dry charcoal and I'll temper every blade your crew carries."),
+                    "Now you're talking a smith's language. I'll have the courtyard forge glowing before sundown."),
                 recruit("dario", True)
             ]
         },
@@ -809,10 +862,21 @@ def build_companions_recruitment():
             "steps": [
                 say("Goran", "goran_neutral", "right",
                     "Word reached the quarry that Bellwater's east sea-wall is losing mortar to the swell. Shame watching sixty-year limestone slide into the bay."),
-                say("Tomas", "tomas_warm", "left",
-                    "We need straight walls more than loud speeches, Goran. Come shore up the abbey steps."),
+                say("Goran", "goran_neutral", "right",
+                    "One question before I carry my mallets across that bridge: you want hasty mud-patch walls for a week, or dry-fitted blocks built to outlast winter?"),
+                choice("What do you tell Goran?", [
+                    {"label": "Build it to last sixty winters — Bellwater belongs to all three towns.", "next_scene": "recruit_goran_yes"},
+                    {"label": "Patch the breach first, then lay every course right.", "next_scene": "recruit_goran_yes"}
+                ])
+            ]
+        },
+        "recruit_goran_yes": {
+            "id": "recruit_goran_yes",
+            "steps": [
                 say("Goran", "goran_determined", "right",
-                    "Give me dry lime and a quiet corner of the parapet. Those stones will outlast three Margraves."),
+                    "Give me dry lime and a quiet corner of the east parapet. Those stones will outlast three Margraves."),
+                say("Tomas", "tomas_warm", "left",
+                    "Welcome to Bellwater, Goran. Watch the south stairs — two steps rock in high swell."),
                 recruit("goran", True)
             ]
         },
@@ -875,10 +939,21 @@ def build_companions_recruitment():
             "steps": [
                 say("Lukas", "lukas_neutral", "right",
                     "Those inland soldiers jammed oak wedges straight into the brass counterweights! One more spring tide and the whole brick culvert splits."),
-                say("Tomas", "tomas_warm", "left",
-                    "Sounds like you know these locks better than my uncle did. Come back to Bellwater Keep, Lukas — we'll need a real engineer at the Citadel."),
+                say("Lukas", "lukas_neutral", "right",
+                    "Wait — you're an Oakhaven lock-hand? Test question: when the upper sluice jams at flood tide, do you pry the gate or bleed the relief weir first?"),
+                choice("How do you answer Lukas?", [
+                    {"label": "Bleed the relief weir first — prying under pressure snaps the bronze gears.", "next_scene": "recruit_lukas_yes"},
+                    {"label": "Ease the brass counterweight pin while bleeding the side channel.", "next_scene": "recruit_lukas_yes"}
+                ])
+            ]
+        },
+        "recruit_lukas_yes": {
+            "id": "recruit_lukas_yes",
+            "steps": [
                 say("Lukas", "lukas_determined", "right",
-                    "Finally someone who listens before swinging a hammer. Hand me my spanner and let's undo their mess."),
+                    "Hah! Somebody along this coast actually listened to their uncle. Hand me my spanner and show me Bellwater's cistern — we'll need real engineering at the Citadel."),
+                say("Tomas", "tomas_warm", "left",
+                    "Glad to have you, Lukas. The abbey rain-cistern hasn't been greased in four winters."),
                 recruit("lukas", False)
             ]
         },
@@ -887,10 +962,12 @@ def build_companions_recruitment():
             "steps": [
                 say("Rosa", "rosa_neutral", "right",
                     "Ten crowns a hull just to ferry Highbridge wheat across our own bridge. My olive press sat idle all week while bakers scraped empty bins."),
+                say("Rosa", "rosa_neutral", "right",
+                    "Wait — you're the Oakhaven crew rallying Bellwater? Don't forget Highbridge isn't just piers. Half our families tend those hillside olive terraces."),
                 say("Tomas", "tomas_warm", "left",
-                    "We've opened a free quay at Bellwater Keep, Rosa. Help us feed the watch and we'll reopen every lock from Oakhaven to the Citadel."),
+                    "We're fighting for the orchards as much as the fishing boats, Rosa. Open locks mean your autumn olive oil moves free to Oakhaven and Mire too."),
                 say("Rosa", "rosa_determined", "right",
-                    "Fair enough. Let me grab my ash staff and starter dough — nobody fights straight on an empty stomach."),
+                    "Now that sounds like a coast worth feeding. Let me grab my ash staff and starter dough — nobody holds a pier straight on an empty belly."),
                 recruit("rosa", False)
             ]
         },
@@ -898,11 +975,22 @@ def build_companions_recruitment():
             "id": "recruit_farid",
             "steps": [
                 say("Farid", "farid_neutral", "right",
-                    "Monopolies ruin spice margins and put nervous spearmen on my bridge steps. Before I pack my stall for Bellwater, what's your harbor tariff?"),
-                say("Tomas", "tomas_warm", "left",
-                    "Zero Veren stamps, open public ledger, and two crowns a hull once the locks reopen."),
+                    "Monopolies ruin spice margins and put nervous spearmen on my bridge steps. Before I pack my stall for Bellwater, answer one merchant's question."),
+                say("Farid", "farid_neutral", "right",
+                    "When your shiny new coastal charter passes, what's the harbor tariff — free charity that lets the locks crumble, or a fair upkeep rate?"),
+                choice("What do you tell Farid?", [
+                    {"label": "Two crowns a hull in an open public ledger — zero Veren stamps.", "next_scene": "recruit_farid_yes"},
+                    {"label": "Two crowns for lock upkeep, audited by all three harbors together.", "next_scene": "recruit_farid_yes"}
+                ])
+            ]
+        },
+        "recruit_farid_yes": {
+            "id": "recruit_farid_yes",
+            "steps": [
                 say("Farid", "farid_determined", "right",
-                    "Now that's a figure a merchant can live with. My cutlass and my supply crates will be in your courtyard by dusk."),
+                    "Now that is a figure a businessman can trust. My cutlass, my scales, and four crates of dry bandages will be in your courtyard by dusk."),
+                say("Tomas", "tomas_warm", "left",
+                    "Clear a spot beside Rosa's bread table, Farid — Maren will expect fresh pepper by supper."),
                 recruit("farid", False)
             ]
         },
@@ -1245,6 +1333,7 @@ def build_keep_hearth_banter():
             ]
         }
     }
+    scenes.update(build_pair_vignettes())
     return {"scenes": scenes}
 
 
@@ -1323,6 +1412,16 @@ def build_coastal_townsfolk_and_chronicles():
             "steps": [
                 say("Captain Henrik", "henrik_neutral", "right",
                     "Twenty-two years in Veren's coat, and I never pictured taking supper in a coastal abbey beside the lad who broke my padlock."),
+                choice("Talk with Captain Henrik:", [
+                    {"label": "Ask about Maren's rosemary broth and the old watch", "next_scene": "henrik_keep_watch_talk"},
+                    {"label": "Join Henrik and Matteo talking about Veren's badge", "next_scene": "pair_henrik_matteo", "require_recruited": "matteo"},
+                    {"label": "Rest easy, Captain", "action": "close"}
+                ])
+            ]
+        },
+        "henrik_keep_watch_talk": {
+            "id": "henrik_keep_watch_talk",
+            "steps": [
                 say("Tomas", "tomas_warm", "left",
                     "Maren saved you the corner bowl with extra rosemary crust. She still remembers you paying silver for your levies' bread."),
                 say("Captain Henrik", "henrik_neutral", "right",

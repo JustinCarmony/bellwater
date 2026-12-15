@@ -101,7 +101,8 @@
       "radius": 92,
       "target_map": "sluice_road",
       "target_spawn": "from_oakhaven",
-      "require_flag": "oakhaven_skirmish_won"
+      "require_flag": "oakhaven_skirmish_won",
+      "locked_text": "Veren's toll-guard still holds the harbor lock. We have to settle things at the gate before heading up the road."
     }
   ],
   "on_enter_cutscene": {

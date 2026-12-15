@@ -23,6 +23,17 @@ const EPILOGUES := {
 	"henrik": "Resigned his Margrave commission to lead the joint harbor watch — at two crowns a hull, no more."
 }
 
+const EPILOGUES_JOINT_WATCH := {
+	"nadia": "Co-chairs the Joint Watch tribunal at Highbridge, reading every two-crown toll entry aloud before both councils.",
+	"henrik": "Trains Veren and Oakhaven lock-wardens side by side under the Joint Watch Clause — two crowns a hull, audited in public.",
+	"clara": "Publishes the open tide-and-toll ledger each quarter so no upriver taxman can alter a single line unseen.",
+	"farid": "Sits beside the Veren auditors at Highbridge Pier, catching every penny they try to round against coastal fishermen.",
+	"bram": "Steers the first wheat-and-salt tow through the audited locks, waving cheerfully at every clerk on the catwalk.",
+	"elena": "Keeps the duplicate coastal seal inside Bellwater Abbey so both councils share one unbroken record.",
+	"lukas": "Built twin brass tally-wheels at the Citadel sluices that stamp every barge weight in plain sight of the docks.",
+	"rosa": "Expanded Highbridge's quay granary under the open ledger, turning the bridge market back into a feast every Friday."
+}
+
 var _epilogue_box: HBoxContainer
 var _page_lbl: Label
 var _btn_prev: Button
@@ -69,7 +80,8 @@ func _ready() -> void:
 	margin.add_child(panel)
 
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 16)
 	panel.add_child(vb)
 
 	var kicker := Label.new()
@@ -230,7 +242,11 @@ func _refresh_epilogues() -> void:
 		cvb.add_child(rl)
 
 		var el := Label.new()
-		el.text = str(EPILOGUES.get(cid, "Returned to the Brine Coast under open harbor bells."))
+		var policy := str(GameState.flags.get("compact_policy", "salt_convoy"))
+		var ep_text := str(EPILOGUES.get(cid, "Returned to the Brine Coast under open harbor bells."))
+		if policy == "joint_watch" and EPILOGUES_JOINT_WATCH.has(cid):
+			ep_text = str(EPILOGUES_JOINT_WATCH[cid])
+		el.text = ep_text
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ThemeHelper.style_label(el, 15, ThemeHelper.INK_DARK, "body")
 		cvb.add_child(el)

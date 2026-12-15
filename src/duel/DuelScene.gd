@@ -21,6 +21,8 @@ var _rival_hp: int = 135
 var _rival_max_hp: int = 135
 var _round_idx: int = 0
 var _last_tell_idx: int = -1
+var _last_intents: Array[String] = []
+var _phase2_triggered: bool = false
 var _current_intent: String = "strike"  # strike | guard | break
 var _awaiting_choice: bool = false
 var _finished: bool = false
@@ -371,21 +373,52 @@ func _refresh_bars() -> void:
 
 func _prepare_round() -> void:
 	var tells: Array = duel_data.get("tells", [])
+	var phase2_tells: Array = duel_data.get("phase2_tells", [])
 	if tells.is_empty():
 		return
-	var idx := 0
+	var in_phase2 := _rival_hp <= int(ceil(float(_rival_max_hp) * 0.55)) and not phase2_tells.is_empty()
+	var attempt_flag := "%s_attempted" % duel_id
+	var is_rematch := GameState.has_flag(attempt_flag)
+
+	var tell: Dictionary = {}
 	if _round_idx == 0:
-		idx = 0
+		if is_rematch and duel_data.has("rematch_tell"):
+			tell = duel_data["rematch_tell"]
+			_last_tell_idx = -1
+		else:
+			tell = tells[0]
+			_last_tell_idx = 0
+	elif in_phase2 and not _phase2_triggered:
+		_phase2_triggered = true
+		_clash_banner.text = str(duel_data.get("phase2_banner", "The tempo sharpens!"))
+		AudioManager.play_sfx("steel_draw")
+		tell = phase2_tells[0]
+		_last_tell_idx = 100
 	else:
-		# Non-predictable randomized selection without repeating the previous line back-to-back!
-		var pool: Array[int] = []
-		for i in range(tells.size()):
-			if i != _last_tell_idx:
-				pool.append(i)
-		idx = pool[randi() % pool.size()] if not pool.is_empty() else 0
-	_last_tell_idx = idx
-	var tell: Dictionary = tells[idx]
+		# Combine Phase 1 + Phase 2 tells once momentum shifts; never repeat same line or 3 identical intents in a row!
+		var active_pool: Array = tells.duplicate()
+		if in_phase2:
+			active_pool.append_array(phase2_tells)
+		var candidates: Array[int] = []
+		var forbid_intent := ""
+		if _last_intents.size() >= 2 and _last_intents[_last_intents.size() - 1] == _last_intents[_last_intents.size() - 2]:
+			forbid_intent = _last_intents[_last_intents.size() - 1]
+		for i in range(active_pool.size()):
+			if i == _last_tell_idx:
+				continue
+			if forbid_intent != "" and str(active_pool[i].get("intent", "")) == forbid_intent:
+				continue
+			candidates.append(i)
+		if candidates.is_empty():
+			for i in range(active_pool.size()):
+				if i != _last_tell_idx:
+					candidates.append(i)
+		var pick := candidates[randi() % candidates.size()] if not candidates.is_empty() else 0
+		_last_tell_idx = pick
+		tell = active_pool[pick]
+
 	_current_intent = str(tell.get("intent", "strike"))
+	_last_intents.append(_current_intent)
 	var expr := str(tell.get("expr", "neutral"))
 	var pref := str(duel_data.get("rival_portrait_prefix", "res://assets/art/portraits/%s" % "henrik"))
 	_tell_portrait.texture = ThemeHelper.load_tex("%s_%s.png" % [pref, expr])
@@ -518,6 +551,7 @@ func _on_finish_duel() -> void:
 
 func _on_retreat_duel() -> void:
 	AudioManager.play_sfx("ui_cancel")
+	GameState.set_flag("%s_attempted" % duel_id, true)
 	var ret_map := str(duel_data.get("return_map", SceneRouter.return_map_id))
 	SceneRouter.go_to_overworld(ret_map, "default")
 

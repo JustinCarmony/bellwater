@@ -45,6 +45,14 @@ func _run_all() -> void:
 		{"name": "15_sluice_citadel_720p", "vp": Vector2i(1280, 720), "kind": "citadel"},
 		{"name": "16_ending_compact_720p", "vp": Vector2i(1280, 720), "kind": "ending"},
 		{"name": "16_ending_compact_16x10", "vp": Vector2i(1280, 800), "kind": "ending"},
+		{"name": "01_title_1080p", "vp": Vector2i(1920, 1080), "kind": "title"},
+		{"name": "02_oakhaven_pier_1080p", "vp": Vector2i(1920, 1080), "kind": "pier"},
+		{"name": "07b_pause_6hero_1080p", "vp": Vector2i(1920, 1080), "kind": "pause_6hero"},
+		{"name": "08_bellwater_keep_tier3_1080p", "vp": Vector2i(1920, 1080), "kind": "keep_tier3"},
+		{"name": "11_boss_matriarch_6hero_1080p", "vp": Vector2i(1920, 1080), "kind": "boss_matriarch"},
+		{"name": "12_duel_nadia_1080p", "vp": Vector2i(1920, 1080), "kind": "duel_nadia"},
+		{"name": "13_warroom_table_1080p", "vp": Vector2i(1920, 1080), "kind": "warroom"},
+		{"name": "16_ending_compact_1080p", "vp": Vector2i(1920, 1080), "kind": "ending"},
 	]
 
 	for s in shots:
@@ -56,6 +64,8 @@ func _run_all() -> void:
 
 func _capture_shot(spec: Dictionary) -> void:
 	var vp: Vector2i = spec["vp"]
+	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	get_tree().root.content_scale_size = vp
 	get_tree().root.size = vp
 	GameState.new_game()
 	var kind := str(spec["kind"])

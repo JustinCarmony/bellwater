@@ -47,12 +47,25 @@ def main():
                 issues.append(f"Duplicate dialogue scene id: {sid}")
             dialogues[sid] = sc
 
+    # Collect flags set before entering a map via war battle post_dialogue
+    war_arrival_flags = {}
+    for wb in wars.values():
+        rmap = wb.get("return_map", "")
+        pd = wb.get("post_dialogue", "")
+        if rmap and pd in dialogues:
+            sflags = {st.get("flag", "") for st in dialogues[pd].get("steps", []) if st.get("type") == "set_flag"}
+            war_arrival_flags.setdefault(rmap, set()).update(sflags)
+
     # Collect entry-point dialogue scenes
     roots = set()
     for mid, md in maps.items():
         oec = md.get("on_enter_cutscene", {})
         if oec.get("dialogue_id"):
-            roots.add(oec["dialogue_id"])
+            fns = oec.get("flag_not_set", "")
+            if fns and fns in war_arrival_flags.get(mid, set()):
+                issues.append(f"Map {mid} on_enter_cutscene '{oec['dialogue_id']}' is shadowed by flag '{fns}' set on arrival")
+            else:
+                roots.add(oec["dialogue_id"])
         for npc in md.get("npcs", []):
             if npc.get("dialogue_id"):
                 roots.add(npc["dialogue_id"])

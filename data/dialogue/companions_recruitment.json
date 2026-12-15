@@ -107,17 +107,43 @@
         },
         {
           "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_warm",
-          "side": "left",
-          "text": "There's a six-foot oak table inside the Abbey Hall covered in dust. Make it our war table, Clara."
+          "speaker": "Clara",
+          "portrait": "clara_neutral",
+          "side": "right",
+          "text": "Tell me one thing before I unroll my soundings: when Veren blinks and asks for terms, are we raiding their barges or writing a charter?"
         },
+        {
+          "type": "choice",
+          "prompt": "How do you answer Clara?",
+          "options": [
+            {
+              "label": "Writing a fair charter — every chart you draw keeps blood off the quays.",
+              "next_scene": "recruit_clara_yes"
+            },
+            {
+              "label": "We'll settle terms once the causeway stops burning.",
+              "next_scene": "recruit_clara_yes"
+            }
+          ]
+        }
+      ]
+    },
+    "recruit_clara_yes": {
+      "id": "recruit_clara_yes",
+      "steps": [
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Fair bargain. Bring me reports from every cove and I'll show you where Veren's blockade is thin."
+          "text": "Good. Clear the dust off that six-foot oak table inside the Abbey Hall. Bring me reports from every cove and I'll map where Veren's blockade is thin."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "The hall table is yours, Clara. Glad to have steady charts behind us."
         },
         {
           "type": "recruit",
@@ -153,9 +179,23 @@
         {
           "type": "say",
           "speaker": "Dario",
+          "portrait": "dario_neutral",
+          "side": "right",
+          "text": "Salt wind rusts bad iron overnight. Promise me dry oak charcoal and honest work — no ornamental lordly breastplates."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Just boat-hooks, adzes, lock-pins, and whatever keeps our neighbors standing."
+        },
+        {
+          "type": "say",
+          "speaker": "Dario",
           "portrait": "dario_determined",
           "side": "right",
-          "text": "Keep me in dry charcoal and I'll temper every blade your crew carries."
+          "text": "Now you're talking a smith's language. I'll have the courtyard forge glowing before sundown."
         },
         {
           "type": "recruit",
@@ -176,17 +216,43 @@
         },
         {
           "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_warm",
-          "side": "left",
-          "text": "We need straight walls more than loud speeches, Goran. Come shore up the abbey steps."
+          "speaker": "Goran",
+          "portrait": "goran_neutral",
+          "side": "right",
+          "text": "One question before I carry my mallets across that bridge: you want hasty mud-patch walls for a week, or dry-fitted blocks built to outlast winter?"
         },
+        {
+          "type": "choice",
+          "prompt": "What do you tell Goran?",
+          "options": [
+            {
+              "label": "Build it to last sixty winters — Bellwater belongs to all three towns.",
+              "next_scene": "recruit_goran_yes"
+            },
+            {
+              "label": "Patch the breach first, then lay every course right.",
+              "next_scene": "recruit_goran_yes"
+            }
+          ]
+        }
+      ]
+    },
+    "recruit_goran_yes": {
+      "id": "recruit_goran_yes",
+      "steps": [
         {
           "type": "say",
           "speaker": "Goran",
           "portrait": "goran_determined",
           "side": "right",
-          "text": "Give me dry lime and a quiet corner of the parapet. Those stones will outlast three Margraves."
+          "text": "Give me dry lime and a quiet corner of the east parapet. Those stones will outlast three Margraves."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Welcome to Bellwater, Goran. Watch the south stairs — two steps rock in high swell."
         },
         {
           "type": "recruit",
@@ -341,17 +407,43 @@
         },
         {
           "type": "say",
-          "speaker": "Tomas",
-          "portrait": "tomas_warm",
-          "side": "left",
-          "text": "Sounds like you know these locks better than my uncle did. Come back to Bellwater Keep, Lukas — we'll need a real engineer at the Citadel."
+          "speaker": "Lukas",
+          "portrait": "lukas_neutral",
+          "side": "right",
+          "text": "Wait — you're an Oakhaven lock-hand? Test question: when the upper sluice jams at flood tide, do you pry the gate or bleed the relief weir first?"
         },
+        {
+          "type": "choice",
+          "prompt": "How do you answer Lukas?",
+          "options": [
+            {
+              "label": "Bleed the relief weir first — prying under pressure snaps the bronze gears.",
+              "next_scene": "recruit_lukas_yes"
+            },
+            {
+              "label": "Ease the brass counterweight pin while bleeding the side channel.",
+              "next_scene": "recruit_lukas_yes"
+            }
+          ]
+        }
+      ]
+    },
+    "recruit_lukas_yes": {
+      "id": "recruit_lukas_yes",
+      "steps": [
         {
           "type": "say",
           "speaker": "Lukas",
           "portrait": "lukas_determined",
           "side": "right",
-          "text": "Finally someone who listens before swinging a hammer. Hand me my spanner and let's undo their mess."
+          "text": "Hah! Somebody along this coast actually listened to their uncle. Hand me my spanner and show me Bellwater's cistern — we'll need real engineering at the Citadel."
+        },
+        {
+          "type": "say",
+          "speaker": "Tomas",
+          "portrait": "tomas_warm",
+          "side": "left",
+          "text": "Glad to have you, Lukas. The abbey rain-cistern hasn't been greased in four winters."
         },
         {
           "type": "recruit",
@@ -372,17 +464,24 @@
         },
         {
           "type": "say",
+          "speaker": "Rosa",
+          "portrait": "rosa_neutral",
+          "side": "right",
+          "text": "Wait — you're the Oakhaven crew rallying Bellwater? Don't forget Highbridge isn't just piers. Half our families tend those hillside olive terraces."
+        },
+        {
+          "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "We've opened a free quay at Bellwater Keep, Rosa. Help us feed the watch and we'll reopen every lock from Oakhaven to the Citadel."
+          "text": "We're fighting for the orchards as much as the fishing boats, Rosa. Open locks mean your autumn olive oil moves free to Oakhaven and Mire too."
         },
         {
           "type": "say",
           "speaker": "Rosa",
           "portrait": "rosa_determined",
           "side": "right",
-          "text": "Fair enough. Let me grab my ash staff and starter dough — nobody fights straight on an empty stomach."
+          "text": "Now that sounds like a coast worth feeding. Let me grab my ash staff and starter dough — nobody holds a pier straight on an empty belly."
         },
         {
           "type": "recruit",
@@ -399,21 +498,47 @@
           "speaker": "Farid",
           "portrait": "farid_neutral",
           "side": "right",
-          "text": "Monopolies ruin spice margins and put nervous spearmen on my bridge steps. Before I pack my stall for Bellwater, what's your harbor tariff?"
+          "text": "Monopolies ruin spice margins and put nervous spearmen on my bridge steps. Before I pack my stall for Bellwater, answer one merchant's question."
+        },
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_neutral",
+          "side": "right",
+          "text": "When your shiny new coastal charter passes, what's the harbor tariff — free charity that lets the locks crumble, or a fair upkeep rate?"
+        },
+        {
+          "type": "choice",
+          "prompt": "What do you tell Farid?",
+          "options": [
+            {
+              "label": "Two crowns a hull in an open public ledger — zero Veren stamps.",
+              "next_scene": "recruit_farid_yes"
+            },
+            {
+              "label": "Two crowns for lock upkeep, audited by all three harbors together.",
+              "next_scene": "recruit_farid_yes"
+            }
+          ]
+        }
+      ]
+    },
+    "recruit_farid_yes": {
+      "id": "recruit_farid_yes",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Farid",
+          "portrait": "farid_determined",
+          "side": "right",
+          "text": "Now that is a figure a businessman can trust. My cutlass, my scales, and four crates of dry bandages will be in your courtyard by dusk."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Zero Veren stamps, open public ledger, and two crowns a hull once the locks reopen."
-        },
-        {
-          "type": "say",
-          "speaker": "Farid",
-          "portrait": "farid_determined",
-          "side": "right",
-          "text": "Now that's a figure a merchant can live with. My cutlass and my supply crates will be in your courtyard by dusk."
+          "text": "Clear a spot beside Rosa's bread table, Farid — Maren will expect fresh pepper by supper."
         },
         {
           "type": "recruit",

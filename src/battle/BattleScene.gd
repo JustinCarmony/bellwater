@@ -583,21 +583,21 @@ func _spawn_combatants() -> void:
 
 
 func _layout_arena() -> void:
-	## Generously spaced, zero-overlap formation supporting up to 6 heroes in EITHER row!
+	## Mathematically verified zero-overlap formation supporting up to 6 heroes in EITHER row!
 	var vp := get_viewport_rect().size
 	if vp.x < 100.0:
 		vp = Vector2(1280, 720)
-	var quay_top := vp.y * 0.56
-	var quay_bot := vp.y - 232.0  # Leaves crisp clearance above bottom cedar tray + plaques
+	var quay_top := vp.y * 0.545
+	var quay_bot := vp.y - 208.0  # 120px sunlit flagstone lane cleanly above bottom cedar tray
 
-	# Clear spatial Front vs Back row lanes on open sunlit flagstones (crisp 6-hero silhouette separation!)
+	# Crisp, mathematically separated Front vs Back row lanes squarely on dry flagstones (ZERO overlap for 4F/2B, 3F/3B, 6F/0B, 0F/6B!)
 	var front_slots := [
-		Vector2(0.48, 0.14), Vector2(0.61, 0.42), Vector2(0.51, 0.86),
-		Vector2(0.66, 0.18), Vector2(0.59, 0.72), Vector2(0.67, 0.90)
+		Vector2(0.47, 0.06), Vector2(0.59, 0.42), Vector2(0.53, 0.94),
+		Vector2(0.66, 0.94), Vector2(0.67, 0.06), Vector2(0.74, 0.48)
 	]
 	var back_slots := [
-		Vector2(0.77, 0.24), Vector2(0.84, 0.56), Vector2(0.78, 0.88),
-		Vector2(0.87, 0.28), Vector2(0.88, 0.64), Vector2(0.86, 0.90)
+		Vector2(0.78, 0.10), Vector2(0.89, 0.48), Vector2(0.80, 0.94),
+		Vector2(0.91, 0.94), Vector2(0.88, 0.06), Vector2(0.74, 0.56)
 	]
 	var f_i := 0
 	var b_i := 0
@@ -626,6 +626,20 @@ func _layout_arena() -> void:
 		(e["node"] as Node2D).position = pos
 
 	_update_field_markers()
+
+
+func get_hero_layout_overlap_count(box_w: float = 68.0, box_h: float = 100.0) -> int:
+	## Automated bounding-box overlap check across all fielded heroes.
+	var overlaps := 0
+	for i in range(_heroes.size()):
+		var p1: Vector2 = _heroes[i]["home_pos"]
+		var r1 := Rect2(p1.x - box_w * 0.5, p1.y - box_h, box_w, box_h)
+		for j in range(i + 1, _heroes.size()):
+			var p2: Vector2 = _heroes[j]["home_pos"]
+			var r2 := Rect2(p2.x - box_w * 0.5, p2.y - box_h, box_w, box_h)
+			if r1.intersects(r2):
+				overlaps += 1
+	return overlaps
 
 
 func _update_field_markers() -> void:

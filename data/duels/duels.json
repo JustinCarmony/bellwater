@@ -10,11 +10,17 @@
       "rival_sprite": "res://assets/art/sprites/henrik_battle.png",
       "rival_portrait_prefix": "res://assets/art/portraits/henrik",
       "player_hp": 120,
-      "rival_hp": 135,
+      "rival_hp": 140,
       "victory_flag": "duel_henrik_won",
       "return_map": "highbridge_market",
       "post_dialogue": "after_duel_henrik",
       "victory_summary": "Henrik lowered his partisan with a sharp nod. He saw discipline in Tomas — not a harbor rabble.",
+      "phase2_banner": "Henrik plants his heel — a veteran's pace!",
+      "rematch_tell": {
+        "intent": "guard",
+        "expr": "neutral",
+        "line": "You came back to the bridge, boy. Good. My iron is braced — prove you learned how to crack a shield wall."
+      },
       "tells": [
         {"intent": "strike", "expr": "stern", "line": "Keep your boots under you, apprentice — I'm driving straight through your center!"},
         {"intent": "guard", "expr": "neutral", "line": "I'm bracing my shaft across the stone. Let's see if you know how to shatter a soldier's guard."},
@@ -22,6 +28,11 @@
         {"intent": "strike", "expr": "stern", "line": "Too slow on the recovery — here comes the pike, straight ahead!"},
         {"intent": "guard", "expr": "neutral", "line": "Steady hands, boy. My iron is braced — come break through if you mean what you say."},
         {"intent": "break", "expr": "stern", "line": "Don't bother parrying — I'm putting my whole shoulder into this swing!"}
+      ],
+      "phase2_tells": [
+        {"intent": "break", "expr": "stern", "line": "You earned a real soldier's blow — my whole weight comes down on that oak shaft!"},
+        {"intent": "strike", "expr": "determined", "line": "Watch the tip, boy — quick thrust straight for your ribs!"},
+        {"intent": "guard", "expr": "neutral", "line": "Breathing hard? I can hold this archway all afternoon — come move me."}
       ]
     },
     "duel_nadia_walkway": {
@@ -34,11 +45,17 @@
       "rival_sprite": "res://assets/art/sprites/nadia_battle.png",
       "rival_portrait_prefix": "res://assets/art/portraits/nadia",
       "player_hp": 135,
-      "rival_hp": 150,
+      "rival_hp": 155,
       "victory_flag": "duel_nadia_won",
       "return_map": "sluice_citadel",
       "post_dialogue": "after_duel_nadia",
       "victory_summary": "Nadia's sabre tipped down as the bronze harbor bell rang across the dusk water. Neither of them wanted the other broken.",
+      "phase2_banner": "Nadia shifts her grip — no holding back now!",
+      "rematch_tell": {
+        "intent": "strike",
+        "expr": "determined",
+        "line": "You didn't run far, Tomas. Raise your hook — I'm coming straight down the center!"
+      },
       "tells": [
         {"intent": "guard", "expr": "troubled", "line": "I won't swing first, Tomas. My blade is up — prove you can break through my guard."},
         {"intent": "strike", "expr": "determined", "line": "Then stop talking and parry my steel! I'm coming straight in!"},
@@ -46,6 +63,11 @@
         {"intent": "guard", "expr": "troubled", "line": "I'm holding my ground on these stones, Tomas. Shatter my stance if you still think we can stand alone."},
         {"intent": "strike", "expr": "determined", "line": "No more hesitation — here comes my blade straight down the bridge!"},
         {"intent": "break", "expr": "determined", "line": "Drop your guard, Tomas! I'm throwing every ounce of weight into this cleave!"}
+      ],
+      "phase2_tells": [
+        {"intent": "break", "expr": "determined", "line": "Stop blocking and answer me — I'm tearing that boat-hook wide open!"},
+        {"intent": "guard", "expr": "troubled", "line": "My heels are set against the parapet. Push me back if Bellwater truly has a way through."},
+        {"intent": "strike", "expr": "determined", "line": "Quick footwork, just like Oakhaven — catch this straight lunge if you can!"}
       ]
     }
   }
