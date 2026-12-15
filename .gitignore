@@ -1,0 +1,11 @@
+.godot/
+*.import
+export_builds/
+screenshots/
+tools/audio/midi2wav
+tools/audio/*.wav
+tools/audio/*.mid
+__pycache__/
+*.pyc
+.DS_Store
+harness/clock_state.json

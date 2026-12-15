@@ -1,0 +1,141 @@
+{
+  "seals": {
+    "tide_surge": {
+      "id": "tide_surge",
+      "name": "Tide-Surge Seal",
+      "element": "tide",
+      "description": "Channels canal current into a sweeping coastal strike.",
+      "skills": [
+        {
+          "id": "ebb_lash",
+          "name": "Ebb Lash",
+          "sp_cost": 8,
+          "target": "single_enemy",
+          "power": 1.65,
+          "kind": "magic_damage",
+          "vfx": "water",
+          "desc": "Whips pressurized harbor current into one foe."
+        },
+        {
+          "id": "bellwater_swell",
+          "name": "Harbor Swell",
+          "sp_cost": 16,
+          "target": "all_enemies",
+          "power": 1.25,
+          "kind": "magic_damage",
+          "vfx": "water",
+          "desc": "Sends a foaming tidal wave across every enemy."
+        }
+      ]
+    },
+    "salt_ward": {
+      "id": "salt_ward",
+      "name": "Salt-Ward Seal",
+      "element": "wind",
+      "description": "Wards allies with bracing sea-wind and keen ripostes.",
+      "skills": [
+        {
+          "id": "gale_cut",
+          "name": "Gale Cut",
+          "sp_cost": 8,
+          "target": "single_enemy",
+          "power": 1.55,
+          "kind": "magic_damage",
+          "vfx": "wind",
+          "desc": "Slices a foe with a compressed salt-gale."
+        },
+        {
+          "id": "brine_aegis",
+          "name": "Brine Aegis",
+          "sp_cost": 12,
+          "target": "all_allies",
+          "power": 0.3,
+          "kind": "buff_def",
+          "vfx": "ward",
+          "desc": "Raises defense across the entire party for 3 turns."
+        }
+      ]
+    },
+    "keel_brace": {
+      "id": "keel_brace",
+      "name": "Keel-Brace Seal",
+      "element": "stone",
+      "description": "Anchors a fighter like oak timber against the tide.",
+      "skills": [
+        {
+          "id": "anchor_slam",
+          "name": "Anchor Slam",
+          "sp_cost": 9,
+          "target": "single_enemy",
+          "power": 1.8,
+          "kind": "phys_skill",
+          "vfx": "heavy",
+          "desc": "Crushing downward blow that breaks enemy stance."
+        }
+      ]
+    },
+    "hearth_balm": {
+      "id": "hearth_balm",
+      "name": "Hearth-Balm Seal",
+      "element": "hearth",
+      "description": "Warms bruised bones with apothecary herbs and amber light.",
+      "skills": [
+        {
+          "id": "rosemary_mend",
+          "name": "Rosemary Mend",
+          "sp_cost": 8,
+          "target": "single_ally",
+          "power": 58,
+          "kind": "heal",
+          "vfx": "heal",
+          "desc": "Restores warm vitality to one wounded companion."
+        },
+        {
+          "id": "lantern_warmth",
+          "name": "Lantern Warmth",
+          "sp_cost": 16,
+          "target": "all_allies",
+          "power": 40,
+          "kind": "heal",
+          "vfx": "heal",
+          "desc": "Mends every companion on the field."
+        }
+      ]
+    }
+  },
+  "pair_arts": {
+    "harbor_hook_and_sling": {
+      "id": "harbor_hook_and_sling",
+      "name": "Hook & Sling",
+      "partners": ["tomas", "sera"],
+      "sp_cost": 10,
+      "target": "single_enemy",
+      "power": 2.35,
+      "vfx": "pair_water",
+      "callout": "Low hook, high stone!",
+      "desc": "Tomas snags the foe's footing with his boat-hook while Sera cracks a river stone dead-center."
+    },
+    "breakwater_line": {
+      "id": "breakwater_line",
+      "name": "Breakwater Line",
+      "partners": ["tomas", "bram"],
+      "sp_cost": 12,
+      "target": "all_enemies",
+      "power": 1.75,
+      "vfx": "pair_heavy",
+      "callout": "Hold the pier together!",
+      "desc": "Bram's maul shatters the enemy front while Tomas sweeps the whole line with his polearm."
+    },
+    "childhood_oath": {
+      "id": "childhood_oath",
+      "name": "Canal Crossing",
+      "partners": ["tomas", "nadia"],
+      "sp_cost": 10,
+      "target": "single_enemy",
+      "power": 2.45,
+      "vfx": "pair_wind",
+      "callout": "Just like the old pier!",
+      "desc": "Tomas vaults Nadia past the enemy guard for a flashing dual sabre-and-polearm strike."
+    }
+  }
+}

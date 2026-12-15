@@ -1,0 +1,36 @@
+{
+  "items": {
+    "rosemary_salve": {
+      "id": "rosemary_salve",
+      "name": "Rosemary Salve",
+      "kind": "heal_hp",
+      "power": 55,
+      "price": 25,
+      "desc": "Restores 55 HP to one ally. Smells of sun-dried coastal herbs."
+    },
+    "hearth_loaf": {
+      "id": "hearth_loaf",
+      "name": "Warm Hearth Loaf",
+      "kind": "heal_party_hp",
+      "power": 40,
+      "price": 60,
+      "desc": "Restores 40 HP to the whole party. Baked fresh at the Lantern and Rope."
+    },
+    "brine_tonic": {
+      "id": "brine_tonic",
+      "name": "Brine Tonic",
+      "kind": "heal_sp",
+      "power": 24,
+      "price": 45,
+      "desc": "Restores 24 SP to one ally. Sharp, salty, and wakes the nerves."
+    },
+    "smelling_salts": {
+      "id": "smelling_salts",
+      "name": "Harbor Salts",
+      "kind": "revive",
+      "power": 60,
+      "price": 80,
+      "desc": "Revives a fallen companion with 60 HP."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "oakhaven_inn",
+  "name": "Lantern & Rope Inn",
+  "subtitle": "Oakhaven Hearth Room",
+  "music": "oakhaven_pier",
+  "ground_texture": "res://assets/art/maps/oakhaven_inn_interior.png",
+  "map_size": [1280, 800],
+  "walk_bounds": [230, 300, 1050, 690],
+  "ambient": {
+    "tint": [1.0, 0.95, 0.89, 1.0],
+    "particles": "hearth_embers"
+  },
+  "spawns": {
+    "default": [640, 535, "up"],
+    "from_pier": [640, 535, "up"]
+  },
+  "colliders": [
+    {"name": "bar_counter", "rect": [730, 260, 320, 130]},
+    {"name": "hearth_stone", "rect": [220, 260, 260, 110]},
+    {"name": "left_table", "rect": [275, 470, 175, 110]},
+    {"name": "right_table", "rect": [845, 480, 175, 110]}
+  ],
+  "props": [],
+  "npcs": [
+    {
+      "id": "maren",
+      "name": "Maren",
+      "sprite": "res://assets/art/sprites/maren_overworld.png",
+      "pos": [865, 338],
+      "facing": "down",
+      "dialogue_id": "npc_maren_inn"
+    }
+  ],
+  "exits": [
+    {
+      "id": "door_to_pier",
+      "label": "Step Out to Oakhaven Pier",
+      "pos": [640, 685],
+      "radius": 68,
+      "target_map": "oakhaven_pier",
+      "target_spawn": "from_inn"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "enemies": {
+    "veren_levy": {
+      "id": "veren_levy",
+      "name": "Veren Toll-Levy",
+      "short_name": "Levy",
+      "sprite": "res://assets/art/sprites/enemy_veren_levy_battle.png",
+      "scale": 1.0,
+      "max_hp": 86,
+      "atk": 19,
+      "def": 12,
+      "mag": 8,
+      "spd": 14,
+      "exp": 28,
+      "crowns": 22,
+      "ai": "front_strike",
+      "skills": [
+        {"name": "Halberd Check", "power": 1.25, "vfx": "slash"}
+      ]
+    },
+    "veren_arbalest": {
+      "id": "veren_arbalest",
+      "name": "Veren Arbalest",
+      "short_name": "Arbalest",
+      "sprite": "res://assets/art/sprites/enemy_veren_arbalest_battle.png",
+      "scale": 1.0,
+      "max_hp": 68,
+      "atk": 21,
+      "def": 9,
+      "mag": 10,
+      "spd": 19,
+      "exp": 32,
+      "crowns": 26,
+      "ai": "ranged_snipe",
+      "skills": [
+        {"name": "Quarrel Shot", "power": 1.3, "vfx": "wind"}
+      ]
+    },
+    "harbor_mastiff": {
+      "id": "harbor_mastiff",
+      "name": "Veren Watch-Hound",
+      "short_name": "Hound",
+      "sprite": "res://assets/art/sprites/enemy_harbor_mastiff_battle.png",
+      "scale": 0.95,
+      "max_hp": 74,
+      "atk": 22,
+      "def": 10,
+      "mag": 6,
+      "spd": 21,
+      "exp": 26,
+      "crowns": 18,
+      "ai": "pack_rush",
+      "skills": [
+        {"name": "Pinning Lunge", "power": 1.35, "vfx": "heavy"}
+      ]
+    }
+  },
+  "encounters": {
+    "oakhaven_lock_skirmish": {
+      "id": "oakhaven_lock_skirmish",
+      "title": "Oakhaven Lock-Gate Skirmish",
+      "backdrop": "res://assets/art/backdrops/battle_oakhaven_pier.png",
+      "music": "battle_brine",
+      "can_flee": false,
+      "enemies": [
+        {"id": "veren_levy", "slot": 0},
+        {"id": "harbor_mastiff", "slot": 1},
+        {"id": "veren_arbalest", "slot": 3}
+      ],
+      "victory_flag": "oakhaven_skirmish_won",
+      "post_dialogue": "after_oakhaven_skirmish"
+    }
+  }
+}

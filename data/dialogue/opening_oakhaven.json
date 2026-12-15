@@ -1,0 +1,116 @@
+{
+  "scenes": {
+    "opening_oakhaven": {
+      "id": "opening_oakhaven",
+      "steps": [
+        {"type": "play_sfx", "sfx": "bell_toll"},
+        {"type": "camera_pan", "pos": [1270, 610], "duration": 1.1},
+        {"type": "emote", "actor": "nadia", "icon": "..."},
+        {"type": "say", "speaker": "Nadia", "portrait": "nadia_troubled", "side": "left",
+         "text": "The tide is already turning, Captain. If those grain barges miss the lock, Oakhaven bakes on empty ovens by Friday."},
+        {"type": "face", "actor": "henrik", "dir": "left"},
+        {"type": "say", "speaker": "Captain Henrik", "portrait": "henrik_neutral", "side": "right",
+         "text": "My orders are written in Veren ink, Lady Nadia. Ten crowns per hull, or the iron wheel stays chained."},
+        {"type": "walk_to", "actor": "player", "pos": [840, 635], "speed": 175},
+        {"type": "camera_pan", "pos": [960, 640], "duration": 0.7},
+        {"type": "emote", "actor": "bram", "icon": "!"},
+        {"type": "face", "actor": "bram", "dir": "left"},
+        {"type": "say", "speaker": "Bram", "portrait": "bram_neutral", "side": "right",
+         "text": "Morning, Tomas. Grab your boat-hook. Veren hung a fresh padlock on your uncle's canal gate before dawn."},
+        {"type": "say", "speaker": "Tomas", "portrait": "tomas_determined", "side": "left",
+         "text": "They chained the main sluice? Even during high water? That'll flood the lower olive wall!"},
+        {"type": "walk_to", "actor": "sera", "pos": [1010, 645], "speed": 210},
+        {"type": "emote", "actor": "sera", "icon": "!"},
+        {"type": "say", "speaker": "Sera", "portrait": "sera_determined", "side": "right",
+         "text": "Worse than chained. They stopped Old Piero's flour skiff upriver and told the council to sign Veren's charter by dusk."},
+        {"type": "say", "speaker": "Bram", "portrait": "bram_stern", "side": "right",
+         "text": "Nadia's been talking their captain down for an hour. Go see her at the lock-house, lad. Or catch your breath at Maren's inn first."},
+        {"type": "set_flag", "flag": "opening_pier_seen", "value": true},
+        {"type": "set_objective", "text": "Speak with Nadia and Captain Henrik at the Oakhaven Lock-Gate."},
+        {"type": "camera_return", "duration": 0.6}
+      ]
+    },
+    "npc_maren_inn": {
+      "id": "npc_maren_inn",
+      "steps": [
+        {"type": "face", "actor": "maren", "dir": "down"},
+        {"type": "say", "speaker": "Maren", "portrait": "maren_neutral", "side": "right",
+         "text": "Tomas! Still got harbor salt in your hair. Sit a minute if you need a hot bowl and clean bandages."},
+        {"type": "choice", "prompt": "What do you say to Maren?", "options": [
+          {"label": "Rest by the hearth (Restore HP & SP)", "action": "rest_inn"},
+          {"label": "Ask about Veren's toll-men", "next_scene": "maren_veren_info"},
+          {"label": "Maybe later, Maren", "action": "close"}
+        ]}
+      ]
+    },
+    "maren_veren_info": {
+      "id": "maren_veren_info",
+      "steps": [
+        {"type": "say", "speaker": "Maren", "portrait": "maren_troubled", "side": "right",
+         "text": "Captain Henrik paid for his soldiers' bread in silver, polite as a priest. That's what scares me. He isn't a bandit."},
+        {"type": "say", "speaker": "Tomas", "portrait": "tomas_neutral", "side": "left",
+         "text": "No. He's an honest man following a bad order. Nadia thinks we should sign the charter before someone gets hurt."},
+        {"type": "say", "speaker": "Maren", "portrait": "maren_neutral", "side": "right",
+         "text": "Be gentle with her, Tomas. She carries her father's whole council on those shoulders."}
+      ]
+    },
+    "npc_bram_pier": {
+      "id": "npc_bram_pier",
+      "steps": [
+        {"type": "say", "speaker": "Bram", "portrait": "bram_warm", "side": "right",
+         "text": "My knee says rain by Tuesday, and my eyes say trouble in five minutes. Put me in the front row if steel comes out."}
+      ]
+    },
+    "npc_sera_pier": {
+      "id": "npc_sera_pier",
+      "steps": [
+        {"type": "say", "speaker": "Sera", "portrait": "sera_warm", "side": "right",
+         "text": "Keep me in the back row with my sling, Tomas. Hook their shins and I'll crack their kettle helms right off."}
+      ]
+    },
+    "npc_nadia_pier": {
+      "id": "npc_nadia_pier",
+      "steps": [
+        {"type": "jump_scene", "scene": "opening_confrontation"}
+      ]
+    },
+    "npc_henrik_pier": {
+      "id": "npc_henrik_pier",
+      "steps": [
+        {"type": "jump_scene", "scene": "opening_confrontation"}
+      ]
+    },
+    "opening_confrontation": {
+      "id": "opening_confrontation",
+      "steps": [
+        {"type": "face", "actor": "nadia", "dir": "left"},
+        {"type": "say", "speaker": "Nadia", "portrait": "nadia_troubled", "side": "left",
+         "text": "Tomas, don't start a brawl on the pier. Veren has six river garrisons. If we sign, the grain moves tonight."},
+        {"type": "say", "speaker": "Tomas", "portrait": "tomas_determined", "side": "left",
+         "text": "And next autumn they double the toll again. Our grandfathers built these locks so no Margrave could starve the coast."},
+        {"type": "emote", "actor": "henrik", "icon": "!"},
+        {"type": "say", "speaker": "Captain Henrik", "portrait": "henrik_stern", "side": "right",
+         "text": "Step back from the sluice wheel, apprentice. Levy! Clear the pier and keep the iron chain intact."},
+        {"type": "shake", "intensity": 6.0, "duration": 0.25},
+        {"type": "say", "speaker": "Bram", "portrait": "bram_stern", "side": "left",
+         "text": "Too late for polite speeches, Nadia! Stand with us or step clear!"},
+        {"type": "say", "speaker": "Nadia", "portrait": "nadia_determined", "side": "left",
+         "text": "I won't watch Veren halberds cut down my own neighbors. Back to back, Tomas — just until we break this blockade!"},
+        {"type": "start_battle", "encounter_id": "oakhaven_lock_skirmish"}
+      ]
+    },
+    "after_oakhaven_skirmish": {
+      "id": "after_oakhaven_skirmish",
+      "steps": [
+        {"type": "play_sfx", "sfx": "bell_toll"},
+        {"type": "say", "speaker": "Bram", "portrait": "bram_warm", "side": "right",
+         "text": "Ha! Still got a good swing in these old shoulders. Look — Henrik's men are pulling back up the causeway."},
+        {"type": "say", "speaker": "Nadia", "portrait": "nadia_troubled", "side": "left",
+         "text": "They'll come back with a full company, Tomas. We bought Oakhaven one tide — not a peace."},
+        {"type": "say", "speaker": "Tomas", "portrait": "tomas_determined", "side": "left",
+         "text": "Then we take the road to Bellwater Keep before dusk. If the three harbor councils stand together, Veren can't take the locks."},
+        {"type": "set_objective", "text": "Prepare at Oakhaven Pier and chart the road to Bellwater Keep."}
+      ]
+    }
+  }
+}

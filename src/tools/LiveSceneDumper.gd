@@ -1,0 +1,308 @@
+extends Node
+## LiveSceneDumper — Headless Godot 4.7.2 Live SceneTree + Control DOM Exporter.
+## Mounts live scenes at 1280x720 and 1280x800 (MacBook Pro 16:10), settles layout,
+## and exports full 2D world sprites (with Camera2D & Y-sort) + Control DOM for Pillow compositing.
+
+var _out_dir: String = ""
+
+
+func _ready() -> void:
+	_out_dir = ProjectSettings.globalize_path("res://").path_join("screenshots/dom")
+	DirAccess.make_dir_recursive_absolute(_out_dir)
+	call_deferred("_run_all")
+
+
+func _run_all() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var shots := [
+		{"name": "01_title_720p", "vp": Vector2i(1280, 720), "kind": "title"},
+		{"name": "01_title_16x10", "vp": Vector2i(1280, 800), "kind": "title"},
+		{"name": "02_oakhaven_pier_720p", "vp": Vector2i(1280, 720), "kind": "pier"},
+		{"name": "02_oakhaven_pier_16x10", "vp": Vector2i(1280, 800), "kind": "pier"},
+		{"name": "03_oakhaven_inn_720p", "vp": Vector2i(1280, 720), "kind": "inn"},
+		{"name": "04_opening_cutscene_720p", "vp": Vector2i(1280, 720), "kind": "cutscene"},
+		{"name": "05_battle_active_720p", "vp": Vector2i(1280, 720), "kind": "battle"},
+		{"name": "05_battle_active_16x10", "vp": Vector2i(1280, 800), "kind": "battle"},
+		{"name": "06_battle_pair_art_720p", "vp": Vector2i(1280, 720), "kind": "pair_art"},
+		{"name": "07_pause_party_720p", "vp": Vector2i(1280, 720), "kind": "pause_party"},
+		{"name": "07_pause_party_16x10", "vp": Vector2i(1280, 800), "kind": "pause_party"},
+	]
+
+	for s in shots:
+		await _capture_shot(s)
+
+	print("DOM_DUMP_COMPLETE: %d shots" % shots.size())
+	get_tree().quit(0)
+
+
+func _capture_shot(spec: Dictionary) -> void:
+	var vp: Vector2i = spec["vp"]
+	get_tree().root.size = vp
+	GameState.new_game()
+	GameState.set_flag("opening_pier_seen", true)
+
+	var scene_node: Node = null
+	var kind := str(spec["kind"])
+	match kind:
+		"title":
+			scene_node = (load("res://src/ui/TitleScreen.tscn") as PackedScene).instantiate()
+		"pier":
+			SceneRouter.pending_map_id = "oakhaven_pier"
+			SceneRouter.pending_spawn_id = "default"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"inn":
+			SceneRouter.pending_map_id = "oakhaven_inn"
+			SceneRouter.pending_spawn_id = "default"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"cutscene":
+			SceneRouter.pending_map_id = "oakhaven_pier"
+			SceneRouter.pending_spawn_id = "default"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+		"battle", "pair_art":
+			SceneRouter.pending_encounter_id = "oakhaven_lock_skirmish"
+			scene_node = (load("res://src/battle/BattleScene.tscn") as PackedScene).instantiate()
+		"pause_party":
+			SceneRouter.pending_map_id = "oakhaven_pier"
+			SceneRouter.pending_spawn_id = "default"
+			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
+
+	get_tree().root.add_child(scene_node)
+	for _i in range(4):
+		await get_tree().process_frame
+
+	if kind == "pier":
+		scene_node.debug_show_contextual_prompt()
+	elif kind == "cutscene":
+		scene_node.debug_show_opening_dialogue()
+	elif kind == "battle":
+		scene_node.debug_show_combat_action()
+	elif kind == "pair_art":
+		scene_node.debug_show_pair_art_cutin()
+	elif kind == "pause_party":
+		scene_node.debug_show_contextual_prompt()
+		scene_node._open_pause_menu()
+
+	for _i in range(4):
+		await get_tree().process_frame
+
+	var dump := _serialize_tree(scene_node, vp)
+	dump["shot_name"] = str(spec["name"])
+	dump["viewport"] = [vp.x, vp.y]
+
+	var out_path := "%s/%s.json" % [_out_dir, str(spec["name"])]
+	var f := FileAccess.open(out_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(dump, "  "))
+	f.close()
+	print("DUMPED: %s (%d items)" % [str(spec["name"]), (dump["items"] as Array).size()])
+
+	scene_node.queue_free()
+	for _i in range(3):
+		await get_tree().process_frame
+
+
+func _serialize_tree(scene_root: Node, vp: Vector2i) -> Dictionary:
+	# Find active Camera2D if present
+	var cam_center := Vector2(vp.x * 0.5, vp.y * 0.5)
+	var has_cam := false
+	var cam := _find_camera(scene_root)
+	if cam != null:
+		has_cam = true
+		var cp := cam.global_position
+		# Clamp camera to limits just like Godot 2D renderer
+		var half_w := vp.x * 0.5
+		var half_h := vp.y * 0.5
+		if cam.limit_right > cam.limit_left:
+			var max_x := maxf(float(cam.limit_left) + half_w, float(cam.limit_right) - half_w)
+			cp.x = clampf(cp.x, float(cam.limit_left) + half_w, max_x)
+		if cam.limit_bottom > cam.limit_top:
+			var max_y := maxf(float(cam.limit_top) + half_h, float(cam.limit_bottom) - half_h)
+			cp.y = clampf(cp.y, float(cam.limit_top) + half_h, max_y)
+		cam_center = cp
+
+	var items: Array = []
+	var order_counter := [0]
+	_walk_node(scene_root, items, order_counter, 0, false, false, cam_center, vp, has_cam)
+	return {
+		"has_camera": has_cam,
+		"camera_center": [cam_center.x, cam_center.y],
+		"items": items
+	}
+
+
+func _find_camera(node: Node) -> Camera2D:
+	if node is Camera2D and (node as Camera2D).enabled:
+		return node as Camera2D
+	for ch in node.get_children():
+		var found := _find_camera(ch)
+		if found != null:
+			return found
+	return null
+
+
+func _col_to_arr(c: Color) -> Array:
+	return [c.r, c.g, c.b, c.a]
+
+
+func _tex_path(tex: Texture2D) -> String:
+	if tex == null:
+		return ""
+	if tex.resource_path != "":
+		return tex.resource_path
+	return ""
+
+
+func _font_path(f: Font) -> String:
+	if f == null:
+		return ""
+	if f.resource_path != "":
+		return f.resource_path
+	return ""
+
+
+func _serialize_stylebox(sb: StyleBox) -> Dictionary:
+	if sb == null:
+		return {}
+	if sb is StyleBoxTexture:
+		var st := sb as StyleBoxTexture
+		return {
+			"kind": "texture",
+			"texture": _tex_path(st.texture),
+			"margins": [st.texture_margin_left, st.texture_margin_top, st.texture_margin_right, st.texture_margin_bottom],
+			"modulate": _col_to_arr(st.modulate_color)
+		}
+	elif sb is StyleBoxFlat:
+		var sf := sb as StyleBoxFlat
+		return {
+			"kind": "flat",
+			"bg_color": _col_to_arr(sf.bg_color),
+			"border_color": _col_to_arr(sf.border_color),
+			"border_width": [sf.border_width_left, sf.border_width_top, sf.border_width_right, sf.border_width_bottom],
+			"corner_radius": sf.corner_radius_top_left
+		}
+	return {}
+
+
+func _walk_node(node: Node, items: Array, order: Array, canvas_layer: int, in_ysort: bool, ysort_root_y: Variant, cam_center: Vector2, vp: Vector2i, has_cam: bool) -> void:
+	if node is CanvasItem and not (node as CanvasItem).visible:
+		return
+	if node is CanvasLayer:
+		if not (node as CanvasLayer).visible:
+			return
+		canvas_layer = (node as CanvasLayer).layer
+
+	var next_ysort := in_ysort
+	var next_sort_y: Variant = ysort_root_y
+	if node is Node2D:
+		var n2 := node as Node2D
+		if n2.y_sort_enabled:
+			next_ysort = true
+		elif in_ysort and typeof(ysort_root_y) == TYPE_BOOL:
+			# Direct child of WorldSort: its Y governs all its children (sprite + shadow)!
+			next_sort_y = n2.global_position.y
+
+	var is_screen_space := (canvas_layer > 0) or (not has_cam)
+	var cam_off := Vector2.ZERO if is_screen_space else (Vector2(vp.x * 0.5, vp.y * 0.5) - cam_center)
+
+	if node is Sprite2D:
+		var sp := node as Sprite2D
+		var tp := _tex_path(sp.texture)
+		if tp != "":
+			var sz := sp.texture.get_size()
+			var gp := sp.global_position + cam_off
+			var sc := sp.global_scale
+			items.append({
+				"type": "sprite2d",
+				"name": sp.name,
+				"order": order[0],
+				"layer": canvas_layer,
+				"z": sp.z_index,
+				"in_ysort": in_ysort,
+				"sort_y": float(next_sort_y) if typeof(next_sort_y) != TYPE_BOOL else sp.global_position.y,
+				"texture": tp,
+				"tex_size": [sz.x, sz.y],
+				"hframes": sp.hframes,
+				"vframes": sp.vframes,
+				"frame": sp.frame,
+				"centered": sp.centered,
+				"offset": [sp.offset.x, sp.offset.y],
+				"pos": [gp.x, gp.y],
+				"scale": [sc.x, sc.y],
+				"flip_h": sp.flip_h,
+				"modulate": _col_to_arr(sp.modulate)
+			})
+			order[0] += 1
+	elif node is Control:
+		var c := node as Control
+		var r := c.get_global_rect()
+		if not is_screen_space and (c.get_parent() is Node2D):
+			r.position += cam_off
+		var base := {
+			"name": c.name,
+			"order": order[0],
+			"layer": canvas_layer,
+			"z": c.z_index,
+			"in_ysort": false,
+			"sort_y": 0.0,
+			"rect": [r.position.x, r.position.y, r.size.x, r.size.y],
+			"modulate": _col_to_arr(c.modulate)
+		}
+		if c is TextureRect:
+			var tr := c as TextureRect
+			var tp := _tex_path(tr.texture)
+			if tp != "":
+				base["type"] = "texture_rect"
+				base["texture"] = tp
+				base["stretch_mode"] = tr.stretch_mode
+				base["flip_h"] = tr.flip_h
+				items.append(base)
+				order[0] += 1
+		elif c is ColorRect:
+			var cr := c as ColorRect
+			base["type"] = "color_rect"
+			base["color"] = _col_to_arr(cr.color)
+			items.append(base)
+			order[0] += 1
+		elif c is PanelContainer or c is Panel:
+			var sb := c.get_theme_stylebox("panel")
+			base["type"] = "panel"
+			base["stylebox"] = _serialize_stylebox(sb)
+			items.append(base)
+			order[0] += 1
+		elif c is ProgressBar:
+			var pb := c as ProgressBar
+			base["type"] = "progress_bar"
+			base["ratio"] = clampf((pb.value - pb.min_value) / maxf(0.001, pb.max_value - pb.min_value), 0.0, 1.0)
+			base["bg_style"] = _serialize_stylebox(pb.get_theme_stylebox("background"))
+			base["fill_style"] = _serialize_stylebox(pb.get_theme_stylebox("fill"))
+			items.append(base)
+			order[0] += 1
+		elif c is Button:
+			var b := c as Button
+			var st_name := "disabled" if b.disabled else "normal"
+			base["type"] = "button"
+			base["text"] = b.text
+			base["disabled"] = b.disabled
+			base["stylebox"] = _serialize_stylebox(b.get_theme_stylebox(st_name))
+			base["font"] = _font_path(b.get_theme_font("font"))
+			base["font_size"] = b.get_theme_font_size("font_size")
+			base["font_color"] = _col_to_arr(b.get_theme_color("font_disabled_color" if b.disabled else "font_color"))
+			items.append(base)
+			order[0] += 1
+		elif c is Label:
+			var l := c as Label
+			if l.text.strip_edges() != "":
+				base["type"] = "label"
+				base["text"] = l.text
+				base["font"] = _font_path(l.get_theme_font("font"))
+				base["font_size"] = l.get_theme_font_size("font_size")
+				base["font_color"] = _col_to_arr(l.get_theme_color("font_color"))
+				base["h_align"] = l.horizontal_alignment
+				base["autowrap"] = l.autowrap_mode != TextServer.AUTOWRAP_OFF
+				base["shadow_color"] = _col_to_arr(l.get_theme_color("font_shadow_color")) if l.has_theme_color_override("font_shadow_color") else []
+				items.append(base)
+				order[0] += 1
+
+	for ch in node.get_children():
+		_walk_node(ch, items, order, canvas_layer, next_ysort, next_sort_y, cam_center, vp, has_cam)

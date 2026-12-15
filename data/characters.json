@@ -1,0 +1,96 @@
+{
+  "characters": {
+    "tomas": {
+      "id": "tomas",
+      "name": "Tomas",
+      "title": "Lock-Keeper's Apprentice",
+      "age": 19,
+      "reach": "M",
+      "default_row": "front",
+      "weapon_name": "Brass Boat-Hook",
+      "portrait_prefix": "res://assets/art/portraits/tomas",
+      "overworld_sprite": "res://assets/art/sprites/tomas_overworld.png",
+      "battle_sprite": "res://assets/art/sprites/tomas_battle.png",
+      "base_stats": {
+        "level": 3,
+        "max_hp": 118,
+        "max_sp": 34,
+        "atk": 24,
+        "def": 16,
+        "mag": 17,
+        "spd": 18
+      },
+      "default_seal": "tide_surge",
+      "bio": "Raised beside the Oakhaven canal locks. Practical, steady with a polearm, and reluctant to see his town traded away."
+    },
+    "nadia": {
+      "id": "nadia",
+      "name": "Nadia",
+      "title": "Magistrate's Envoy",
+      "age": 20,
+      "reach": "S",
+      "default_row": "front",
+      "weapon_name": "Canal Sabre",
+      "portrait_prefix": "res://assets/art/portraits/nadia",
+      "overworld_sprite": "res://assets/art/sprites/nadia_overworld.png",
+      "battle_sprite": "res://assets/art/sprites/nadia_battle.png",
+      "base_stats": {
+        "level": 3,
+        "max_hp": 102,
+        "max_sp": 42,
+        "atk": 22,
+        "def": 14,
+        "mag": 24,
+        "spd": 22
+      },
+      "default_seal": "salt_ward",
+      "bio": "Tomas's childhood friend. She believes signing Veren's charter is the only road that keeps the coast fed through winter."
+    },
+    "bram": {
+      "id": "bram",
+      "name": "Bram",
+      "title": "Retired Helmsman",
+      "age": 52,
+      "reach": "S",
+      "default_row": "front",
+      "weapon_name": "Iron Belaying Maul",
+      "portrait_prefix": "res://assets/art/portraits/bram",
+      "overworld_sprite": "res://assets/art/sprites/bram_overworld.png",
+      "battle_sprite": "res://assets/art/sprites/bram_battle.png",
+      "base_stats": {
+        "level": 4,
+        "max_hp": 148,
+        "max_sp": 24,
+        "atk": 28,
+        "def": 22,
+        "mag": 11,
+        "spd": 13
+      },
+      "default_seal": "keel_brace",
+      "bio": "Forty years steering grain barges through the brine locks. His right knee aches before rain, and his patience is shorter than his pipe."
+    },
+    "sera": {
+      "id": "sera",
+      "name": "Sera",
+      "title": "Apothecary's Runner",
+      "age": 17,
+      "reach": "L",
+      "default_row": "back",
+      "weapon_name": "Braided River Sling",
+      "portrait_prefix": "res://assets/art/portraits/sera",
+      "overworld_sprite": "res://assets/art/sprites/sera_overworld.png",
+      "battle_sprite": "res://assets/art/sprites/sera_battle.png",
+      "base_stats": {
+        "level": 3,
+        "max_hp": 88,
+        "max_sp": 48,
+        "atk": 19,
+        "def": 11,
+        "mag": 26,
+        "spd": 25
+      },
+      "default_seal": "hearth_balm",
+      "bio": "Knows every back alley and tide-shortcut between Oakhaven and Highbridge. Throws river stones accurately enough to knock hats off taxmen."
+    }
+  }
+}
