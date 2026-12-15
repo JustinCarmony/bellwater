@@ -116,6 +116,7 @@ func recruit_hero(cid: String, add_to_active: bool = true) -> void:
 		var bs: Dictionary = cdef.get("base_stats", {})
 		var mhp := safe_int(bs.get("max_hp", 100), 100)
 		var msp := safe_int(bs.get("max_sp", 30), 30)
+		var temper_bonus := safe_int(flags.get("weapons_tempered_count", 0), 0) * 4
 		hero_state[cid] = {
 			"id": cid,
 			"level": safe_int(bs.get("level", 1), 1),
@@ -124,7 +125,7 @@ func recruit_hero(cid: String, add_to_active: bool = true) -> void:
 			"max_hp": mhp,
 			"sp": msp,
 			"max_sp": msp,
-			"atk": safe_int(bs.get("atk", 18), 18),
+			"atk": safe_int(bs.get("atk", 18), 18) + temper_bonus,
 			"def": safe_int(bs.get("def", 12), 12),
 			"mag": safe_int(bs.get("mag", 14), 14),
 			"spd": safe_int(bs.get("spd", 15), 15),

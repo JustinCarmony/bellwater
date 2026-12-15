@@ -60,7 +60,7 @@
         {
           "type": "say",
           "speaker": "Veren Toll-Guard",
-          "portrait": "henrik_stern",
+          "portrait": "veren_officer_neutral",
           "side": "right",
           "text": "Road to Highbridge is sealed under the Margrave's tariff writ. Lay down that boat-hook and walk back to Oakhaven."
         },
@@ -81,7 +81,7 @@
         {
           "type": "say",
           "speaker": "Veren Toll-Guard",
-          "portrait": "henrik_stern",
+          "portrait": "veren_officer_neutral",
           "side": "right",
           "text": "Captain Henrik warned us Oakhaven's lock-hands were stubborn. Hold the cobbles — nobody passes."
         },
@@ -376,6 +376,11 @@
           "sfx": "bell_toll"
         },
         {
+          "type": "set_flag",
+          "flag": "citadel_intro_seen",
+          "value": true
+        },
+        {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
@@ -398,7 +403,7 @@
         },
         {
           "type": "set_objective",
-          "text": "Advance across The Sluice Citadel, break the Iron Sluice-Ram, and confront Nadia."
+          "text": "Speak with Captain Henrik on the bastion, break the Citadel vanguard, and confront Nadia."
         }
       ]
     },

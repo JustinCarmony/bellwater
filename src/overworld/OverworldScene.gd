@@ -302,6 +302,8 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 	if spawn_id == "__saved__" and not _is_blocked(GameState.player_pos):
 		start_pos = GameState.player_pos
 		_player_facing = GameState.player_facing
+	GameState.player_pos = start_pos
+	GameState.player_facing = _player_facing
 	_spawn_actor("player", "Tomas", "res://assets/art/sprites/tomas_overworld.png", start_pos, _player_facing, "")
 	_player_node = _actors["player"]["root"]
 	_player_sprite = _actors["player"]["sprite"]
@@ -436,10 +438,11 @@ func _process(delta: float) -> void:
 	else:
 		_camera.offset = Vector2.ZERO
 
-	# Keep HUD chrome cleanly hidden while a cutscene plays!
+	# Keep HUD chrome cleanly hidden while a cutscene plays OR Pause Ledger is open!
 	var in_cutscene: bool = _cutscene.is_running()
-	_loc_panel.visible = not in_cutscene
-	_menu_pill.visible = not in_cutscene
+	var hud_visible: bool = (not in_cutscene) and (_pause_menu == null)
+	_loc_panel.visible = hud_visible
+	_menu_pill.visible = hud_visible
 
 	if _emote_panel.visible and _emote_actor_id != "" and _actors.has(_emote_actor_id):
 		var ap: Vector2 = (_actors[_emote_actor_id]["root"] as Node2D).global_position

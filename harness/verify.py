@@ -135,9 +135,24 @@ def _point_in_poly(x, y, poly):
     return inside
 
 
+def _is_walkable_pt(x, y, wb, polys, cols):
+    if not (wb[0] <= x <= wb[2] and wb[1] <= y <= wb[3]):
+        return False
+    if polys and not any(_point_in_poly(x, y, poly) for poly in polys):
+        return False
+    # Exact 36x20 player footprint matching OverworldScene.gd:501 (Rect2(pt - Vector2(18, 12), Vector2(36, 20)))
+    px0, py0, px1, py1 = x - 18.0, y - 12.0, x + 18.0, y + 8.0
+    for r in cols:
+        rx0, ry0, rx1, ry1 = r[0], r[1], r[0] + r[2], r[1] + r[3]
+        if px0 < rx1 and px1 > rx0 and py0 < ry1 and py1 > ry0:
+            return False
+    return True
+
+
 def check_map_geometry_and_sprites():
+    from collections import deque
     errors = []
-    # 1. Verify EVERY map spawn is strictly inside walk_bounds, walk_polygons (with 120-FPS margin), and outside colliders!
+    # 1. Verify EVERY map spawn (with 36x20 footprint + 120Hz offsets) AND full grid BFS connectivity to every exit & NPC!
     for mp in sorted((DATA_DIR / "maps").glob("*.json")):
         md = json.loads(mp.read_text(encoding="utf-8"))
         wb = md.get("walk_bounds", [0, 0, 2048, 1152])
@@ -145,17 +160,37 @@ def check_map_geometry_and_sprites():
         cols = [c.get("rect", [0, 0, 0, 0]) for c in md.get("colliders", [])]
         for sname, sp in md.get("spawns", {}).items():
             sx, sy = float(sp[0]), float(sp[1])
-            if not (wb[0] <= sx <= wb[2] and wb[1] <= sy <= wb[3]):
-                errors.append(f"{mp.name}: spawn '{sname}' ({sx},{sy}) outside walk_bounds {wb}")
-            if polys:
-                # Check spawn center + 4 cardinal 4px offsets (guarantees 120Hz delta movement cannot freeze!)
-                for dx, dy in [(0, 0), (4, 0), (-4, 0), (0, 4), (0, -4)]:
-                    if not any(_point_in_poly(sx + dx, sy + dy, poly) for poly in polys):
-                        errors.append(f"{mp.name}: spawn '{sname}' ({sx+dx},{sy+dy}) outside walk_polygons!")
-                        break
-            for r in cols:
-                if r[0] <= sx <= r[0] + r[2] and r[1] <= sy <= r[1] + r[3]:
-                    errors.append(f"{mp.name}: spawn '{sname}' ({sx},{sy}) inside collider {r}")
+            for dx, dy in [(0, 0), (4, 0), (-4, 0), (0, 4), (0, -4)]:
+                if not _is_walkable_pt(sx + dx, sy + dy, wb, polys, cols):
+                    errors.append(f"{mp.name}: spawn '{sname}' ({sx+dx},{sy+dy}) blocked by walkmesh or 36x20 collider!")
+                    break
+        # Grid BFS reachability (16px grid) from default spawn to all other spawns, exits, and NPCs!
+        def_sp = md.get("spawns", {}).get("default")
+        if def_sp:
+            step = 16
+            sx0, sy0 = int(round(def_sp[0] / step)) * step, int(round(def_sp[1] / step)) * step
+            # Snap start if rounding stepped slightly off
+            if not _is_walkable_pt(sx0, sy0, wb, polys, cols):
+                sx0, sy0 = int(def_sp[0]), int(def_sp[1])
+            q = deque([(sx0, sy0)])
+            seen = {(sx0, sy0)}
+            while q:
+                cx, cy = q.popleft()
+                for dx, dy in [(step, 0), (-step, 0), (0, step), (0, -step)]:
+                    nx, ny = cx + dx, cy + dy
+                    if (nx, ny) not in seen and _is_walkable_pt(nx, ny, wb, polys, cols):
+                        seen.add((nx, ny))
+                        q.append((nx, ny))
+            for ex in md.get("exits", []):
+                ex_p = ex.get("pos", [0, 0])
+                rad = float(ex.get("radius", 68.0)) + 16.0
+                if not any((x - ex_p[0]) ** 2 + (y - ex_p[1]) ** 2 <= rad * rad for x, y in seen):
+                    errors.append(f"{mp.name}: exit '{ex.get('id')}' at {ex_p} unreachable from default spawn!")
+            for npc in md.get("npcs", []):
+                np_p = npc.get("pos", [0, 0])
+                rad = 105.0 + 16.0
+                if not any((x - np_p[0]) ** 2 + (y - np_p[1]) ** 2 <= rad * rad for x, y in seen):
+                    errors.append(f"{mp.name}: NPC '{npc.get('id')}' at {np_p} unreachable from default spawn!")
 
     # 2. Verify ZERO trapped raw #FF00FF chroma-key blobs across all sprites & portraits!
     try:

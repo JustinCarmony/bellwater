@@ -32,7 +32,7 @@
   ],
   "npcs": [
     {"id": "henrik_citadel", "name": "Captain Henrik", "sprite": "res://assets/art/sprites/henrik_overworld.png", "pos": [535, 765], "facing": "right", "dialogue_id": "recruit_henrik_citadel", "hide_if_recruited": "henrik"},
-    {"id": "citadel_vanguard", "name": "Citadel Bridge Guard", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [845, 615], "facing": "left", "dialogue_id": "event_citadel_vanguard", "hide_if_flag": "citadel_outer_gate_won"},
+    {"id": "citadel_vanguard", "name": "Citadel Bridge Guard", "sprite": "res://assets/art/sprites/veren_guard_overworld.png", "pos": [845, 615], "facing": "left", "dialogue_id": "event_citadel_vanguard", "hide_if_flag": "citadel_outer_gate_won"},
     {"id": "nadia_walkway", "name": "Nadia", "sprite": "res://assets/art/sprites/nadia_overworld.png", "pos": [1035, 585], "facing": "left", "dialogue_id": "event_citadel_climax", "require_flag": "citadel_outer_gate_won", "hide_if_flag": "duel_nadia_won"},
     {"id": "aldric_gate", "name": "Margrave Aldric", "sprite": "res://assets/art/sprites/aldric_overworld.png", "pos": [735, 365], "facing": "down", "dialogue_id": "event_final_council", "require_flag": "duel_nadia_won"}
   ],

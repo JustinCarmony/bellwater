@@ -273,6 +273,30 @@
           "text": "And listen to the pans draining. By tomorrow noon Mire's rakers can save the whole autumn salt harvest."
         },
         {
+          "type": "jump_if_all_flags",
+          "flags": [
+            "sluice_road_cleared",
+            "war_causeway_won"
+          ],
+          "scene": "after_salt_pans_highbridge_ready"
+        },
+        {
+          "type": "say",
+          "speaker": "Sera",
+          "portrait": "sera_determined",
+          "side": "right",
+          "text": "Before we can march east into Highbridge, we still need to clear Veren's roadblock on Sluice-Gate Road."
+        },
+        {
+          "type": "set_objective",
+          "text": "Clear Veren's roadblock on Sluice-Gate Road to open the approach to Highbridge Market."
+        }
+      ]
+    },
+    "after_salt_pans_highbridge_ready": {
+      "id": "after_salt_pans_highbridge_ready",
+      "steps": [
+        {
           "type": "say",
           "speaker": "Sera",
           "portrait": "sera_warm",

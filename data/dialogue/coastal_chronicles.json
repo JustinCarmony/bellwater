@@ -111,14 +111,14 @@
         {
           "type": "say",
           "speaker": "Highbridge Grocer",
-          "portrait": "maren_troubled",
+          "portrait": "highbridge_grocer_neutral",
           "side": "right",
           "text": "Friday market used to stay lit till midnight — olive wagons from the hills trading straight with salt skiffs from Mire."
         },
         {
           "type": "say",
           "speaker": "Highbridge Grocer",
-          "portrait": "maren_neutral",
+          "portrait": "highbridge_grocer_neutral",
           "side": "right",
           "text": "Now Veren rings curfew at dusk and fines anyone carrying flour over two pounds without a bailiff stamp."
         },

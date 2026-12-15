@@ -42,15 +42,15 @@
   "npcs": [
     {"id": "elena", "name": "Elena", "sprite": "res://assets/art/sprites/elena_overworld.png", "pos": [845, 355], "facing": "down", "dialogue_id": "recruit_elena", "hide_if_recruited": "elena"},
     {"id": "clara", "name": "Clara", "sprite": "res://assets/art/sprites/clara_overworld.png", "pos": [1015, 425], "facing": "left", "dialogue_id": "recruit_clara", "hide_if_recruited": "clara"},
-    {"id": "dario_keep", "name": "Dario", "sprite": "res://assets/art/sprites/dario_overworld.png", "pos": [1325, 465], "facing": "left", "dialogue_id": "keep_dario_smithy", "require_recruited": "dario"},
+    {"id": "dario_keep", "name": "Dario", "sprite": "res://assets/art/sprites/dario_overworld.png", "pos": [1285, 455], "facing": "left", "dialogue_id": "keep_dario_smithy", "require_recruited": "dario"},
     {"id": "pietro_keep", "name": "Pietro", "sprite": "res://assets/art/sprites/pietro_overworld.png", "pos": [1365, 815], "facing": "right", "dialogue_id": "keep_pietro_pier", "require_recruited": "pietro"},
     {"id": "rosa_keep", "name": "Rosa", "sprite": "res://assets/art/sprites/rosa_overworld.png", "pos": [765, 515], "facing": "left", "dialogue_id": "keep_rosa_hearth", "require_recruited": "rosa"},
     {"id": "farid_keep", "name": "Farid", "sprite": "res://assets/art/sprites/farid_overworld.png", "pos": [585, 495], "facing": "right", "dialogue_id": "keep_farid_stall", "require_recruited": "farid"},
     {"id": "tessa_keep", "name": "Tessa", "sprite": "res://assets/art/sprites/tessa_overworld.png", "pos": [1175, 425], "facing": "down", "dialogue_id": "keep_tessa_herbs", "require_recruited": "tessa"},
     {"id": "noemi_keep", "name": "Noemi", "sprite": "res://assets/art/sprites/noemi_overworld.png", "pos": [1265, 725], "facing": "down", "dialogue_id": "keep_noemi_skiff", "require_recruited": "noemi"},
-    {"id": "goran_keep", "name": "Goran", "sprite": "res://assets/art/sprites/goran_overworld.png", "pos": [935, 560], "facing": "up", "dialogue_id": "keep_goran_wall", "require_recruited": "goran"},
+    {"id": "goran_keep", "name": "Goran", "sprite": "res://assets/art/sprites/goran_overworld.png", "pos": [865, 585], "facing": "up", "dialogue_id": "keep_goran_wall", "require_recruited": "goran"},
     {"id": "ines_keep", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [1055, 485], "facing": "left", "dialogue_id": "keep_ines_yard", "require_recruited": "ines"},
-    {"id": "matteo_keep", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1345, 515], "facing": "left", "dialogue_id": "keep_matteo_watch", "require_recruited": "matteo"}
+    {"id": "matteo_keep", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1415, 515], "facing": "left", "dialogue_id": "keep_matteo_watch", "require_recruited": "matteo"}
   ],
   "exits": [
     {"id": "enter_abbey_hall", "label": "Enter Bellwater Hearth & War-Room Hall", "pos": [775, 325], "radius": 76, "target_map": "bellwater_hall", "target_spawn": "from_courtyard"},

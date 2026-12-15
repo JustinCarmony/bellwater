@@ -163,7 +163,6 @@
       "title": "Oakhaven Lock-Gate Skirmish",
       "backdrop": "res://assets/art/backdrops/battle_oakhaven_pier.png",
       "music": "battle_brine",
-      "can_flee": false,
       "enemies": [
         {"id": "veren_levy", "slot": 0},
         {"id": "harbor_mastiff", "slot": 1},
@@ -178,7 +177,6 @@
       "title": "Olive Ridge Roadblock",
       "backdrop": "res://assets/art/backdrops/battle_sluice_road.png",
       "music": "battle_brine",
-      "can_flee": false,
       "enemies": [
         {"id": "veren_levy", "slot": 0},
         {"id": "veren_lancer", "slot": 1},
@@ -193,7 +191,6 @@
       "title": "Salt-Marsh Crossing",
       "backdrop": "res://assets/art/backdrops/battle_salt_pans.png",
       "music": "battle_brine",
-      "can_flee": true,
       "enemies": [
         {"id": "salt_crab", "slot": 0},
         {"id": "marsh_heron", "slot": 1},
@@ -207,7 +204,6 @@
       "title": "Guardian of the Flooded Sluice",
       "backdrop": "res://assets/art/backdrops/battle_salt_pans.png",
       "music": "boss_leviathan",
-      "can_flee": false,
       "enemies": [
         {"id": "boss_brine_matriarch", "slot": 0}
       ],
@@ -220,7 +216,6 @@
       "title": "Assault on the Sluice Gatehouse",
       "backdrop": "res://assets/art/backdrops/battle_sluice_citadel.png",
       "music": "battle_brine",
-      "can_flee": false,
       "enemies": [
         {"id": "citadel_knight", "slot": 0},
         {"id": "veren_lancer", "slot": 1},
@@ -234,7 +229,6 @@
       "title": "The Iron Sluice-Ram",
       "backdrop": "res://assets/art/backdrops/battle_sluice_citadel.png",
       "music": "boss_leviathan",
-      "can_flee": false,
       "enemies": [
         {"id": "boss_citadel_warden", "slot": 0},
         {"id": "veren_alchemist", "slot": 3}

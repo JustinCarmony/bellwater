@@ -87,6 +87,12 @@ func _ready() -> void:
 	var body := Label.new()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var policy := str(GameState.flags.get("compact_policy", "salt_convoy"))
+	var policy_clause := (
+		"Under the Salt-for-Wheat Clause, fixed-rate Mire salt and smoked fish sail upriver each autumn while Veren wheat feeds the coast."
+		if policy == "salt_convoy"
+		else "Under the Joint Watch Clause, two Veren auditors sit beside Bellwater's lock-keepers at every tide, keeping the two-crown ledger open to all."
+	)
 	if is_true_ending:
 		var henrik_clause := (
 			"Captain Henrik stood witness to the fair two-crown toll, and the winter flour barges moved under lanterns before dusk."
@@ -96,13 +102,13 @@ func _ready() -> void:
 		body.text = (
 			"At high tide, the bronze bell of Bellwater Keep rang across three open harbors. "
 			+ "Standing beside Tomas and %d other companions of the coast, Nadia carried the joint harbor charter to the Margrave's table — not as a petition, but as an equal compact. "
-			+ henrik_clause
+			+ henrik_clause + "\n\n" + policy_clause
 		) % others_count
 	else:
 		body.text = (
 			"The iron chain on the Sluice Citadel broke before dawn, and the grain barges cleared the channel. "
 			+ "Yet with only %d of the coast's craftspeople gathered beneath the abbey bell, Veren's inland banners still line the upriver ridge. "
-			+ "Nadia and Tomas hold an uneasy winter truce between Highbridge and Oakhaven — fed for now, and watching the spring thaw."
+			+ "Nadia and Tomas hold an uneasy winter truce between Highbridge and Oakhaven. " + policy_clause
 		) % rec_count
 	ThemeHelper.style_label(body, 19, ThemeHelper.INK_DARK, "body")
 	vb.add_child(body)
@@ -115,7 +121,8 @@ func _ready() -> void:
 
 	_epilogue_box = HBoxContainer.new()
 	_epilogue_box.name = "CompanionEpilogues"
-	_epilogue_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_epilogue_box.custom_minimum_size = Vector2(0, 175)
+	_epilogue_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_epilogue_box.add_theme_constant_override("separation", 12)
 	vb.add_child(_epilogue_box)
 

@@ -309,7 +309,8 @@ func get_effective_def(u: Dictionary) -> int:
 	if str(u.get("unit_type", "")) == "skiff" and GameState.is_truthy(nd.get("is_water", false)):
 		bonus += GameState.safe_int(nd.get("skiff_def", 0), 0)
 	if bool(u.get("fortified", false)):
-		bonus += 2
+		var ord := str(u.get("order_name", ""))
+		bonus += 3 if (ord == "Brace the Line" or ord == "Shield Wall") else 2
 	return base + bonus
 
 
@@ -429,7 +430,8 @@ func _redraw_board() -> void:
 					_selected_unit = occ
 					_redraw_board()
 				elif (not is_ally) and is_reach and not _selected_unit.is_empty() and int(_selected_unit["hp"]) > 0 and not bool(_selected_unit["acted"]):
-					_execute_clash(_selected_unit, occ, false)
+					var tok_volley := str(_selected_unit.get("order_name", "")) == "Ranged Volley"
+					_execute_clash(_selected_unit, occ, tok_volley)
 			)
 			_board_layer.add_child(tok)
 
@@ -506,7 +508,8 @@ func _refresh_folio() -> void:
 			_action_box.add_child(b)
 
 	var fort_b := Button.new()
-	fort_b.text = "Fortify (+2 DEF)"
+	var is_brace := str(_selected_unit.get("order_name", "")) == "Brace the Line" or str(_selected_unit.get("order_name", "")) == "Shield Wall"
+	fort_b.text = "Brace Line (+3 DEF)" if is_brace else "Fortify (+2 DEF)"
 	fort_b.custom_minimum_size = Vector2(246, 36)
 	fort_b.clip_text = true
 	ThemeHelper.style_button(fort_b, 15, false)
@@ -580,6 +583,9 @@ func _bfs_next_step(start_id: String, goal_id: String, u: Dictionary) -> String:
 			if visited.has(nbs) or not _nodes.has(nbs):
 				continue
 			if not _can_unit_enter_node(u, nbs):
+				continue
+			# Avoid routing through nodes already blocked by another unit (except the final goal)
+			if nbs != goal_id and not _unit_at(nbs).is_empty():
 				continue
 			var step_id := nbs if first_step == "" else first_step
 			if nbs == goal_id:

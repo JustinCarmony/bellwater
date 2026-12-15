@@ -36,7 +36,7 @@
   "npcs": [
     {"id": "rosa", "name": "Rosa", "sprite": "res://assets/art/sprites/rosa_overworld.png", "pos": [345, 725], "facing": "right", "dialogue_id": "recruit_rosa", "hide_if_recruited": "rosa"},
     {"id": "tessa", "name": "Tessa", "sprite": "res://assets/art/sprites/tessa_overworld.png", "pos": [255, 375], "facing": "down", "dialogue_id": "recruit_tessa", "hide_if_recruited": "tessa"},
-    {"id": "hb_baker", "name": "Highbridge Grocer", "sprite": "res://assets/art/sprites/maren_overworld.png", "pos": [295, 505], "facing": "down", "dialogue_id": "highbridge_evening_watch"},
+    {"id": "hb_baker", "name": "Highbridge Grocer", "sprite": "res://assets/art/sprites/grocer_overworld.png", "pos": [405, 645], "facing": "down", "dialogue_id": "highbridge_evening_watch"},
     {"id": "farid", "name": "Farid", "sprite": "res://assets/art/sprites/farid_overworld.png", "pos": [1505, 365], "facing": "left", "dialogue_id": "recruit_farid", "hide_if_recruited": "farid"},
     {"id": "noemi", "name": "Noemi", "sprite": "res://assets/art/sprites/noemi_overworld.png", "pos": [1745, 645], "facing": "left", "dialogue_id": "recruit_noemi", "hide_if_recruited": "noemi"},
     {"id": "henrik_bridge", "name": "Captain Henrik", "sprite": "res://assets/art/sprites/henrik_overworld.png", "pos": [1065, 495], "facing": "left", "dialogue_id": "event_highbridge_duel", "hide_if_flag": "duel_henrik_won"},

@@ -68,16 +68,18 @@ func _test_data_and_state() -> void:
 
 
 func _test_save_and_load() -> void:
+	# Uses dedicated test-only slot 99 and cleans up afterwards so real Save Slots 1-3 are NEVER touched!
 	GameState.new_game()
 	GameState.crowns = 333
 	GameState.set_flag("test_save_flag", true)
-	_assert(SaveManager.save_slot(1), "Atomic save slot 1 succeeds")
+	_assert(SaveManager.save_slot(99), "Atomic save test slot 99 succeeds")
 	GameState.crowns = 1
 	GameState.flags.clear()
-	_assert(SaveManager.load_slot(1), "Load slot 1 succeeds")
+	_assert(SaveManager.load_slot(99), "Load test slot 99 succeeds")
 	_assert(GameState.crowns == 333, "Crowns coerced cleanly to int on load")
 	_assert(typeof(GameState.crowns) == TYPE_INT, "Crowns type is TYPE_INT")
 	_assert(GameState.has_flag("test_save_flag"), "Story flag preserved on load")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveManager.slot_path(99)))
 
 
 func _test_audio_loop_duplication() -> void:
@@ -155,14 +157,15 @@ func _test_warroom_and_progression_locks() -> void:
 	_assert(GameState.is_story_locked("nadia"), "Nadia flagged story-locked")
 	var block_msg := GameState.toggle_active_member("nadia")
 	_assert(not GameState.active_party.has("nadia"), "Cannot re-add story-locked Nadia from Reserve: " + block_msg)
-	_assert(SaveManager.save_slot(2), "Save slot 2 with story_locked_heroes")
+	_assert(SaveManager.save_slot(99), "Save test slot 99 with story_locked_heroes")
 	GameState.new_game()
-	_assert(SaveManager.load_slot(2), "Load slot 2 restores story_locked_heroes")
+	_assert(SaveManager.load_slot(99), "Load test slot 99 restores story_locked_heroes")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveManager.slot_path(99)))
 	_assert(GameState.is_story_locked("nadia"), "story_locked_heroes persisted cleanly across Save/Load")
 	GameState.recruit_hero("nadia", true)
 	_assert(not GameState.is_story_locked("nadia") and GameState.active_party.has("nadia"), "Re-recruiting Nadia unlocks her cleanly")
 
-	# 2. Dario 3-tier forge cap, exact shop pricing, and Seal ownership
+	# 2. Dario 3-tier forge cap (including future recruits!), exact shop pricing, and Seal ownership
 	GameState.new_game()
 	GameState.crowns = 1000
 	_assert(GameState.get_next_temper_cost() == 80, "Forge Tier 1 costs 80")
@@ -172,14 +175,16 @@ func _test_warroom_and_progression_locks() -> void:
 	_assert(GameState.get_next_temper_cost() == 220, "Forge Tier 3 costs 220")
 	GameState.upgrade_party_weapons()
 	_assert(GameState.get_next_temper_cost() == -1, "Forge caps at Tier III")
+	var dario_base_atk := GameState.safe_int(DataRegistry.get_character("dario").get("base_stats", {}).get("atk", 32), 32)
 	var pre_c := GameState.crowns
 	GameState.buy_item("hearth_loaf", 1)
 	_assert(GameState.crowns == pre_c - 60, "Hearth Loaf deducts exact items.json price (60)")
 	_assert(not GameState.unlocked_seals.has("forge_spark"), "Dario's Forge-Spark locked before recruiting Dario")
 	GameState.recruit_hero("dario", false)
 	_assert(GameState.unlocked_seals.has("forge_spark"), "Recruiting Dario unlocks Forge-Spark Seal")
+	_assert(int(GameState.get_hero("dario")["atk"]) == dario_base_atk + 12, "Future recruits inherit prior Forge Temper tiers (+12 ATK)")
 
-	# 3. War-Room REAL terrain bonuses & Abbey Gate breach defeat objective!
+	# 3. War-Room REAL terrain bonuses, Brace +3 DEF, dead-unit/clash guards, Abbey Gate defeat & Boom-Chain capture!
 	GameState.new_game()
 	SceneRouter.pending_war_id = "war_causeway_defense"
 	var wps: PackedScene = load("res://src/warroom/WarRoomScene.tscn") as PackedScene
@@ -187,6 +192,7 @@ func _test_warroom_and_progression_locks() -> void:
 	get_tree().root.add_child(ws)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	var tomas_u: Dictionary = ws._unit_at("causeway")
 	var clara_u: Dictionary = ws._unit_at("abbey_gate")
 	var henrik_u: Dictionary = ws._unit_at("olive_ridge")
 	var bram_u: Dictionary = ws._unit_at("harbor_cove")
@@ -194,12 +200,41 @@ func _test_warroom_and_progression_locks() -> void:
 	_assert(ws.get_effective_atk(henrik_u) == int(henrik_u["atk"]) + 2, "High Ground (+2 ATK) applies live on Olive Ridge")
 	_assert(ws.get_effective_atk(bram_u) == int(bram_u["atk"]) + 2, "Water (Skiffs +2 ATK) applies live on South Shallows")
 	_assert(not ws._can_unit_enter_node(henrik_u, "harbor_cove"), "Heavy infantry cannot wade into Water node")
+	tomas_u["fortified"] = true
+	_assert(ws.get_effective_def(tomas_u) == int(tomas_u["def"]) + 1 + 3, "Tomas Brace the Line Fortify grants +3 DEF (plus +1 Bridge)")
+	# Guard check: dead attacker cannot deal damage, and _resolving_clash rejects concurrent calls
+	var h_hp_before := int(henrik_u["hp"])
+	tomas_u["hp"] = 0
+	await ws._execute_clash(tomas_u, henrik_u, false)
+	_assert(int(henrik_u["hp"]) == h_hp_before, "Dead unit cannot execute clash")
+	tomas_u["hp"] = 10
+	ws._resolving_clash = true
+	await ws._execute_clash(tomas_u, henrik_u, false)
+	_assert(int(henrik_u["hp"]) == h_hp_before, "_resolving_clash lock blocks concurrent attack calls")
+	ws._resolving_clash = false
 	# Simulate Veren breaching Abbey Gate -> immediate DEFEAT!
 	clara_u["hp"] = 0
 	henrik_u["node"] = "abbey_gate"
 	var ended: bool = ws._check_war_end()
 	_assert(ended and ws._battle_over and not ws._player_won, "Enemy seizing Abbey Gate triggers immediate DEFEAT")
 	ws.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# 4. War Battle 2: Capturing Iron Boom-Chain triggers immediate VICTORY!
+	GameState.new_game()
+	SceneRouter.pending_war_id = "war_sluice_harbor"
+	var ws2: Control = wps.instantiate() as Control
+	get_tree().root.add_child(ws2)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var galley_u: Dictionary = ws2._unit_at("boom_chain")
+	var sloop_u: Dictionary = ws2._unit_at("outer_channel")
+	galley_u["hp"] = 0
+	sloop_u["node"] = "boom_chain"
+	var won2: bool = ws2._check_war_end()
+	_assert(won2 and ws2._battle_over and ws2._player_won, "Capturing Iron Boom-Chain triggers immediate VICTORY")
+	ws2.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
 

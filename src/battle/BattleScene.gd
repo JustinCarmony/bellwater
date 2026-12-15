@@ -592,8 +592,8 @@ func _layout_arena() -> void:
 
 	# Clear spatial Front vs Back row lanes on open sunlit flagstones (crisp 6-hero silhouette separation!)
 	var front_slots := [
-		Vector2(0.53, 0.16), Vector2(0.62, 0.48), Vector2(0.54, 0.86),
-		Vector2(0.66, 0.24), Vector2(0.57, 0.66), Vector2(0.66, 0.88)
+		Vector2(0.48, 0.14), Vector2(0.61, 0.42), Vector2(0.51, 0.86),
+		Vector2(0.66, 0.18), Vector2(0.59, 0.72), Vector2(0.67, 0.90)
 	]
 	var back_slots := [
 		Vector2(0.77, 0.24), Vector2(0.84, 0.56), Vector2(0.78, 0.88),

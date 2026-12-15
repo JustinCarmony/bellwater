@@ -18,12 +18,12 @@
         {"id": "veren_camp", "name": "Toll Outpost", "uv": [0.84, 0.46], "terrain": "Palisade (+1 DEF)", "def_bonus": 1, "atk_bonus": 0, "is_water": false, "neighbors": ["olive_ridge", "salt_flats"]}
       ],
       "units": [
-        {"id": "u_tomas", "name": "Oakhaven Levy", "leader": "Tomas", "portrait": "tomas_determined", "faction": "ally", "unit_type": "infantry", "node": "causeway", "hp": 11, "max_hp": 11, "atk": 5, "def": 3, "order_name": "Brace the Line", "order_desc": "+2 DEF until next turn"},
+        {"id": "u_tomas", "name": "Oakhaven Levy", "leader": "Tomas", "portrait": "tomas_determined", "faction": "ally", "unit_type": "infantry", "node": "causeway", "hp": 11, "max_hp": 11, "atk": 5, "def": 3, "order_name": "Brace the Line", "order_desc": "Fortify grants +3 DEF until next turn"},
         {"id": "u_clara", "name": "Abbey Crossbows", "leader": "Clara", "portrait": "clara_determined", "faction": "ally", "unit_type": "infantry", "node": "abbey_gate", "hp": 9, "max_hp": 9, "atk": 5, "def": 2, "order_name": "Ranged Volley", "order_desc": "Strike adjacent foe (+1 ATK, no counter)"},
         {"id": "u_bram", "name": "Harbor Skiffs", "leader": "Bram", "portrait": "bram_determined", "faction": "ally", "unit_type": "skiff", "node": "harbor_cove", "hp": 10, "max_hp": 10, "atk": 5, "def": 2, "order_name": "Tide Flank", "order_desc": "Bonus +2 ATK & +1 DEF on Water"},
         {"id": "e_henrik", "name": "Veren Toll-Guard", "leader": "Captain Henrik", "portrait": "henrik_stern", "faction": "enemy", "unit_type": "infantry", "node": "olive_ridge", "hp": 11, "max_hp": 11, "atk": 5, "def": 3},
-        {"id": "e_levy", "name": "Canal Halberds", "leader": "Toll Warden", "portrait": "matteo_neutral", "faction": "enemy", "unit_type": "infantry", "node": "salt_flats", "hp": 9, "max_hp": 9, "atk": 4, "def": 2},
-        {"id": "e_arbalest", "name": "Veren Arbalests", "leader": "Bridge Sergeant", "portrait": "goran_neutral", "faction": "enemy", "unit_type": "infantry", "node": "veren_camp", "hp": 8, "max_hp": 8, "atk": 4, "def": 2}
+        {"id": "e_levy", "name": "Canal Halberds", "leader": "Toll Warden", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "salt_flats", "hp": 9, "max_hp": 9, "atk": 4, "def": 2},
+        {"id": "e_arbalest", "name": "Veren Arbalests", "leader": "Bridge Sergeant", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "veren_camp", "hp": 8, "max_hp": 8, "atk": 4, "def": 2}
       ]
     },
     "war_sluice_harbor": {
@@ -45,12 +45,12 @@
         {"id": "citadel_quay", "name": "Citadel Landing", "uv": [0.85, 0.50], "terrain": "Fortress Quay (+2 DEF)", "def_bonus": 2, "atk_bonus": 0, "is_water": false, "neighbors": ["lock_bastion", "boom_chain"]}
       ],
       "units": [
-        {"id": "u_tomas2", "name": "Free Coast Vanguard", "leader": "Tomas", "portrait": "tomas_determined", "faction": "ally", "unit_type": "infantry", "node": "north_road", "hp": 12, "max_hp": 12, "atk": 6, "def": 3, "order_name": "Shield Wall", "order_desc": "+2 DEF until next turn"},
+        {"id": "u_tomas2", "name": "Free Coast Vanguard", "leader": "Tomas", "portrait": "tomas_determined", "faction": "ally", "unit_type": "infantry", "node": "north_road", "hp": 12, "max_hp": 12, "atk": 6, "def": 3, "order_name": "Shield Wall", "order_desc": "Fortify grants +3 DEF until next turn"},
         {"id": "u_pietro", "name": "Bellwater Sloop", "leader": "Pietro", "require_recruited": "pietro", "fallback_leader": "Bram", "fallback_portrait": "bram_determined", "portrait": "pietro_determined", "faction": "ally", "unit_type": "skiff", "node": "outer_channel", "hp": 11, "max_hp": 11, "atk": 6, "def": 3, "order_name": "Ram the Boom", "order_desc": "Bonus +2 ATK & +1 DEF on Water"},
         {"id": "u_dario", "name": "Harbor Sappers", "leader": "Dario", "require_recruited": "dario", "fallback_leader": "Sera", "fallback_portrait": "sera_determined", "portrait": "dario_determined", "faction": "ally", "unit_type": "amphibious", "node": "bellwater_pier", "hp": 11, "max_hp": 11, "atk": 6, "def": 3, "order_name": "Chain-Cutter", "order_desc": "Can cross Water or Stone"},
-        {"id": "e_galley", "name": "Veren Toll-Galley", "leader": "Harbor Captain", "portrait": "farid_determined", "faction": "enemy", "unit_type": "skiff", "node": "boom_chain", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
-        {"id": "e_bastion", "name": "Lock-Guard Pikemen", "leader": "Bastion Warden", "portrait": "goran_determined", "faction": "enemy", "unit_type": "infantry", "node": "lock_bastion", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
-        {"id": "e_citadel", "name": "Citadel Garrison", "leader": "Gate Commander", "portrait": "aldric_stern", "faction": "enemy", "unit_type": "infantry", "node": "citadel_quay", "hp": 11, "max_hp": 11, "atk": 5, "def": 3}
+        {"id": "e_galley", "name": "Veren Toll-Galley", "leader": "Harbor Captain", "portrait": "veren_captain_stern", "faction": "enemy", "unit_type": "skiff", "node": "boom_chain", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
+        {"id": "e_bastion", "name": "Lock-Guard Pikemen", "leader": "Bastion Warden", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "lock_bastion", "hp": 10, "max_hp": 10, "atk": 5, "def": 3},
+        {"id": "e_citadel", "name": "Citadel Garrison", "leader": "Gate Commander", "portrait": "veren_officer_neutral", "faction": "enemy", "unit_type": "infantry", "node": "citadel_quay", "hp": 11, "max_hp": 11, "atk": 5, "def": 3}
       ]
     }
   }

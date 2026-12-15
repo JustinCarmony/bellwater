@@ -79,13 +79,13 @@ def build_act1_road_and_keep():
             "id": "event_sluice_road_patrol",
             "steps": [
                 emote("veren_patrol", "!"),
-                say("Veren Toll-Guard", "henrik_stern", "right",
+                say("Veren Toll-Guard", "veren_officer_neutral", "right",
                     "Road to Highbridge is sealed under the Margrave's tariff writ. Lay down that boat-hook and walk back to Oakhaven."),
                 say("Tomas", "tomas_determined", "left",
                     "Three coves move flour across this causeway. A piece of wax from Veren doesn't feed anybody."),
                 say("Bram", "bram_stern", "right",
                     "Watch the crossbows behind the low wall, lad. Press their front line fast before they reload."),
-                say("Veren Toll-Guard", "henrik_stern", "right",
+                say("Veren Toll-Guard", "veren_officer_neutral", "right",
                     "Captain Henrik warned us Oakhaven's lock-hands were stubborn. Hold the cobbles — nobody passes."),
                 {"type": "start_battle", "encounter_id": "sluice_road_patrol"}
             ]
@@ -196,13 +196,14 @@ def build_act1_road_and_keep():
             "id": "after_war_sluice_harbor",
             "steps": [
                 sfx("bell_toll"),
+                flag("citadel_intro_seen", True),
                 say("Bram", "bram_warm", "right",
                     "Hear that iron chain snap? Half the gulls in the bay jumped ten feet off the pilings."),
                 say("Clara", "clara_determined", "right",
                     "The landing steps beneath the Twin Floodgates are open. Fishing boats from three harbors are holding the outer bay behind us."),
                 say("Tomas", "tomas_determined", "left",
                     "Good. Now Aldric can look out his gatehouse window and see the whole coast. Let's climb to the Citadel and bring Nadia home."),
-                obj("Advance across The Sluice Citadel, break the Iron Sluice-Ram, and confront Nadia.")
+                obj("Speak with Captain Henrik on the bastion, break the Citadel vanguard, and confront Nadia.")
             ]
         },
         "clara_keep_status": {
@@ -514,6 +515,15 @@ def build_act1_salt_and_highbridge():
                     "The last iron link parted clean. Look at her glide back through the sea-arch — she didn't even scratch the dike."),
                 say("Bram", "bram_warm", "right",
                     "And listen to the pans draining. By tomorrow noon Mire's rakers can save the whole autumn salt harvest."),
+                {"type": "jump_if_all_flags", "flags": ["sluice_road_cleared", "war_causeway_won"], "scene": "after_salt_pans_highbridge_ready"},
+                say("Sera", "sera_determined", "right",
+                    "Before we can march east into Highbridge, we still need to clear Veren's roadblock on Sluice-Gate Road."),
+                obj("Clear Veren's roadblock on Sluice-Gate Road to open the approach to Highbridge Market.")
+            ]
+        },
+        "after_salt_pans_highbridge_ready": {
+            "id": "after_salt_pans_highbridge_ready",
+            "steps": [
                 say("Sera", "sera_warm", "right",
                     "Two favors the Brine Coast won't forget. Ready to take the Highbridge road east and find Nadia, Tomas?"),
                 say("Tomas", "tomas_determined", "left",
@@ -606,11 +616,11 @@ def build_act1_citadel_climax():
         "event_citadel_vanguard": {
             "id": "event_citadel_vanguard",
             "steps": [
-                say("Citadel Bridge Guard", "matteo_neutral", "right",
+                say("Citadel Bridge Guard", "veren_captain_stern", "right",
                     "Halt! Margrave Aldric sealed the Twin Floodgate deck. Even Captain Henrik stepped down rather than defy his writ!"),
                 say("Tomas", "tomas_determined", "left",
                     "Then stand aside like he did — we're here to open the locks, not burn the gatehouse."),
-                say("Citadel Bridge Guard", "matteo_neutral", "right",
+                say("Citadel Bridge Guard", "veren_captain_stern", "right",
                     "Orders are orders! Knights, hold the bridge arch!"),
                 {"type": "start_battle", "encounter_id": "citadel_gate_clash"}
             ]
@@ -618,6 +628,7 @@ def build_act1_citadel_climax():
         "event_citadel_climax": {
             "id": "event_citadel_climax",
             "steps": [
+                {"type": "jump_if_flag", "flag": "citadel_ram_won", "scene": "before_nadia_duel"},
                 shake(7.0, 0.30),
                 sfx("hit_heavy"),
                 say("Margrave Aldric", "aldric_stern", "right",
@@ -690,6 +701,7 @@ def build_act1_citadel_climax():
         "aldric_concession_salt": {
             "id": "aldric_concession_salt",
             "steps": [
+                flag("compact_policy", "salt_convoy"),
                 say("Tomas", "tomas_determined", "left",
                     "Mire's curing pans are drained and working. All three harbors will ship winter salt and smoked mackerel upriver at cost — in exchange for fair wheat rates."),
                 say("Margrave Aldric", "aldric_neutral", "right",
@@ -702,6 +714,7 @@ def build_act1_citadel_climax():
         "aldric_concession_watch": {
             "id": "aldric_concession_watch",
             "steps": [
+                flag("compact_policy", "joint_watch"),
                 say("Tomas", "tomas_determined", "left",
                     "Keep two inland auditors beside our harbor lock-keepers at every tide. Open books, two crowns a hull, and winter grain barges move unmolested."),
                 say("Margrave Aldric", "aldric_neutral", "right",
@@ -1280,9 +1293,9 @@ def build_coastal_townsfolk_and_chronicles():
         "highbridge_evening_watch": {
             "id": "highbridge_evening_watch",
             "steps": [
-                say("Highbridge Grocer", "maren_troubled", "right",
+                say("Highbridge Grocer", "highbridge_grocer_neutral", "right",
                     "Friday market used to stay lit till midnight — olive wagons from the hills trading straight with salt skiffs from Mire."),
-                say("Highbridge Grocer", "maren_neutral", "right",
+                say("Highbridge Grocer", "highbridge_grocer_neutral", "right",
                     "Now Veren rings curfew at dusk and fines anyone carrying flour over two pounds without a bailiff stamp."),
                 say("Tomas", "tomas_determined", "left",
                     "Hold on a little longer. Once the Citadel floodgates open at two crowns a hull, Friday market comes back.")

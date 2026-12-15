@@ -18,7 +18,7 @@
     "default": [230, 710, "right"],
     "from_oakhaven": [230, 710, "right"],
     "from_keep": [1335, 865, "up"],
-    "from_salt_pans": [705, 555, "down"],
+    "from_salt_pans": [765, 550, "down"],
     "from_highbridge": [1820, 345, "left"],
     "after_battle": [1540, 425, "right"]
   },
@@ -63,7 +63,7 @@
     {
       "id": "veren_patrol",
       "name": "Veren Toll-Guard",
-      "sprite": "res://assets/art/sprites/henrik_overworld.png",
+      "sprite": "res://assets/art/sprites/veren_guard_overworld.png",
       "pos": [1635, 385],
       "facing": "left",
       "dialogue_id": "event_sluice_road_patrol",
@@ -73,7 +73,7 @@
   "exits": [
     {"id": "west_oakhaven", "label": "Return West to Oakhaven Pier", "pos": [135, 725], "radius": 84, "target_map": "oakhaven_pier", "target_spawn": "after_battle"},
     {"id": "south_bellwater", "label": "Cross Bridge to Bellwater Keep", "pos": [1335, 915], "radius": 88, "target_map": "bellwater_keep", "target_spawn": "from_road"},
-    {"id": "north_salt_pans", "label": "Take Aqueduct Path to Salt Pans of Mire", "pos": [700, 460], "radius": 82, "target_map": "salt_pans", "target_spawn": "from_road"},
+    {"id": "north_salt_pans", "label": "Take Aqueduct Path to Salt Pans of Mire", "pos": [700, 460], "radius": 82, "target_map": "salt_pans", "target_spawn": "from_road", "require_flag": "war_causeway_won"},
     {"id": "east_highbridge", "label": "Continue East to Highbridge Market", "pos": [1895, 330], "radius": 92, "target_map": "highbridge_market", "target_spawn": "from_road", "require_all_flags": ["sluice_road_cleared", "war_causeway_won", "salt_pans_boss_won"]}
   ],
   "on_enter_cutscene": {

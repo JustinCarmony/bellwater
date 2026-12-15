@@ -52,7 +52,7 @@
         {
           "type": "say",
           "speaker": "Citadel Bridge Guard",
-          "portrait": "matteo_neutral",
+          "portrait": "veren_captain_stern",
           "side": "right",
           "text": "Halt! Margrave Aldric sealed the Twin Floodgate deck. Even Captain Henrik stepped down rather than defy his writ!"
         },
@@ -66,7 +66,7 @@
         {
           "type": "say",
           "speaker": "Citadel Bridge Guard",
-          "portrait": "matteo_neutral",
+          "portrait": "veren_captain_stern",
           "side": "right",
           "text": "Orders are orders! Knights, hold the bridge arch!"
         },
@@ -79,6 +79,11 @@
     "event_citadel_climax": {
       "id": "event_citadel_climax",
       "steps": [
+        {
+          "type": "jump_if_flag",
+          "flag": "citadel_ram_won",
+          "scene": "before_nadia_duel"
+        },
         {
           "type": "shake",
           "intensity": 7.0,
@@ -288,6 +293,11 @@
       "id": "aldric_concession_salt",
       "steps": [
         {
+          "type": "set_flag",
+          "flag": "compact_policy",
+          "value": "salt_convoy"
+        },
+        {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
@@ -317,6 +327,11 @@
     "aldric_concession_watch": {
       "id": "aldric_concession_watch",
       "steps": [
+        {
+          "type": "set_flag",
+          "flag": "compact_policy",
+          "value": "joint_watch"
+        },
         {
           "type": "say",
           "speaker": "Tomas",
