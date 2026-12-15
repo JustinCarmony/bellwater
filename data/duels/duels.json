@@ -15,7 +15,7 @@
       "return_map": "highbridge_market",
       "post_dialogue": "after_duel_henrik",
       "victory_summary": "Henrik lowered his partisan with a sharp nod. He saw discipline in Tomas — not a harbor rabble.",
-      "phase2_banner": "Henrik shifts to a veteran's tempo (+8 Power)!",
+      "phase2_banner": "Henrik plants his heel — a veteran's full weight!",
       "rematch_tell": {
         "intent": "guard",
         "expr": "neutral",
@@ -50,7 +50,7 @@
       "return_map": "sluice_citadel",
       "post_dialogue": "after_duel_nadia",
       "victory_summary": "Nadia's sabre tipped down as the bronze harbor bell rang across the dusk water. Neither of them wanted the other broken.",
-      "phase2_banner": "Nadia sharpens her rhythm (+8 Power)!",
+      "phase2_banner": "Nadia sharpens her rhythm — no holding back now!",
       "rematch_tell": {
         "intent": "strike",
         "expr": "determined",

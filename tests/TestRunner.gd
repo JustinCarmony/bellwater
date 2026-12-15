@@ -347,11 +347,14 @@ func _test_phase3_e2e_and_polish() -> void:
 	ds._round_idx = 2
 	ds._prepare_round()
 	_assert(ds._phase2_triggered and ds._current_intent != "break", "Phase 2 respects 2-in-a-row intent repetition guard")
-	# Verify Phase 2 misread deals ramped 44 damage!
+	# Verify Phase 2 misread deals ramped 44 damage AND Phase 2 clash deals ramped 22 damage!
 	var hp_before_p2: int = ds._tomas_hp
 	var wrong_choice := "guard" if ds._current_intent == "break" else ("break" if ds._current_intent == "strike" else "strike")
 	await ds._on_pick_stance(wrong_choice)
 	_assert(ds._tomas_hp == hp_before_p2 - 44, "Phase 2 misread deals ramped 44 damage (got %d)" % (hp_before_p2 - ds._tomas_hp))
+	var hp_before_clash: int = ds._tomas_hp
+	await ds._on_pick_stance(ds._current_intent)
+	_assert(ds._tomas_hp == hp_before_clash - 22, "Phase 2 equal-stance clash deals ramped 22 damage (got %d)" % (hp_before_clash - ds._tomas_hp))
 	ds.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -441,11 +444,14 @@ func _test_phase3_e2e_and_polish() -> void:
 		get_tree().root.add_child(es)
 		await get_tree().process_frame
 		await get_tree().process_frame
+		var found_title := false
 		var found_clause := false
 		var found_epilogue := false
 		var found_18_hdr := false
 		for n in es.find_children("*", "Label", true, false):
 			var lt := (n as Label).text
+			if lt == "THE FREE COAST COMPACT":
+				found_title = true
 			if "THE EIGHTEEN OF BELLWATER" in lt:
 				found_18_hdr = true
 			if pol == "salt_convoy" and "Salt-for-Wheat Clause" in lt:
@@ -456,7 +462,7 @@ func _test_phase3_e2e_and_polish() -> void:
 				found_epilogue = true
 			if pol == "salt_convoy" and "Free Coast Charter" in lt:
 				found_epilogue = true
-		_assert(found_18_hdr and found_clause and found_epilogue, "Ending renders 18-companion header, clause, and policy-reactive epilogue for %s" % pol)
+		_assert(found_title and found_18_hdr and found_clause and found_epilogue, "Ending renders Compact title, 18-companion header, clause, and policy-reactive epilogue for %s" % pol)
 		es.queue_free()
 		await get_tree().process_frame
 		await get_tree().process_frame

@@ -672,7 +672,7 @@ def build_act1_citadel_climax():
         "nadia_parley_keys": {
             "id": "nadia_parley_keys",
             "steps": [
-                flag("nadia_parley_stance", "keys"),
+                flag("nadia_parley_keys", True),
                 say("Tomas", "tomas_determined", "left",
                     "If Oakhaven signs away the floodgate keys today, every bad harvest inland becomes our famine tomorrow. Neighbors trade — they don't kneel."),
                 say("Nadia", "nadia_troubled", "right",
@@ -688,7 +688,7 @@ def build_act1_citadel_climax():
         "nadia_parley_equal": {
             "id": "nadia_parley_equal",
             "steps": [
-                flag("nadia_parley_stance", "equal"),
+                flag("nadia_parley_equal", True),
                 say("Tomas", "tomas_warm", "left",
                     "You went up that bridge alone to spare Oakhaven a fight, Nadia. You don't have to bargain alone anymore — three free harbors stand behind you."),
                 say("Nadia", "nadia_troubled", "right",
@@ -709,15 +709,24 @@ def build_act1_citadel_climax():
                     "Hah... you still dip your left shoulder before a low hook. And you still won't budge an inch."),
                 say("Tomas", "tomas_warm", "left",
                     "And you still strike like someone who practiced sabre footwork behind the magistrate's orchard wall."),
-                {"type": "jump_if_flag", "flag": "nadia_parley_stance", "scene": "after_duel_nadia_callback"},
+                {"type": "jump_if_flag", "flag": "nadia_parley_keys", "scene": "after_duel_nadia_keys"},
+                {"type": "jump_if_flag", "flag": "nadia_parley_equal", "scene": "after_duel_nadia_equal"},
                 {"type": "jump_scene", "scene": "after_duel_nadia_join"}
             ]
         },
-        "after_duel_nadia_callback": {
-            "id": "after_duel_nadia_callback",
+        "after_duel_nadia_keys": {
+            "id": "after_duel_nadia_keys",
             "steps": [
                 say("Nadia", "nadia_neutral", "right",
-                    "You meant what you said on this bridge — no kneeling for winter bread, and no bargaining behind closed doors."),
+                    "You're right about the lock keys, Tomas. Trading them for one winter's wheat only invites another padlock next October."),
+                {"type": "jump_scene", "scene": "after_duel_nadia_join"}
+            ]
+        },
+        "after_duel_nadia_equal": {
+            "id": "after_duel_nadia_equal",
+            "steps": [
+                say("Nadia", "nadia_neutral", "right",
+                    "You kept your word — you didn't swing to drive me off the bridge, and you didn't leave me bargaining in Aldric's shadow alone."),
                 {"type": "jump_scene", "scene": "after_duel_nadia_join"}
             ]
         },

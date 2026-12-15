@@ -296,9 +296,84 @@ def run_godot_suite():
     return errs
 
 
+def check_macos_release_bundle():
+    import struct
+    import tempfile
+    import zipfile
+
+    errs = []
+    zip_path = ROOT / "export_builds" / "Bellwater-macOS.zip"
+    if not zip_path.exists():
+        return [f"Missing macOS release bundle: {zip_path.relative_to(ROOT)}"]
+
+    with tempfile.TemporaryDirectory(prefix="bellwater_pck_verify_") as tmp:
+        tmp_dir = Path(tmp)
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            names = zf.namelist()
+            exe_name = "Bellwater.app/Contents/MacOS/Bellwater"
+            plist_name = "Bellwater.app/Contents/Info.plist"
+            icns_name = "Bellwater.app/Contents/Resources/icon.icns"
+            pck_name = "Bellwater.app/Contents/Resources/Bellwater.pck"
+            for req in [exe_name, plist_name, icns_name, pck_name]:
+                if req not in names:
+                    errs.append(f"ZIP missing required bundle entry: {req}")
+            if errs:
+                return errs
+
+            # 1. Verify Universal Mach-O FAT binary (arm64 + x86_64)
+            exe_hdr = zf.read(exe_name)[:128]
+            magic = struct.unpack(">I", exe_hdr[:4])[0]
+            if magic != 0xCAFEBABE:
+                errs.append(f"Executable is not Universal Mach-O FAT (magic=0x{magic:08X})")
+            else:
+                nfat = struct.unpack(">I", exe_hdr[4:8])[0]
+                cputypes = set()
+                for i in range(nfat):
+                    cputype = struct.unpack(">I", exe_hdr[8 + i * 20:12 + i * 20])[0]
+                    cputypes.add(cputype)
+                # CPU_TYPE_X86_64 = 0x01000007, CPU_TYPE_ARM64 = 0x0100000C
+                if 0x01000007 not in cputypes or 0x0100000C not in cputypes:
+                    errs.append(f"Universal Mach-O missing arm64/x86_64 slices (found {[hex(c) for c in cputypes]})")
+
+            # 2. Verify valid Apple .icns magic
+            icns_hdr = zf.read(icns_name)[:8]
+            if icns_hdr[:4] != b"icns":
+                errs.append(f"Invalid icon.icns header: {icns_hdr[:4]!r}")
+
+            # 3. Verify lean .pck (ZERO dev/test/harness/refs/tools bloat!)
+            pck_bytes = zf.read(pck_name)
+            forbidden_markers = [
+                b"harness/", b"tools/", b"tests/", b"src/tools/",
+                b"screenshots/", b"assets/art/refs/", b"LiveSceneDumper"
+            ]
+            for marker in forbidden_markers:
+                if marker in pck_bytes:
+                    errs.append(f"Exported Bellwater.pck contains dev/test bloat marker: {marker.decode()}")
+
+            # 4. Isolated .pck cold-boot test from an EMPTY temp directory!
+            pck_file = tmp_dir / "Bellwater.pck"
+            pck_file.write_bytes(pck_bytes)
+
+        empty_cwd = tmp_dir / "empty_boot_cwd"
+        empty_cwd.mkdir()
+        proc = subprocess.run(
+            ["godot", "--headless", "--main-pack", str(pck_file), "--quit-after", "10"],
+            cwd=str(empty_cwd),
+            capture_output=True, text=True, timeout=60
+        )
+        out = (proc.stdout or "") + "\n" + (proc.stderr or "")
+        if proc.returncode != 0:
+            errs.append(f"Isolated .pck cold-boot exited {proc.returncode}:\n{out[-1200:]}")
+        for line in out.splitlines():
+            if "SCRIPT ERROR:" in line or "Parse Error:" in line or "Cannot load" in line or "Failed loading resource" in line:
+                errs.append(f"Isolated .pck cold-boot error: {line}")
+    return errs
+
+
 def main():
     parser = argparse.ArgumentParser(description="Bellwater CI Verification Harness")
     parser.add_argument("--release", action="store_true", help="Enforce 24h clock + macOS release bundle")
+    parser.add_argument("--check-bundle", action="store_true", help="Verify macOS Universal .app bundle & isolated .pck cold-boot")
     parser.add_argument("--skip-godot", action="store_true", help="Skip headless Godot test suite")
     args = parser.parse_args()
 
@@ -319,6 +394,10 @@ def main():
     if not args.skip_godot:
         g_errs = run_godot_suite()
         results.append(("L4_godot_headless_suite", g_errs))
+
+    if args.check_bundle or args.release:
+        b_errs = check_macos_release_bundle()
+        results.append(("L5_macos_bundle_and_pck_boot", b_errs))
 
     if args.release:
         c_proc = subprocess.run(
