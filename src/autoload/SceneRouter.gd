@@ -27,10 +27,14 @@ func _ready() -> void:
 
 
 func go_to_title() -> void:
+	if _transitioning:
+		return
 	_transition("res://src/ui/TitleScreen.tscn")
 
 
 func go_to_overworld(map_id: String, spawn_id: String = "default", post_dialogue: String = "") -> void:
+	if _transitioning:
+		return
 	pending_map_id = map_id
 	pending_spawn_id = spawn_id
 	pending_post_dialogue = post_dialogue
@@ -39,6 +43,8 @@ func go_to_overworld(map_id: String, spawn_id: String = "default", post_dialogue
 
 
 func go_to_battle(encounter_id: String, ret_map: String, ret_pos: Vector2) -> void:
+	if _transitioning:
+		return
 	pending_encounter_id = encounter_id
 	return_map_id = ret_map
 	return_pos = ret_pos
@@ -46,17 +52,23 @@ func go_to_battle(encounter_id: String, ret_map: String, ret_pos: Vector2) -> vo
 
 
 func go_to_duel(duel_id: String, ret_map: String) -> void:
+	if _transitioning:
+		return
 	pending_duel_id = duel_id
 	return_map_id = ret_map
 	_transition("res://src/duel/DuelScene.tscn")
 
 
 func go_to_warroom(war_id: String) -> void:
+	if _transitioning:
+		return
 	pending_war_id = war_id
 	_transition("res://src/warroom/WarRoomScene.tscn")
 
 
 func go_to_ending() -> void:
+	if _transitioning:
+		return
 	_transition("res://src/ui/EndingScreen.tscn")
 
 

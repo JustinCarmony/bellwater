@@ -96,6 +96,9 @@ def check_json_and_dialogue_craft():
                             continue
                         if step.get("type") == "say":
                             txt = str(step.get("text", ""))
+                            port = str(step.get("portrait", ""))
+                            if port and not (ASSETS_DIR / "art" / "portraits" / f"{port}.png").exists():
+                                errors.append(f"{rel} [{sid}#{i}]: missing portrait assets/art/portraits/{port}.png")
                             if "[i]" in txt or "[/i]" in txt:
                                 errors.append(f"{rel} [{sid}#{i}]: banned [i] stage direction in dialogue")
                             wc = len(txt.split())
@@ -107,7 +110,71 @@ def check_json_and_dialogue_craft():
                                 txt = str(opt.get("label", ""))
                                 if "[i]" in txt:
                                     errors.append(f"{rel} [{sid}#{i}]: banned [i] in choice label")
+    # Verify Pair Art cut-in _determined.png portraits exist for every partner!
+    seals_p = DATA_DIR / "seals.json"
+    if seals_p.exists():
+        sd = json.loads(seals_p.read_text(encoding="utf-8"))
+        for pid, pa in sd.get("pair_arts", {}).items():
+            for partner in pa.get("partners", []):
+                pp = ASSETS_DIR / "art" / "portraits" / f"{partner}_determined.png"
+                if not pp.exists():
+                    errors.append(f"Pair Art '{pid}' requires missing {pp.relative_to(ROOT)}")
     return errors, total_dialogue_words
+
+
+def _point_in_poly(x, y, poly):
+    inside = False
+    n = len(poly)
+    j = n - 1
+    for i in range(n):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-9) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def check_map_geometry_and_sprites():
+    errors = []
+    # 1. Verify EVERY map spawn is strictly inside walk_bounds, walk_polygons (with 120-FPS margin), and outside colliders!
+    for mp in sorted((DATA_DIR / "maps").glob("*.json")):
+        md = json.loads(mp.read_text(encoding="utf-8"))
+        wb = md.get("walk_bounds", [0, 0, 2048, 1152])
+        polys = md.get("walk_polygons", [])
+        cols = [c.get("rect", [0, 0, 0, 0]) for c in md.get("colliders", [])]
+        for sname, sp in md.get("spawns", {}).items():
+            sx, sy = float(sp[0]), float(sp[1])
+            if not (wb[0] <= sx <= wb[2] and wb[1] <= sy <= wb[3]):
+                errors.append(f"{mp.name}: spawn '{sname}' ({sx},{sy}) outside walk_bounds {wb}")
+            if polys:
+                # Check spawn center + 4 cardinal 4px offsets (guarantees 120Hz delta movement cannot freeze!)
+                for dx, dy in [(0, 0), (4, 0), (-4, 0), (0, 4), (0, -4)]:
+                    if not any(_point_in_poly(sx + dx, sy + dy, poly) for poly in polys):
+                        errors.append(f"{mp.name}: spawn '{sname}' ({sx+dx},{sy+dy}) outside walk_polygons!")
+                        break
+            for r in cols:
+                if r[0] <= sx <= r[0] + r[2] and r[1] <= sy <= r[1] + r[3]:
+                    errors.append(f"{mp.name}: spawn '{sname}' ({sx},{sy}) inside collider {r}")
+
+    # 2. Verify ZERO trapped raw #FF00FF chroma-key blobs across all sprites & portraits!
+    try:
+        import numpy as np
+        from PIL import Image
+        for folder in [ASSETS_DIR / "art" / "sprites", ASSETS_DIR / "art" / "portraits"]:
+            for img_p in sorted(folder.glob("*.png")):
+                arr = np.array(Image.open(img_p).convert("RGBA"))
+                r = arr[:, :, 0].astype(np.int16)
+                g = arr[:, :, 1].astype(np.int16)
+                b = arr[:, :, 2].astype(np.int16)
+                a = arr[:, :, 3]
+                mag = (a > 0) & (r > 180) & (b > 175) & (g < 105) & ((r - g) > 85) & ((b - g) > 80)
+                cnt = int(mag.sum())
+                if cnt > 5:
+                    errors.append(f"{img_p.relative_to(ROOT)}: {cnt} trapped #FF00FF magenta chroma pixels")
+    except Exception as exc:
+        errors.append(f"Sprite chroma check failed: {exc}")
+    return errors
 
 
 def check_fonts_and_audio():
@@ -161,6 +228,9 @@ def main():
 
     fa_errs = check_fonts_and_audio()
     results.append(("L3_fonts_and_soundfont_audio", fa_errs))
+
+    geo_errs = check_map_geometry_and_sprites()
+    results.append(("L3b_map_geometry_and_chroma", geo_errs))
 
     if not args.skip_godot:
         g_errs = run_godot_suite()

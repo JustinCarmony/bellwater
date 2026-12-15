@@ -87,11 +87,10 @@ func _capture_shot(spec: Dictionary) -> void:
 			SceneRouter.pending_spawn_id = "default"
 			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
 		"pause_6hero":
-			GameState.recruit_hero("dario", true)
-			GameState.recruit_hero("clara", true)
-			GameState.recruit_hero("pietro", false)
-			GameState.recruit_hero("rosa", false)
-			GameState.recruit_hero("farid", false)
+			GameState.story_lock_hero("nadia")
+			for cid in ["maren", "pietro", "clara", "dario", "ines", "matteo", "rosa", "lukas", "elena", "farid", "tessa", "goran", "noemi", "henrik"]:
+				GameState.recruit_hero(cid, true)
+			GameState.playtime_seconds = 4815.0
 			SceneRouter.pending_map_id = "bellwater_keep"
 			SceneRouter.pending_spawn_id = "default"
 			GameState.set_flag("bellwater_keep_arrived", true)
@@ -115,8 +114,10 @@ func _capture_shot(spec: Dictionary) -> void:
 			SceneRouter.pending_spawn_id = "after_battle"
 			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
 		"boss_matriarch":
+			GameState.story_lock_hero("nadia")
 			GameState.recruit_hero("dario", true)
 			GameState.recruit_hero("clara", true)
+			GameState.recruit_hero("pietro", true)
 			SceneRouter.pending_encounter_id = "salt_pans_boss"
 			scene_node = (load("res://src/battle/BattleScene.tscn") as PackedScene).instantiate()
 		"duel_nadia":
@@ -132,6 +133,7 @@ func _capture_shot(spec: Dictionary) -> void:
 			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
 		"citadel":
 			GameState.set_flag("citadel_intro_seen", true)
+			GameState.set_flag("citadel_outer_gate_won", true)
 			SceneRouter.pending_map_id = "sluice_citadel"
 			SceneRouter.pending_spawn_id = "after_battle"
 			scene_node = (load("res://src/overworld/OverworldScene.tscn") as PackedScene).instantiate()
@@ -139,6 +141,7 @@ func _capture_shot(spec: Dictionary) -> void:
 			for cid in ["maren", "pietro", "clara", "dario", "ines", "matteo", "rosa", "lukas", "elena", "farid", "tessa", "goran", "noemi", "henrik"]:
 				GameState.recruit_hero(cid, false)
 			GameState.set_flag("duel_nadia_won", true)
+			GameState.playtime_seconds = 11472.0
 			scene_node = (load("res://src/ui/EndingScreen.tscn") as PackedScene).instantiate()
 
 	get_tree().root.add_child(scene_node)

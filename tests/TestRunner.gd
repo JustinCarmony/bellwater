@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_save_and_load()
 	_test_audio_loop_duplication()
 	await _test_battle_combat_correctness()
+	await _test_warroom_and_progression_locks()
 	await _test_scene_mount_and_orphan_audit()
 
 	if _failures.is_empty():
@@ -144,6 +145,63 @@ func _test_battle_combat_correctness() -> void:
 		GameState.recruit_hero(str(cid), false)
 	_assert(GameState.recruited_roster.size() == 18, "All 18 Companions recruit cleanly")
 	_assert(GameState.keep_tier == 3, "Bellwater Keep evolves to Tier 3 at >=13 recruits")
+
+
+func _test_warroom_and_progression_locks() -> void:
+	# 1. Nadia story-lock prevents re-adding from Reserve & persists across Save/Load
+	GameState.new_game()
+	GameState.story_lock_hero("nadia")
+	_assert(not GameState.active_party.has("nadia"), "Story-locked Nadia removed from active_party")
+	_assert(GameState.is_story_locked("nadia"), "Nadia flagged story-locked")
+	var block_msg := GameState.toggle_active_member("nadia")
+	_assert(not GameState.active_party.has("nadia"), "Cannot re-add story-locked Nadia from Reserve: " + block_msg)
+	_assert(SaveManager.save_slot(2), "Save slot 2 with story_locked_heroes")
+	GameState.new_game()
+	_assert(SaveManager.load_slot(2), "Load slot 2 restores story_locked_heroes")
+	_assert(GameState.is_story_locked("nadia"), "story_locked_heroes persisted cleanly across Save/Load")
+	GameState.recruit_hero("nadia", true)
+	_assert(not GameState.is_story_locked("nadia") and GameState.active_party.has("nadia"), "Re-recruiting Nadia unlocks her cleanly")
+
+	# 2. Dario 3-tier forge cap, exact shop pricing, and Seal ownership
+	GameState.new_game()
+	GameState.crowns = 1000
+	_assert(GameState.get_next_temper_cost() == 80, "Forge Tier 1 costs 80")
+	GameState.upgrade_party_weapons()
+	_assert(GameState.get_next_temper_cost() == 140, "Forge Tier 2 costs 140")
+	GameState.upgrade_party_weapons()
+	_assert(GameState.get_next_temper_cost() == 220, "Forge Tier 3 costs 220")
+	GameState.upgrade_party_weapons()
+	_assert(GameState.get_next_temper_cost() == -1, "Forge caps at Tier III")
+	var pre_c := GameState.crowns
+	GameState.buy_item("hearth_loaf", 1)
+	_assert(GameState.crowns == pre_c - 60, "Hearth Loaf deducts exact items.json price (60)")
+	_assert(not GameState.unlocked_seals.has("forge_spark"), "Dario's Forge-Spark locked before recruiting Dario")
+	GameState.recruit_hero("dario", false)
+	_assert(GameState.unlocked_seals.has("forge_spark"), "Recruiting Dario unlocks Forge-Spark Seal")
+
+	# 3. War-Room REAL terrain bonuses & Abbey Gate breach defeat objective!
+	GameState.new_game()
+	SceneRouter.pending_war_id = "war_causeway_defense"
+	var wps: PackedScene = load("res://src/warroom/WarRoomScene.tscn") as PackedScene
+	var ws: Control = wps.instantiate() as Control
+	get_tree().root.add_child(ws)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var clara_u: Dictionary = ws._unit_at("abbey_gate")
+	var henrik_u: Dictionary = ws._unit_at("olive_ridge")
+	var bram_u: Dictionary = ws._unit_at("harbor_cove")
+	_assert(ws.get_effective_def(clara_u) == int(clara_u["def"]) + 2, "Fortress (+2 DEF) applies live on Abbey Gate")
+	_assert(ws.get_effective_atk(henrik_u) == int(henrik_u["atk"]) + 2, "High Ground (+2 ATK) applies live on Olive Ridge")
+	_assert(ws.get_effective_atk(bram_u) == int(bram_u["atk"]) + 2, "Water (Skiffs +2 ATK) applies live on South Shallows")
+	_assert(not ws._can_unit_enter_node(henrik_u, "harbor_cove"), "Heavy infantry cannot wade into Water node")
+	# Simulate Veren breaching Abbey Gate -> immediate DEFEAT!
+	clara_u["hp"] = 0
+	henrik_u["node"] = "abbey_gate"
+	var ended: bool = ws._check_war_end()
+	_assert(ended and ws._battle_over and not ws._player_won, "Enemy seizing Abbey Gate triggers immediate DEFEAT")
+	ws.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func _test_scene_mount_and_orphan_audit() -> void:

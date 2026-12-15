@@ -294,11 +294,14 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 		if GameState.is_truthy(prop.get("bob", false)):
 			_bobbing_props.append({"node": sp, "base_y": sp.position.y, "phase": randf_range(0.0, TAU)})
 
-	# Spawn Player (Tomas)
+	# Spawn Player (Tomas) — supports "__saved__" exact coordinate restore from SaveManager!
 	var spawns: Dictionary = map_data.get("spawns", {})
 	var sp_info: Array = spawns.get(spawn_id, spawns.get("default", [530, 555, "down"]))
 	var start_pos := Vector2(float(sp_info[0]), float(sp_info[1]))
 	_player_facing = str(sp_info[2]) if sp_info.size() >= 3 else "down"
+	if spawn_id == "__saved__" and not _is_blocked(GameState.player_pos):
+		start_pos = GameState.player_pos
+		_player_facing = GameState.player_facing
 	_spawn_actor("player", "Tomas", "res://assets/art/sprites/tomas_overworld.png", start_pos, _player_facing, "")
 	_player_node = _actors["player"]["root"]
 	_player_sprite = _actors["player"]["sprite"]
@@ -314,7 +317,9 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 			str(npc.get("sprite", "")),
 			Vector2(float(npos[0]), float(npos[1])),
 			str(npc.get("facing", "down")),
-			str(npc.get("dialogue_id", ""))
+			str(npc.get("dialogue_id", "")),
+			GameState.safe_int(npc.get("hframes", 3), 3),
+			GameState.safe_int(npc.get("vframes", 4), 4)
 		)
 
 	for ex in map_data.get("exits", []):
@@ -331,7 +336,7 @@ func load_map(mid: String, spawn_id: String = "default") -> void:
 	_update_contextual_prompt()
 
 
-func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: Vector2, facing: String, dialogue_id: String) -> void:
+func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: Vector2, facing: String, dialogue_id: String, hf: int = 3, vf: int = 4) -> void:
 	var root := Node2D.new()
 	root.name = "Actor_" + aid
 	root.position = pos
@@ -350,12 +355,16 @@ func _spawn_actor(aid: String, display_name: String, sprite_path: String, pos: V
 	var sp := Sprite2D.new()
 	sp.name = "Sprite"
 	sp.texture = ThemeHelper.load_tex(sprite_path)
-	sp.hframes = 3
-	sp.vframes = 4
+	sp.hframes = hf
+	sp.vframes = vf
 	sp.scale = Vector2(_actor_scale, _actor_scale)
-	sp.offset = Vector2(0, -56)
+	sp.offset = Vector2(0, -56 if vf == 4 else -96)
 	root.add_child(sp)
-	_apply_actor_frame(sp, facing, 1)
+	if vf == 4:
+		_apply_actor_frame(sp, facing, 1)
+	else:
+		sp.frame = 0
+		sp.scale = Vector2(0.54 * _actor_scale, 0.54 * _actor_scale)
 
 	_actors[aid] = {
 		"id": aid,
@@ -522,7 +531,15 @@ func _update_contextual_prompt() -> void:
 		var d := _player_node.position.distance_to(ep)
 		if d < rad and d < best_dist:
 			best_dist = d
-			_active_interact = {"kind": "exit", "data": ex, "label": "[E] %s" % str(ex.get("label", "Interact"))}
+			var elbl := str(ex.get("label", "Interact"))
+			var ex_id := str(ex.get("id", ""))
+			if ex_id == "valve_a_trig" and GameState.has_flag("valve_a_open"):
+				elbl += " [OPEN]"
+			elif ex_id == "valve_b_trig" and GameState.has_flag("valve_b_open"):
+				elbl += " [OPEN]"
+			elif ex_id == "valve_c_trig" and GameState.has_flag("valve_c_open"):
+				elbl += " [OPEN]"
+			_active_interact = {"kind": "exit", "data": ex, "label": "[E] %s" % elbl}
 			target_world_pos = ep + Vector2(0, -84)
 
 	if _active_interact.is_empty():
@@ -565,8 +582,13 @@ func _trigger_interact() -> void:
 
 func _open_pause_menu() -> void:
 	AudioManager.play_sfx("ui_confirm")
+	_menu_pill.visible = false
+	_prompt_panel.visible = false
 	_pause_menu = PauseMenuScene.instantiate()
-	_pause_menu.closed.connect(func(): _pause_menu = null)
+	_pause_menu.closed.connect(func():
+		_pause_menu = null
+		_menu_pill.visible = true
+	)
 	_hud_layer.add_child(_pause_menu)
 
 
@@ -586,6 +608,9 @@ func _passes_visibility_rules(entry: Dictionary) -> bool:
 	var rflag := str(entry.get("require_flag", ""))
 	if rflag != "" and not GameState.has_flag(rflag):
 		return false
+	for raf in entry.get("require_all_flags", []):
+		if not GameState.has_flag(str(raf)):
+			return false
 	var min_tier := GameState.safe_int(entry.get("min_tier", 0), 0)
 	if min_tier > 0 and GameState.keep_tier < min_tier:
 		return false

@@ -6,36 +6,45 @@
   "actor_scale": 1.14,
   "ground_texture": "res://assets/art/maps/highbridge_market_ground.png",
   "map_size": [2048, 1152],
-  "walk_bounds": [120, 240, 1920, 880],
+  "walk_bounds": [80, 140, 1985, 965],
+  "walk_polygons": [
+    [[80, 140], [345, 140], [455, 385], [475, 645], [525, 845], [345, 965], [80, 965]],
+    [[345, 625], [1425, 315], [1565, 445], [485, 815]],
+    [[1155, 195], [1985, 195], [1985, 435], [1525, 485], [1345, 425], [1145, 305]],
+    [[1515, 425], [1815, 385], [1985, 545], [1965, 845], [1665, 765], [1525, 565]]
+  ],
   "ambient": {
     "tint": [1.0, 0.97, 0.92, 1.0],
     "particles": "sunlit_sea_mist"
   },
   "spawns": {
-    "default": [310, 725, "right"],
-    "from_road": [310, 725, "right"],
-    "after_duel": [865, 555, "right"],
-    "from_citadel": [1765, 365, "left"]
+    "default": [295, 725, "right"],
+    "from_road": [295, 725, "right"],
+    "after_duel": [865, 565, "right"],
+    "from_citadel": [1765, 345, "left"]
   },
-  "colliders": [],
+  "colliders": [
+    {"name": "farid_stall_col", "rect": [1555, 255, 120, 60]}
+  ],
   "props": [
-    {"id": "hb_stall_farid", "texture": "res://assets/art/props/market_stall.png", "pos": [1615, 285], "scale": 0.78, "shadow_scale": [1.45, 0.6]},
-    {"id": "hb_banner_w", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [615, 555], "scale": 0.74, "shadow_scale": [0.5, 0.3]},
-    {"id": "hb_banner_e", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [1335, 395], "scale": 0.74, "shadow_scale": [0.5, 0.3]},
-    {"id": "hb_crates", "texture": "res://assets/art/props/crates_barrels.png", "pos": [445, 595], "scale": 0.60, "shadow_scale": [0.8, 0.4]},
-    {"id": "hb_skiff", "texture": "res://assets/art/props/fishing_skiff.png", "pos": [1545, 865], "scale": 0.86, "bob": true, "flip_h": true, "shadow_scale": [1.5, 0.55]}
+    {"id": "hb_stall_farid", "texture": "res://assets/art/props/market_stall.png", "pos": [1615, 295], "scale": 0.76, "shadow_scale": [1.45, 0.6]},
+    {"id": "hb_banner_w", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [545, 635], "scale": 0.72, "shadow_scale": [0.5, 0.3]},
+    {"id": "hb_banner_e", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [1365, 395], "scale": 0.72, "shadow_scale": [0.5, 0.3]},
+    {"id": "hb_crates", "texture": "res://assets/art/props/crates_barrels.png", "pos": [215, 645], "scale": 0.58, "shadow_scale": [0.8, 0.4]},
+    {"id": "hb_skiff", "texture": "res://assets/art/props/fishing_skiff.png", "pos": [1545, 885], "scale": 0.86, "bob": true, "flip_h": true, "shadow_scale": [1.5, 0.55]}
   ],
   "npcs": [
-    {"id": "rosa", "name": "Rosa", "sprite": "res://assets/art/sprites/rosa_overworld.png", "pos": [420, 685], "facing": "right", "dialogue_id": "recruit_rosa", "hide_if_recruited": "rosa"},
-    {"id": "tessa", "name": "Tessa", "sprite": "res://assets/art/sprites/tessa_overworld.png", "pos": [265, 420], "facing": "down", "dialogue_id": "recruit_tessa", "hide_if_recruited": "tessa"},
-    {"id": "farid", "name": "Farid", "sprite": "res://assets/art/sprites/farid_overworld.png", "pos": [1555, 355], "facing": "left", "dialogue_id": "recruit_farid", "hide_if_recruited": "farid"},
-    {"id": "noemi", "name": "Noemi", "sprite": "res://assets/art/sprites/noemi_overworld.png", "pos": [1745, 675], "facing": "left", "dialogue_id": "recruit_noemi", "hide_if_recruited": "noemi"},
-    {"id": "henrik_bridge", "name": "Captain Henrik", "sprite": "res://assets/art/sprites/henrik_overworld.png", "pos": [1075, 505], "facing": "left", "dialogue_id": "event_highbridge_duel", "hide_if_flag": "duel_henrik_won"},
-    {"id": "nadia_bridge", "name": "Nadia", "sprite": "res://assets/art/sprites/nadia_overworld.png", "pos": [975, 520], "facing": "right", "dialogue_id": "event_highbridge_duel", "hide_if_flag": "duel_henrik_won"}
+    {"id": "rosa", "name": "Rosa", "sprite": "res://assets/art/sprites/rosa_overworld.png", "pos": [345, 725], "facing": "right", "dialogue_id": "recruit_rosa", "hide_if_recruited": "rosa"},
+    {"id": "tessa", "name": "Tessa", "sprite": "res://assets/art/sprites/tessa_overworld.png", "pos": [255, 375], "facing": "down", "dialogue_id": "recruit_tessa", "hide_if_recruited": "tessa"},
+    {"id": "hb_baker", "name": "Highbridge Grocer", "sprite": "res://assets/art/sprites/maren_overworld.png", "pos": [295, 505], "facing": "down", "dialogue_id": "highbridge_evening_watch"},
+    {"id": "farid", "name": "Farid", "sprite": "res://assets/art/sprites/farid_overworld.png", "pos": [1505, 365], "facing": "left", "dialogue_id": "recruit_farid", "hide_if_recruited": "farid"},
+    {"id": "noemi", "name": "Noemi", "sprite": "res://assets/art/sprites/noemi_overworld.png", "pos": [1745, 645], "facing": "left", "dialogue_id": "recruit_noemi", "hide_if_recruited": "noemi"},
+    {"id": "henrik_bridge", "name": "Captain Henrik", "sprite": "res://assets/art/sprites/henrik_overworld.png", "pos": [1065, 495], "facing": "left", "dialogue_id": "event_highbridge_duel", "hide_if_flag": "duel_henrik_won"},
+    {"id": "nadia_bridge", "name": "Nadia", "sprite": "res://assets/art/sprites/nadia_overworld.png", "pos": [955, 525], "facing": "right", "dialogue_id": "event_highbridge_duel", "hide_if_flag": "duel_henrik_won"}
   ],
   "exits": [
-    {"id": "west_road", "label": "Return West to Sluice-Gate Road", "pos": [205, 765], "radius": 84, "target_map": "sluice_road", "target_spawn": "from_highbridge"},
-    {"id": "east_citadel", "label": "Approach The Sluice Citadel", "pos": [1865, 340], "radius": 92, "target_map": "sluice_citadel", "target_spawn": "from_highbridge", "require_flag": "duel_henrik_won"}
+    {"id": "west_road", "label": "Return West to Sluice-Gate Road", "pos": [195, 775], "radius": 86, "target_map": "sluice_road", "target_spawn": "from_highbridge"},
+    {"id": "east_citadel", "label": "Approach The Sluice Citadel", "pos": [1865, 335], "radius": 92, "target_map": "sluice_citadel", "target_spawn": "from_highbridge", "require_all_flags": ["duel_henrik_won", "war_sluice_harbor_won"]}
   ],
   "on_enter_cutscene": {
     "flag_not_set": "highbridge_intro_seen",

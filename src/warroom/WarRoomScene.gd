@@ -1,7 +1,8 @@
 extends Control
 ## WarRoomScene — Illustrated Tabletop War-Room Battle on a Hand-Painted Parchment & Wood Map.
-## Carved wooden crest tokens, glowing movement zones, directional flanking arrows, terrain bonuses,
-## commander Pair-Orders, and bold portrait clash banners — ZERO ASCII/Unicode grid slop!
+## Real terrain combat modifiers (Fortress, Bridge, High Ground, Water/Skiff), real movement rules,
+## scenario objectives (Abbey Gate breach defeat / Iron Boom-Chain capture victory), objective-seeking
+## BFS enemy AI, clash-in-progress input lock, and portrait clash banners.
 
 var war_id: String = "war_causeway_defense"
 var war_data: Dictionary = {}
@@ -12,7 +13,9 @@ var _header_title: Label
 var _turn_lbl: Label
 var _objective_lbl: Label
 var _selected_card_lbl: Label
+var _terrain_info_lbl: Label
 var _action_box: VBoxContainer
+var _end_btn: Button
 var _clash_overlay: Control
 var _clash_left_p: TextureRect
 var _clash_right_p: TextureRect
@@ -20,14 +23,17 @@ var _clash_text: Label
 var _result_overlay: Control
 var _result_title: Label
 var _result_body: Label
+var _result_btn: Button
 var _discard_bin: Node
 
-var _nodes: Dictionary = {}     # node_id -> {id, name, pos_uv, terrain, neighbors}
+var _nodes: Dictionary = {}
 var _units: Array[Dictionary] = []
 var _selected_unit: Dictionary = {}
 var _turn_num: int = 1
 var _player_phase: bool = true
+var _resolving_clash: bool = false
 var _battle_over: bool = false
+var _player_won: bool = false
 
 
 func _ready() -> void:
@@ -39,41 +45,14 @@ func _ready() -> void:
 		war_id = SceneRouter.pending_war_id
 	war_data = DataRegistry.get_war_battle(war_id)
 	if war_data.is_empty():
-		war_data = _fallback_war()
+		push_error("WarRoomScene: unknown war_id %s" % war_id)
+		return
 
 	_build_ui()
 	_load_scenario()
 	get_viewport().size_changed.connect(_redraw_board)
 	_redraw_board()
-
 	AudioManager.play_music("warroom_table", true)
-
-
-func _fallback_war() -> Dictionary:
-	return {
-		"id": "war_causeway_defense",
-		"title": "Defense of the Bellwater Causeway",
-		"objective": "Hold Bellwater Causeway or rout Veren's Vanguard.",
-		"victory_flag": "war_causeway_won",
-		"return_map": "bellwater_keep",
-		"post_dialogue": "after_war_causeway",
-		"nodes": [
-			{"id": "abbey_gate", "name": "Abbey Gate", "uv": [0.22, 0.62], "terrain": "Fortress (+2 DEF)", "neighbors": ["causeway", "harbor_cove"]},
-			{"id": "causeway", "name": "Stone Causeway", "uv": [0.43, 0.56], "terrain": "Bridge (+1 DEF)", "neighbors": ["abbey_gate", "olive_ridge", "salt_flats"]},
-			{"id": "harbor_cove", "name": "South Shallows", "uv": [0.36, 0.78], "terrain": "Water (Skiffs +2)", "neighbors": ["abbey_gate", "salt_flats"]},
-			{"id": "olive_ridge", "name": "Olive Ridge", "uv": [0.58, 0.34], "terrain": "High Ground (+2 ATK)", "neighbors": ["causeway", "veren_camp"]},
-			{"id": "salt_flats", "name": "Tidal Flats", "uv": [0.64, 0.68], "terrain": "Open Brine", "neighbors": ["causeway", "harbor_cove", "veren_camp"]},
-			{"id": "veren_camp", "name": "Sluice Outpost", "uv": [0.80, 0.48], "terrain": "Palisade (+1 DEF)", "neighbors": ["olive_ridge", "salt_flats"]}
-		],
-		"units": [
-			{"id": "u_tomas", "name": "Oakhaven Levy", "leader": "Tomas", "portrait": "tomas_determined", "faction": "ally", "node": "causeway", "hp": 10, "max_hp": 10, "atk": 4, "def": 3, "order": "Hold Fast (+2 DEF)"},
-			{"id": "u_clara", "name": "Bellwater Crossbows", "leader": "Clara", "portrait": "clara_determined", "faction": "ally", "node": "abbey_gate", "hp": 8, "max_hp": 8, "atk": 5, "def": 2, "order": "Volley Fire"},
-			{"id": "u_bram", "name": "Harbor Skiffs", "leader": "Bram", "portrait": "bram_stern", "faction": "ally", "node": "harbor_cove", "hp": 9, "max_hp": 9, "atk": 4, "def": 2, "order": "Flank Tide"},
-			{"id": "e_henrik", "name": "Veren Toll-Guard", "leader": "Henrik", "portrait": "henrik_stern", "faction": "enemy", "node": "olive_ridge", "hp": 10, "max_hp": 10, "atk": 4, "def": 3},
-			{"id": "e_levy", "name": "Veren Halberds", "leader": "Sluice Warden", "portrait": "henrik_neutral", "faction": "enemy", "node": "salt_flats", "hp": 9, "max_hp": 9, "atk": 3, "def": 2},
-			{"id": "e_arbalest", "name": "Canal Arbalests", "leader": "Captain", "portrait": "henrik_neutral", "faction": "enemy", "node": "veren_camp", "hp": 8, "max_hp": 8, "atk": 4, "def": 2}
-		]
-	}
 
 
 func _build_ui() -> void:
@@ -108,29 +87,29 @@ func _build_ui() -> void:
 
 	_header_title = Label.new()
 	_header_title.text = str(war_data.get("title", "War Table")).to_upper()
-	ThemeHelper.style_label(_header_title, 22, ThemeHelper.CREAM_TEXT, "display")
+	ThemeHelper.style_label(_header_title, 21, ThemeHelper.CREAM_TEXT, "display")
 	thb.add_child(_header_title)
 
 	_objective_lbl = Label.new()
 	_objective_lbl.text = str(war_data.get("objective", ""))
 	_objective_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_objective_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ThemeHelper.style_label(_objective_lbl, 17, ThemeHelper.CREAM_MUTED, "italic")
+	ThemeHelper.style_label(_objective_lbl, 16, ThemeHelper.CREAM_MUTED, "italic")
 	thb.add_child(_objective_lbl)
 
 	_turn_lbl = Label.new()
 	_turn_lbl.text = "TURN 1 · BELLWATER PHASE"
-	ThemeHelper.style_label(_turn_lbl, 17, ThemeHelper.BRASS_GOLD, "display")
+	ThemeHelper.style_label(_turn_lbl, 16, ThemeHelper.BRASS_GOLD, "display")
 	thb.add_child(_turn_lbl)
 
-	# 4. Right Parchment Tactical Command Folio (fixed clean width, zero right-edge overflow!)
+	# 4. Right Parchment Tactical Command Folio
 	var side_p := PanelContainer.new()
 	side_p.name = "WarCommandFolio"
 	side_p.anchor_left = 1.0
 	side_p.anchor_right = 1.0
 	side_p.anchor_top = 0.0
 	side_p.anchor_bottom = 1.0
-	side_p.offset_left = -314
+	side_p.offset_left = -318
 	side_p.offset_right = -16
 	side_p.offset_top = 78
 	side_p.offset_bottom = -18
@@ -150,8 +129,14 @@ func _build_ui() -> void:
 	_selected_card_lbl = Label.new()
 	_selected_card_lbl.text = "Select a carved teal Bellwater regiment on the map to issue orders."
 	_selected_card_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ThemeHelper.style_label(_selected_card_lbl, 17, ThemeHelper.INK_DARK, "body")
+	ThemeHelper.style_label(_selected_card_lbl, 16, ThemeHelper.INK_DARK, "semibold")
 	svb.add_child(_selected_card_lbl)
+
+	_terrain_info_lbl = Label.new()
+	_terrain_info_lbl.text = ""
+	_terrain_info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeHelper.style_label(_terrain_info_lbl, 15, ThemeHelper.AEGEAN_TEAL, "italic")
+	svb.add_child(_terrain_info_lbl)
 
 	_action_box = VBoxContainer.new()
 	_action_box.name = "WarActions"
@@ -159,13 +144,19 @@ func _build_ui() -> void:
 	_action_box.add_theme_constant_override("separation", 8)
 	svb.add_child(_action_box)
 
-	var end_btn := Button.new()
-	end_btn.name = "BtnEndPhase"
-	end_btn.text = "End Bellwater Phase"
-	end_btn.custom_minimum_size = Vector2(0, 42)
-	ThemeHelper.style_button(end_btn, 18, true)
-	end_btn.pressed.connect(_end_player_phase)
-	svb.add_child(end_btn)
+	var rules_lbl := Label.new()
+	rules_lbl.text = "Terrain bonuses apply live in every clash. Skiffs rule Water; Infantry hold Bridges & Forts."
+	rules_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ThemeHelper.style_label(rules_lbl, 14, ThemeHelper.INK_MUTED, "italic")
+	svb.add_child(rules_lbl)
+
+	_end_btn = Button.new()
+	_end_btn.name = "BtnEndPhase"
+	_end_btn.text = "End Bellwater Phase"
+	_end_btn.custom_minimum_size = Vector2(0, 42)
+	ThemeHelper.style_button(_end_btn, 18, true)
+	_end_btn.pressed.connect(_end_player_phase)
+	svb.add_child(_end_btn)
 
 	# 5. Bold Illustrated Clash Banner Overlay
 	_clash_overlay = Control.new()
@@ -174,14 +165,14 @@ func _build_ui() -> void:
 	_clash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_clash_overlay)
 	var cdim := ColorRect.new()
-	cdim.color = Color(0.10, 0.07, 0.05, 0.45)
+	cdim.color = Color(0.10, 0.07, 0.05, 0.48)
 	cdim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_clash_overlay.add_child(cdim)
 	var cband := PanelContainer.new()
-	cband.anchor_left = 0.10
-	cband.anchor_right = 0.90
-	cband.anchor_top = 0.30
-	cband.anchor_bottom = 0.62
+	cband.anchor_left = 0.08
+	cband.anchor_right = 0.92
+	cband.anchor_top = 0.28
+	cband.anchor_bottom = 0.64
 	cband.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(16, 20))
 	_clash_overlay.add_child(cband)
 	var chb := HBoxContainer.new()
@@ -197,7 +188,7 @@ func _build_ui() -> void:
 	_clash_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_clash_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_clash_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ThemeHelper.style_label(_clash_text, 24, ThemeHelper.INK_DARK, "display")
+	ThemeHelper.style_label(_clash_text, 22, ThemeHelper.INK_DARK, "display")
 	chb.add_child(_clash_text)
 	_clash_right_p = TextureRect.new()
 	_clash_right_p.custom_minimum_size = Vector2(180, 180)
@@ -219,7 +210,7 @@ func _build_ui() -> void:
 	rcc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_result_overlay.add_child(rcc)
 	var rpan := PanelContainer.new()
-	rpan.custom_minimum_size = Vector2(520, 260)
+	rpan.custom_minimum_size = Vector2(540, 270)
 	rpan.add_theme_stylebox_override("panel", ThemeHelper.make_parchment_box(20, 24))
 	rcc.add_child(rpan)
 	var rvb := VBoxContainer.new()
@@ -232,28 +223,37 @@ func _build_ui() -> void:
 	_result_body = Label.new()
 	_result_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ThemeHelper.style_label(_result_body, 20, ThemeHelper.INK_DARK, "body")
+	ThemeHelper.style_label(_result_body, 19, ThemeHelper.INK_DARK, "body")
 	rvb.add_child(_result_body)
-	var rbtn := Button.new()
-	rbtn.text = "Continue Campaign"
-	rbtn.custom_minimum_size = Vector2(220, 44)
-	rbtn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ThemeHelper.style_button(rbtn, 19, true)
-	rbtn.pressed.connect(_on_finish_war)
-	rvb.add_child(rbtn)
+	_result_btn = Button.new()
+	_result_btn.text = "Continue Campaign"
+	_result_btn.custom_minimum_size = Vector2(220, 44)
+	_result_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ThemeHelper.style_button(_result_btn, 19, true)
+	_result_btn.pressed.connect(_on_finish_war)
+	rvb.add_child(_result_btn)
 
 
 func _load_scenario() -> void:
 	_nodes.clear()
 	_units.clear()
+	_turn_num = 1
+	_player_phase = true
+	_resolving_clash = false
+	_battle_over = false
+	_player_won = false
 	for nd in war_data.get("nodes", []):
 		_nodes[str(nd["id"])] = nd
 	for u in war_data.get("units", []):
 		var copy: Dictionary = u.duplicate(true)
+		# Respect recruitment state so unrecruited allies never appear out of thin air!
+		var req_rec := str(copy.get("require_recruited", ""))
+		if req_rec != "" and not GameState.is_recruited(req_rec):
+			copy["leader"] = str(copy.get("fallback_leader", "Bellwater Captain"))
+			copy["portrait"] = str(copy.get("fallback_portrait", "bram_determined"))
 		copy["acted"] = false
 		copy["fortified"] = false
 		_units.append(copy)
-	# Auto-select Tomas's vanguard regiment cleanly so the board is immediately tactical!
 	for u in _units:
 		if str(u["faction"]) == "ally":
 			_selected_unit = u
@@ -264,10 +264,10 @@ func _node_screen_pos(nd: Dictionary) -> Vector2:
 	var vp := get_viewport_rect().size
 	if vp.x < 100.0:
 		vp = Vector2(1280, 720)
-	var map_w := vp.x - 330.0  # Keep tokens cleanly left of Command Folio!
+	var map_w := vp.x - 336.0
 	var map_h := vp.y - 84.0
 	var uv: Array = nd.get("uv", [0.5, 0.5])
-	return Vector2(28.0 + float(uv[0]) * map_w, 74.0 + float(uv[1]) * map_h)
+	return Vector2(26.0 + float(uv[0]) * map_w, 74.0 + float(uv[1]) * map_h)
 
 
 func _unit_at(node_id: String) -> Dictionary:
@@ -277,17 +277,62 @@ func _unit_at(node_id: String) -> Dictionary:
 	return {}
 
 
+func _can_unit_enter_node(u: Dictionary, node_id: String) -> bool:
+	var nd: Dictionary = _nodes.get(node_id, {})
+	if nd.is_empty():
+		return false
+	var utype := str(u.get("unit_type", "infantry"))
+	var is_water := GameState.is_truthy(nd.get("is_water", false))
+	if utype == "infantry" and is_water:
+		return false
+	if utype == "skiff" and not is_water:
+		# Skiffs can land on piers/flats/bridges touching water, not inland Highbridge Road or Olive Ridge
+		var nid := str(nd.get("id", ""))
+		if nid == "olive_ridge" or nid == "veren_camp" or nid == "north_road" or nid == "lock_bastion":
+			return false
+	return true
+
+
+func get_effective_atk(u: Dictionary) -> int:
+	var base := int(u.get("atk", 4))
+	var nd: Dictionary = _nodes.get(str(u.get("node", "")), {})
+	var bonus := GameState.safe_int(nd.get("atk_bonus", 0), 0)
+	if str(u.get("unit_type", "")) == "skiff" and GameState.is_truthy(nd.get("is_water", false)):
+		bonus += GameState.safe_int(nd.get("skiff_atk", 0), 0)
+	return base + bonus
+
+
+func get_effective_def(u: Dictionary) -> int:
+	var base := int(u.get("def", 2))
+	var nd: Dictionary = _nodes.get(str(u.get("node", "")), {})
+	var bonus := GameState.safe_int(nd.get("def_bonus", 0), 0)
+	if str(u.get("unit_type", "")) == "skiff" and GameState.is_truthy(nd.get("is_water", false)):
+		bonus += GameState.safe_int(nd.get("skiff_def", 0), 0)
+	if bool(u.get("fortified", false)):
+		bonus += 2
+	return base + bonus
+
+
 func _redraw_board() -> void:
 	ThemeHelper.safe_clear_children(_board_layer, _discard_bin)
 	_turn_lbl.text = "TURN %d · %s" % [_turn_num, "BELLWATER PHASE" if _player_phase else "VEREN ADVANCE"]
+	_end_btn.disabled = (not _player_phase) or _resolving_clash or _battle_over
+
+	if not _selected_unit.is_empty() and int(_selected_unit.get("hp", 0)) <= 0:
+		_selected_unit = {}
 
 	var reachable: Array[String] = []
-	if not _selected_unit.is_empty() and not bool(_selected_unit["acted"]):
+	if not _selected_unit.is_empty() and int(_selected_unit["hp"]) > 0 and not bool(_selected_unit["acted"]) and _player_phase and not _resolving_clash:
 		var cur_nd: Dictionary = _nodes.get(str(_selected_unit["node"]), {})
 		for nb in cur_nd.get("neighbors", []):
-			reachable.append(str(nb))
+			var nbs := str(nb)
+			var occ := _unit_at(nbs)
+			if not occ.is_empty() and str(occ["faction"]) == "enemy":
+				reachable.append(nbs)
+			elif occ.is_empty() and _can_unit_enter_node(_selected_unit, nbs):
+				reachable.append(nbs)
 
-	# Draw carved tactical route links between neighboring regions
+	# Draw carved tactical route links between neighboring regions (+ golden arrow ticks on reachable routes)
 	var drawn_pairs := {}
 	for nid in _nodes.keys():
 		var nd: Dictionary = _nodes[nid]
@@ -307,25 +352,31 @@ func _redraw_board() -> void:
 				(str(_selected_unit["node"]) == nbs and reachable.has(nid))
 			)
 			line.width = 5.0 if is_hl else 3.0
-			line.default_color = Color(0.84, 0.62, 0.22, 0.92) if is_hl else Color(0.32, 0.22, 0.14, 0.62)
+			line.default_color = Color(0.86, 0.62, 0.20, 0.94) if is_hl else Color(0.30, 0.20, 0.12, 0.58)
 			_board_layer.add_child(line)
 
-	# Draw Region Medallions + Carved Wooden Crest Tokens!
+	# Draw Compact Region Medallions + Carved Wooden Crest Tokens (lets painted map breathe!)
+	var defeat_nd := str(war_data.get("defeat_node", ""))
+	var capture_nd := str(war_data.get("capture_node", ""))
 	for nid in _nodes.keys():
 		var nd: Dictionary = _nodes[nid]
 		var pos := _node_screen_pos(nd)
 		var is_reach := reachable.has(nid)
 		var occ := _unit_at(nid)
 
-		# Glowing parchment region medallion
 		var reg_p := PanelContainer.new()
 		reg_p.name = "Region_" + nid
-		reg_p.position = pos - Vector2(68, 22)
-		reg_p.custom_minimum_size = Vector2(136, 44)
+		reg_p.position = pos - Vector2(64, 20)
+		reg_p.custom_minimum_size = Vector2(128, 40)
 		var rsb := StyleBoxFlat.new()
-		rsb.bg_color = Color(0.96, 0.90, 0.72, 0.92) if is_reach else Color(0.92, 0.87, 0.76, 0.84)
-		rsb.border_color = Color(0.82, 0.56, 0.16, 1.0) if is_reach else ThemeHelper.BORDER_WOOD
-		rsb.set_border_width_all(3 if is_reach else 2)
+		rsb.bg_color = Color(0.96, 0.90, 0.72, 0.90) if is_reach else Color(0.93, 0.88, 0.78, 0.82)
+		if nid == defeat_nd:
+			rsb.border_color = ThemeHelper.AEGEAN_TEAL
+		elif nid == capture_nd:
+			rsb.border_color = ThemeHelper.TERRACOTTA
+		else:
+			rsb.border_color = Color(0.82, 0.56, 0.16, 1.0) if is_reach else ThemeHelper.BORDER_WOOD
+		rsb.set_border_width_all(3 if (is_reach or nid == defeat_nd or nid == capture_nd) else 2)
 		rsb.set_corner_radius_all(8)
 		rsb.set_content_margin_all(4)
 		reg_p.add_theme_stylebox_override("panel", rsb)
@@ -335,48 +386,50 @@ func _redraw_board() -> void:
 		rvb.add_theme_constant_override("separation", 0)
 		reg_p.add_child(rvb)
 		var rlbl := Label.new()
-		rlbl.text = str(nd["name"])
+		var tag := " [DEFEND]" if nid == defeat_nd else (" [GOAL]" if nid == capture_nd else "")
+		rlbl.text = str(nd["name"]) + tag
 		rlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ThemeHelper.style_label(rlbl, 14, ThemeHelper.INK_DARK, "bold")
+		ThemeHelper.style_label(rlbl, 13, ThemeHelper.INK_DARK, "bold")
 		rvb.add_child(rlbl)
 		var tlbl := Label.new()
 		tlbl.text = str(nd.get("terrain", ""))
 		tlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ThemeHelper.style_label(tlbl, 12, ThemeHelper.INK_MUTED, "italic")
+		ThemeHelper.style_label(tlbl, 11, ThemeHelper.INK_MUTED, "italic")
 		rvb.add_child(tlbl)
 
 		if not occ.is_empty():
 			var is_ally := str(occ["faction"]) == "ally"
 			var is_sel := (not _selected_unit.is_empty()) and str(_selected_unit["id"]) == str(occ["id"])
-			# Carved Wooden Crest Token!
 			var tok := Button.new()
 			tok.name = "Token_" + str(occ["id"])
-			tok.position = pos - Vector2(76, 86)
-			tok.custom_minimum_size = Vector2(152, 58)
+			tok.position = pos - Vector2(68, 76)
+			tok.custom_minimum_size = Vector2(136, 52)
 			var tsb := StyleBoxFlat.new()
 			if is_ally:
-				tsb.bg_color = Color(0.14, 0.42, 0.46, 0.96) if not bool(occ["acted"]) else Color(0.24, 0.34, 0.36, 0.88)
+				tsb.bg_color = Color(0.14, 0.42, 0.46, 0.95) if not bool(occ["acted"]) else Color(0.24, 0.34, 0.36, 0.88)
 			else:
-				tsb.bg_color = Color(0.54, 0.22, 0.18, 0.96)
+				tsb.bg_color = Color(0.56, 0.22, 0.18, 0.95)
 			tsb.border_color = Color(0.95, 0.78, 0.36, 1.0) if is_sel else Color(0.24, 0.16, 0.10, 1.0)
 			tsb.set_border_width_all(4 if is_sel else 2)
-			tsb.set_corner_radius_all(8)
-			tsb.set_content_margin_all(6)
+			tsb.set_corner_radius_all(10)
+			tsb.set_content_margin_all(5)
 			tok.add_theme_stylebox_override("normal", tsb)
 			tok.add_theme_stylebox_override("hover", tsb)
 			tok.add_theme_stylebox_override("focus", tsb)
 			tok.add_theme_stylebox_override("pressed", tsb)
 			tok.add_theme_color_override("font_color", ThemeHelper.CREAM_TEXT)
 			tok.add_theme_font_override("font", ThemeHelper.font_body_bold)
-			tok.add_theme_font_size_override("font_size", 14)
+			tok.add_theme_font_size_override("font_size", 13)
 			tok.text = "%s\n%s · %d/%d" % [str(occ["name"]), str(occ["leader"]), int(occ["hp"]), int(occ["max_hp"])]
 			tok.pressed.connect(func():
+				if _resolving_clash or not _player_phase or _battle_over:
+					return
 				AudioManager.play_sfx("wood_token")
-				if is_ally and _player_phase:
+				if is_ally and int(occ["hp"]) > 0:
 					_selected_unit = occ
 					_redraw_board()
-				elif not is_ally and is_reach and not _selected_unit.is_empty() and not bool(_selected_unit["acted"]):
-					_execute_clash(_selected_unit, occ)
+				elif (not is_ally) and is_reach and not _selected_unit.is_empty() and int(_selected_unit["hp"]) > 0 and not bool(_selected_unit["acted"]):
+					_execute_clash(_selected_unit, occ, false)
 			)
 			_board_layer.add_child(tok)
 
@@ -387,23 +440,32 @@ func _refresh_folio() -> void:
 	ThemeHelper.safe_clear_children(_action_box, _discard_bin)
 	if _selected_unit.is_empty() or int(_selected_unit["hp"]) <= 0:
 		_selected_card_lbl.text = "Select a carved Bellwater token on the map to issue orders."
+		_terrain_info_lbl.text = ""
 		return
 
 	var nd: Dictionary = _nodes.get(str(_selected_unit["node"]), {})
+	var eff_atk := get_effective_atk(_selected_unit)
+	var eff_def := get_effective_def(_selected_unit)
 	_selected_card_lbl.text = "%s (%s)\nPosition: %s\nStrength: %d/%d  |  ATK %d  DEF %d%s" % [
 		str(_selected_unit["name"]),
 		str(_selected_unit["leader"]),
 		str(nd.get("name", "")),
 		int(_selected_unit["hp"]),
 		int(_selected_unit["max_hp"]),
-		int(_selected_unit["atk"]),
-		int(_selected_unit["def"]),
+		eff_atk,
+		eff_def,
 		"\n(Orders Completed)" if bool(_selected_unit["acted"]) else ""
 	]
+	var ord_n := str(_selected_unit.get("order_name", ""))
+	var ord_d := str(_selected_unit.get("order_desc", ""))
+	_terrain_info_lbl.text = "Terrain: %s\nUnit Trait — %s: %s" % [
+		str(nd.get("terrain", "Open")), ord_n, ord_d
+	] if ord_n != "" else "Terrain: %s" % str(nd.get("terrain", "Open"))
 
-	if bool(_selected_unit["acted"]) or not _player_phase:
+	if bool(_selected_unit["acted"]) or not _player_phase or _resolving_clash or _battle_over:
 		return
 
+	var is_volley := str(_selected_unit.get("order_name", "")) == "Ranged Volley"
 	for nb in nd.get("neighbors", []):
 		var nbs := str(nb)
 		if not _nodes.has(nbs):
@@ -412,13 +474,17 @@ func _refresh_folio() -> void:
 		if not occ.is_empty() and str(occ["faction"]) != "enemy":
 			continue
 		var nb_name := str(_nodes[nbs]["name"])
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(246, 38)
-		b.clip_text = true
 		if occ.is_empty():
+			if not _can_unit_enter_node(_selected_unit, nbs):
+				continue
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(246, 36)
+			b.clip_text = true
 			b.text = "Move -> %s" % nb_name
 			ThemeHelper.style_button(b, 15, false)
 			b.pressed.connect(func():
+				if _resolving_clash or not _player_phase or _battle_over or bool(_selected_unit["acted"]):
+					return
 				AudioManager.play_sfx("wood_token")
 				_selected_unit["node"] = nbs
 				_selected_unit["acted"] = true
@@ -427,17 +493,26 @@ func _refresh_folio() -> void:
 			)
 			_action_box.add_child(b)
 		elif str(occ["faction"]) == "enemy":
-			b.text = "Attack %s" % nb_name
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(246, 36)
+			b.clip_text = true
+			b.text = ("Volley -> %s" if is_volley else "Attack %s") % nb_name
 			ThemeHelper.style_button(b, 15, true)
-			b.pressed.connect(func(): _execute_clash(_selected_unit, occ))
+			b.pressed.connect(func():
+				if _resolving_clash or not _player_phase or _battle_over or bool(_selected_unit["acted"]):
+					return
+				_execute_clash(_selected_unit, occ, is_volley)
+			)
 			_action_box.add_child(b)
 
 	var fort_b := Button.new()
 	fort_b.text = "Fortify (+2 DEF)"
-	fort_b.custom_minimum_size = Vector2(246, 38)
+	fort_b.custom_minimum_size = Vector2(246, 36)
 	fort_b.clip_text = true
 	ThemeHelper.style_button(fort_b, 15, false)
 	fort_b.pressed.connect(func():
+		if _resolving_clash or not _player_phase or _battle_over or bool(_selected_unit["acted"]):
+			return
 		AudioManager.play_sfx("wood_token")
 		_selected_unit["fortified"] = true
 		_selected_unit["acted"] = true
@@ -446,67 +521,138 @@ func _refresh_folio() -> void:
 	_action_box.add_child(fort_b)
 
 
-func _execute_clash(attacker: Dictionary, defender: Dictionary) -> void:
+func _execute_clash(attacker: Dictionary, defender: Dictionary, ranged_volley: bool = false) -> void:
+	if _resolving_clash or _battle_over:
+		return
+	if int(attacker.get("hp", 0)) <= 0 or int(defender.get("hp", 0)) <= 0:
+		return
+	if bool(attacker.get("acted", false)) and str(attacker.get("faction", "")) == "ally":
+		return
+	_resolving_clash = true
 	attacker["acted"] = true
-	var atk_pow := int(attacker["atk"]) + randi_range(1, 3)
-	var def_bonus := 2 if bool(defender.get("fortified", false)) else 0
-	var dmg_to_def := maxi(2, atk_pow - int(defender["def"]) - def_bonus + 2)
-	var dmg_to_atk := maxi(1, int(defender["atk"]) - int(attacker["def"]) + 1)
+	_end_btn.disabled = true
+	for ch in _action_box.get_children():
+		if ch is Button:
+			(ch as Button).disabled = true
+
+	var atk_eff := get_effective_atk(attacker) + (1 if ranged_volley else 0)
+	var def_eff := get_effective_def(defender)
+	var atk_def_eff := get_effective_def(attacker)
+	var def_atk_eff := get_effective_atk(defender)
+
+	var dmg_to_def := maxi(2, atk_eff + randi_range(1, 2) - def_eff + 2)
+	var dmg_to_atk := 0 if ranged_volley else maxi(1, def_atk_eff - atk_def_eff + 1)
 
 	defender["hp"] = maxi(0, int(defender["hp"]) - dmg_to_def)
 	attacker["hp"] = maxi(0, int(attacker["hp"]) - dmg_to_atk)
-	if int(defender["hp"]) <= 0:
+	if int(defender["hp"]) <= 0 and not ranged_volley and _can_unit_enter_node(attacker, str(defender["node"])):
 		attacker["node"] = str(defender["node"])
 
 	AudioManager.play_sfx("hit_heavy")
 	_clash_left_p.texture = ThemeHelper.load_tex("res://assets/art/portraits/%s.png" % str(attacker.get("portrait", "tomas_determined")))
 	_clash_right_p.texture = ThemeHelper.load_tex("res://assets/art/portraits/%s.png" % str(defender.get("portrait", "henrik_stern")))
-	_clash_text.text = "%s clashes with %s!\n-%d to %s   |   -%d counter" % [
-		str(attacker["name"]), str(defender["name"]), dmg_to_def, str(defender["name"]), dmg_to_atk
+	var counter_str := "No counter (Volley)" if ranged_volley else "-%d counter" % dmg_to_atk
+	_clash_text.text = "%s (ATK %d) vs %s (DEF %d)\n-%d to %s   |   %s" % [
+		str(attacker["name"]), atk_eff, str(defender["name"]), def_eff,
+		dmg_to_def, str(defender["name"]), counter_str
 	]
 	_clash_overlay.visible = true
 	if DisplayServer.get_name() != "headless":
-		await get_tree().create_timer(1.15).timeout
+		await get_tree().create_timer(1.10).timeout
 	_clash_overlay.visible = false
+	_resolving_clash = false
 	_redraw_board()
 	_check_war_end()
 
 
+func _bfs_next_step(start_id: String, goal_id: String, u: Dictionary) -> String:
+	if start_id == goal_id or not _nodes.has(goal_id):
+		return ""
+	var queue: Array = [[start_id, ""]]
+	var visited := {start_id: true}
+	while not queue.is_empty():
+		var cur: Array = queue.pop_front()
+		var cid: String = str(cur[0])
+		var first_step: String = str(cur[1])
+		var nd: Dictionary = _nodes.get(cid, {})
+		for nb in nd.get("neighbors", []):
+			var nbs := str(nb)
+			if visited.has(nbs) or not _nodes.has(nbs):
+				continue
+			if not _can_unit_enter_node(u, nbs):
+				continue
+			var step_id := nbs if first_step == "" else first_step
+			if nbs == goal_id:
+				return step_id
+			visited[nbs] = true
+			queue.append([nbs, step_id])
+	return ""
+
+
 func _end_player_phase() -> void:
-	if not _player_phase or _battle_over:
+	if not _player_phase or _resolving_clash or _battle_over:
 		return
 	_player_phase = false
 	_redraw_board()
-	# Veren AI moves & clashes
+
+	var goal_node := str(war_data.get("defeat_node", ""))
 	for u in _units:
 		if str(u["faction"]) != "enemy" or int(u["hp"]) <= 0:
 			continue
 		var nd: Dictionary = _nodes.get(str(u["node"]), {})
 		var acted := false
-		for nb in nd.get("neighbors", []):
-			var occ := _unit_at(str(nb))
-			if not occ.is_empty() and str(occ["faction"]) == "ally":
-				await _execute_clash(u, occ)
-				acted = true
-				break
+		# First: if goal node is empty & directly adjacent, seize it to win!
+		if goal_node != "" and (nd.get("neighbors", []) as Array).has(goal_node) and _unit_at(goal_node).is_empty() and _can_unit_enter_node(u, goal_node):
+			u["node"] = goal_node
+			AudioManager.play_sfx("wood_token")
+			acted = true
 		if not acted:
+			# Second: clash with an adjacent ally (prioritizing any ally defending the goal node!)
+			var best_target: Dictionary = {}
 			for nb in nd.get("neighbors", []):
-				if _unit_at(str(nb)).is_empty():
-					u["node"] = str(nb)
-					AudioManager.play_sfx("wood_token")
-					break
+				var occ := _unit_at(str(nb))
+				if not occ.is_empty() and str(occ["faction"]) == "ally":
+					if best_target.is_empty() or str(nb) == goal_node:
+						best_target = occ
+			if not best_target.is_empty():
+				await _execute_clash(u, best_target, false)
+				acted = true
+		if not acted and goal_node != "":
+			# Third: march via BFS along the shortest valid path toward the objective!
+			var nxt := _bfs_next_step(str(u["node"]), goal_node, u)
+			if nxt != "" and _unit_at(nxt).is_empty():
+				u["node"] = nxt
+				AudioManager.play_sfx("wood_token")
+				acted = true
 		if _check_war_end():
 			return
 
 	_turn_num += 1
 	_player_phase = true
 	for u in _units:
-		u["acted"] = false
-		u["fortified"] = false
+		if int(u["hp"]) > 0:
+			u["acted"] = false
+			u["fortified"] = false
 	_redraw_board()
 
 
 func _check_war_end() -> bool:
+	if _battle_over:
+		return true
+	var defeat_nd := str(war_data.get("defeat_node", ""))
+	if defeat_nd != "":
+		var occ_d := _unit_at(defeat_nd)
+		if not occ_d.is_empty() and str(occ_d["faction"]) == "enemy":
+			_show_war_result(false, "LINE BREACHED", "%s broke through %s! Rally the harbor regiments and hold the gate." % [str(occ_d["name"]), str(_nodes[defeat_nd]["name"])])
+			return true
+
+	var capture_nd := str(war_data.get("capture_node", ""))
+	if capture_nd != "":
+		var occ_c := _unit_at(capture_nd)
+		if not occ_c.is_empty() and str(occ_c["faction"]) == "ally":
+			_show_war_result(true, "BLOCKADE BROKEN", str(war_data.get("victory_text", "Bellwater seized the objective and opened the harbor!")))
+			return true
+
 	var any_enemy := false
 	var any_ally := false
 	for u in _units:
@@ -516,31 +662,35 @@ func _check_war_end() -> bool:
 			else:
 				any_ally = true
 	if not any_enemy:
-		_battle_over = true
-		var vflag := str(war_data.get("victory_flag", ""))
-		if vflag != "":
-			GameState.set_flag(vflag, true)
-		AudioManager.play_sfx("victory_chime")
-		_result_title.text = "COASTAL LINE HELD"
-		_result_body.text = str(war_data.get("victory_text", "Veren's regiments broke formation and withdrew along the canal."))
-		_result_overlay.visible = true
+		_show_war_result(true, "COASTAL LINE HELD", str(war_data.get("victory_text", "Veren's regiments broke formation and withdrew along the canal.")))
 		return true
 	if not any_ally:
-		_battle_over = true
-		_result_title.text = "LINE OVERRUN"
-		_result_body.text = "Bellwater's regiments were forced back to the keep. Re-plan the campaign."
-		_result_overlay.visible = true
+		_show_war_result(false, "LINE OVERRUN", "Bellwater's regiments were forced back to the abbey. Re-plan the campaign.")
 		return true
 	return false
 
 
+func _show_war_result(won: bool, title_txt: String, body_txt: String) -> void:
+	_battle_over = true
+	_player_won = won
+	if won:
+		var vflag := str(war_data.get("victory_flag", ""))
+		if vflag != "":
+			GameState.set_flag(vflag, true)
+		AudioManager.play_sfx("victory_chime")
+		_result_btn.text = "Continue Campaign"
+	else:
+		AudioManager.play_sfx("ui_cancel")
+		_result_btn.text = "Retry Battle"
+	_result_title.text = title_txt
+	_result_body.text = body_txt
+	_result_overlay.visible = true
+	_result_btn.grab_focus()
+
+
 func _on_finish_war() -> void:
 	AudioManager.play_sfx("ui_confirm")
-	var any_enemy := false
-	for u in _units:
-		if str(u["faction"]) == "enemy" and int(u["hp"]) > 0:
-			any_enemy = true
-	if not any_enemy:
+	if _player_won:
 		SceneRouter.go_to_overworld(str(war_data.get("return_map", "bellwater_keep")), "default", str(war_data.get("post_dialogue", "")))
 	else:
 		SceneRouter.go_to_warroom(war_id)

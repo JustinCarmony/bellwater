@@ -45,7 +45,7 @@ func _build_frame() -> void:
 	margin.add_child(outer)
 
 	var root_vb := VBoxContainer.new()
-	root_vb.add_theme_constant_override("separation", 14)
+	root_vb.add_theme_constant_override("separation", 8)
 	outer.add_child(root_vb)
 
 	# Top Header Bar: Cedar wood banner with Title + 4 Tabs + Close
@@ -99,11 +99,12 @@ func _build_frame() -> void:
 	_content_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_vb.add_child(_content_host)
 
-	# Feedback notice line (subtle brass-toned status text)
+	# Feedback notice line (collapsed when empty so 6-hero cards + 2-row Reserve bench breathe cleanly!)
 	_status_lbl = Label.new()
 	_status_lbl.name = "StatusNotice"
 	_status_lbl.text = ""
-	ThemeHelper.style_label(_status_lbl, 18, ThemeHelper.AEGEAN_TEAL, "semibold")
+	_status_lbl.visible = false
+	ThemeHelper.style_label(_status_lbl, 17, ThemeHelper.AEGEAN_TEAL, "semibold")
 	root_vb.add_child(_status_lbl)
 
 	# Clean bottom ledger strip (Location | Crowns | Recruits | Time)
@@ -132,7 +133,7 @@ func select_tab_public(tab_id: String) -> void:
 
 func _select_tab(tab_id: String) -> void:
 	_active_tab = tab_id
-	_status_lbl.text = ""
+	_set_status("")
 	for tid in _tab_buttons.keys():
 		var b: Button = _tab_buttons[tid]
 		b.modulate = Color(1.06, 1.02, 0.92, 1.0) if tid == tab_id else Color(0.84, 0.80, 0.74, 1.0)
@@ -148,6 +149,11 @@ func _select_tab(tab_id: String) -> void:
 			_build_journal_tab()
 		"system":
 			_build_system_tab()
+
+
+func _set_status(msg: String) -> void:
+	_status_lbl.text = msg
+	_status_lbl.visible = (msg != "")
 
 
 func _build_party_tab() -> void:
@@ -168,7 +174,7 @@ func _build_party_tab() -> void:
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
 	vb.add_child(grid)
 
 	for slot_idx in range(6):
@@ -188,9 +194,9 @@ func _build_party_tab() -> void:
 			hb.add_theme_constant_override("separation", 12)
 			card.add_child(hb)
 
-			# Framed portrait sized cleanly so 6 cards + Reserve bench fit comfortably at 720p!
+			# Framed portrait sized cleanly so 6 cards + 2-row 12-hero Reserve bench fit comfortably at 720p!
 			var port_bg := PanelContainer.new()
-			port_bg.custom_minimum_size = Vector2(108, 128)
+			port_bg.custom_minimum_size = Vector2(96, 114)
 			port_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			port_bg.add_theme_stylebox_override("panel", ThemeHelper.make_wood_box(4))
 			hb.add_child(port_bg)
@@ -200,13 +206,13 @@ func _build_party_tab() -> void:
 			port.texture = ThemeHelper.load_tex("%s_neutral.png" % str(cdef.get("portrait_prefix", "")))
 			port.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			port.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			port.custom_minimum_size = Vector2(100, 120)
+			port.custom_minimum_size = Vector2(88, 106)
 			port_bg.add_child(port)
 
 			# Details Column
 			var info := VBoxContainer.new()
 			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			info.add_theme_constant_override("separation", 4)
+			info.add_theme_constant_override("separation", 2)
 			hb.add_child(info)
 
 			var top_row := HBoxContainer.new()
@@ -252,8 +258,8 @@ func _build_party_tab() -> void:
 			var btn_row := Button.new()
 			btn_row.text = "To %s" % ("Back" if is_front else "Front")
 			btn_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn_row.custom_minimum_size = Vector2(0, 32)
-			ThemeHelper.style_button(btn_row, 15, false)
+			btn_row.custom_minimum_size = Vector2(0, 26)
+			ThemeHelper.style_button(btn_row, 14, false)
 			btn_row.pressed.connect(func():
 				AudioManager.play_sfx("ui_confirm")
 				_selected_hero_id = cid
@@ -265,15 +271,15 @@ func _build_party_tab() -> void:
 			if cid != "tomas" and GameState.active_party.size() > 1:
 				var btn_bench := Button.new()
 				btn_bench.text = "Reserve"
-				btn_bench.custom_minimum_size = Vector2(82, 32)
-				ThemeHelper.style_button(btn_bench, 14, false)
+				btn_bench.custom_minimum_size = Vector2(78, 26)
+				ThemeHelper.style_button(btn_bench, 13, false)
 				btn_bench.pressed.connect(func():
 					AudioManager.play_sfx("ui_cancel")
 					var msg := GameState.toggle_active_member(cid)
 					if _selected_hero_id == cid:
 						_selected_hero_id = "tomas"
 					_select_tab("party")
-					_status_lbl.text = msg
+					_set_status(msg)
 				)
 				act_hb.add_child(btn_bench)
 		else:
@@ -288,32 +294,46 @@ func _build_party_tab() -> void:
 			ThemeHelper.style_label(elbl, 16, ThemeHelper.INK_MUTED, "italic")
 			empty_c.add_child(elbl)
 
-	# Bellwater Reserve Bench Bar (appears whenever >4 companions are recruited so players can swap any of the 18!)
+	# Bellwater Reserve Bench Bar (wrapping HFlowContainer inside ScrollContainer — ZERO 1280px overflow at 18/18 recruits!)
 	var reserves: Array[String] = []
 	for cid in GameState.recruited_roster:
-		if not GameState.active_party.has(cid):
+		if not GameState.active_party.has(cid) and not GameState.is_story_locked(cid):
 			reserves.append(cid)
 	if not reserves.is_empty():
-		var res_row := HBoxContainer.new()
-		res_row.add_theme_constant_override("separation", 8)
-		vb.add_child(res_row)
+		var res_wrap := HBoxContainer.new()
+		res_wrap.add_theme_constant_override("separation", 10)
+		vb.add_child(res_wrap)
 		var rlbl := Label.new()
-		rlbl.text = "Keep Reserve (click to add):"
-		ThemeHelper.style_label(rlbl, 16, ThemeHelper.TERRACOTTA, "bold")
-		res_row.add_child(rlbl)
+		rlbl.text = "Keep Reserve (%d):" % reserves.size()
+		rlbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ThemeHelper.style_label(rlbl, 15, ThemeHelper.TERRACOTTA, "bold")
+		res_wrap.add_child(rlbl)
+
+		var r_scroll := ScrollContainer.new()
+		r_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r_scroll.custom_minimum_size = Vector2(0, 58 if reserves.size() > 9 else 28)
+		r_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		res_wrap.add_child(r_scroll)
+
+		var r_flow := HFlowContainer.new()
+		r_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r_flow.add_theme_constant_override("h_separation", 6)
+		r_flow.add_theme_constant_override("v_separation", 4)
+		r_scroll.add_child(r_flow)
+
 		for rid in reserves:
-			var rname := str(DataRegistry.get_character(rid).get("name", rid))
+			var rname := str(DataRegistry.get_character(rid).get("name", rid)).split(" ")[-1]
 			var rb := Button.new()
 			rb.text = "+ " + rname
-			rb.custom_minimum_size = Vector2(96, 30)
-			ThemeHelper.style_button(rb, 14, false)
+			rb.custom_minimum_size = Vector2(80, 24)
+			ThemeHelper.style_button(rb, 13, false)
 			rb.pressed.connect(func():
 				AudioManager.play_sfx("ui_confirm")
 				var msg := GameState.toggle_active_member(rid)
 				_select_tab("party")
-				_status_lbl.text = msg
+				_set_status(msg)
 			)
-			res_row.add_child(rb)
+			r_flow.add_child(rb)
 
 
 func _make_stat_bar(caption: String, val: int, max_val: int, col: Color) -> Control:
@@ -387,10 +407,10 @@ func _build_gear_tab() -> void:
 				if msg != "":
 					AudioManager.play_sfx("heal_chime")
 					_select_tab("gear")
-					_status_lbl.text = msg
+					_set_status(msg)
 				else:
 					AudioManager.play_sfx("ui_cancel")
-					_status_lbl.text = "%s does not need that right now." % tname
+					_set_status("%s does not need that right now." % tname)
 			)
 			row.add_child(ubtn)
 
@@ -442,11 +462,13 @@ func _build_gear_tab() -> void:
 	seal_grid.add_theme_constant_override("h_separation", 6)
 	seal_grid.add_theme_constant_override("v_separation", 6)
 	rvb.add_child(seal_grid)
-	for sid in DataRegistry.seals.keys():
+	for sid in GameState.unlocked_seals:
 		var sid_s := str(sid)
-		var sinfo: Dictionary = DataRegistry.seals[sid]
+		var sinfo: Dictionary = DataRegistry.get_seal(sid_s)
+		if sinfo.is_empty():
+			continue
 		var sb := Button.new()
-		sb.text = str(sinfo.get("name", sid_s))
+		sb.text = str(sinfo.get("name", sid_s)).replace(" Seal", "")
 		sb.custom_minimum_size = Vector2(0, 30)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var is_eq: bool = str(sel_hs.get("seal_id", "")) == sid_s
@@ -455,7 +477,7 @@ func _build_gear_tab() -> void:
 			AudioManager.play_sfx("seal_cast")
 			var smsg := GameState.equip_seal(_selected_hero_id, sid_s)
 			_select_tab("gear")
-			_status_lbl.text = smsg
+			_set_status(smsg)
 		)
 		seal_grid.add_child(sb)
 
@@ -508,12 +530,22 @@ func _build_journal_tab() -> void:
 	ThemeHelper.style_label(ch, 19, ThemeHelper.INK_DARK, "display")
 	cvb.add_child(ch)
 
+	var j_scroll := ScrollContainer.new()
+	j_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	j_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cvb.add_child(j_scroll)
+
+	var j_list := VBoxContainer.new()
+	j_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	j_list.add_theme_constant_override("separation", 8)
+	j_scroll.add_child(j_list)
+
 	for entry in GameState.journal_entries:
 		var el := Label.new()
 		el.text = "- " + entry
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ThemeHelper.style_label(el, 18, ThemeHelper.INK_DARK, "body")
-		cvb.add_child(el)
+		j_list.add_child(el)
 
 
 func _build_system_tab() -> void:
@@ -559,7 +591,7 @@ func _build_system_tab() -> void:
 			if SaveManager.save_slot(s):
 				AudioManager.play_sfx("ui_confirm")
 				_select_tab("system")
-				_status_lbl.text = "Saved to Slot %d." % s
+				_set_status("Saved to Slot %d." % s)
 		)
 		row.add_child(b_save)
 
@@ -572,7 +604,7 @@ func _build_system_tab() -> void:
 			if SaveManager.load_slot(s):
 				AudioManager.play_sfx("ui_confirm")
 				_close_menu()
-				SceneRouter.go_to_overworld(GameState.current_map_id, "default")
+				SceneRouter.go_to_overworld(GameState.current_map_id, "__saved__")
 		)
 		row.add_child(b_load)
 

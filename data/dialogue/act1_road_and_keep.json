@@ -15,28 +15,28 @@
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "They know we broke the Oakhaven chain. If we hold the Bellwater bridge south of here, they can't bottle up the harbor."
+          "text": "Nadia's already riding for Highbridge to talk Henrik down. If we don't secure Bellwater Keep before nightfall, she has no leverage."
         },
         {
           "type": "say",
           "speaker": "Sera",
           "portrait": "sera_warm",
           "side": "right",
-          "text": "Wait — smell that cedar dust? Somebody's lumber cart threw a wheel just past the first olive bend."
+          "text": "Wait. Smell fresh cedar sawdust? Somebody's timber cart threw a wheel just past the first stone bend."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Could be Pietro from the South Yard. If Veren tried to seize his seasoned keel-timbers, he'll be fit to spit nails."
+          "text": "Could be Pietro from the South Yard. If Veren tried to seize his seasoned keel planks, he won't be in a polite mood."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Good. We need shipwrights and smiths more than speeches. Let's walk the road and see who's still standing."
+          "text": "Good. Let's check the road, recruit anyone Veren pushed off the quay, and cross south to Bellwater Keep."
         },
         {
           "type": "set_flag",
@@ -45,7 +45,7 @@
         },
         {
           "type": "set_objective",
-          "text": "Explore Sluice-Gate Road, cross south to Bellwater Keep, or break Veren's roadblock."
+          "text": "Cross south to Bellwater Keep and break Veren's roadblock on Sluice-Gate Road."
         }
       ]
     },
@@ -62,28 +62,28 @@
           "speaker": "Veren Toll-Guard",
           "portrait": "henrik_stern",
           "side": "right",
-          "text": "Highbridge road is sealed under the Margrave's tariff writ. Lay down that boat-hook and go back to Oakhaven."
+          "text": "Road to Highbridge is sealed under the Margrave's tariff writ. Lay down that boat-hook and walk back to Oakhaven."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Every mill wagon from three coves runs over this causeway. You don't get to starve the coast from a stone checkpoint."
+          "text": "Three coves move flour across this causeway. A piece of wax from Veren doesn't feed anybody."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_stern",
           "side": "right",
-          "text": "Notice the crossbows behind the olive wall, lad. Keep your guard up and push straight through their front line."
+          "text": "Watch the crossbows behind the low wall, lad. Press their front line fast before they reload."
         },
         {
           "type": "say",
           "speaker": "Veren Toll-Guard",
           "portrait": "henrik_stern",
           "side": "right",
-          "text": "Captain Henrik warned us Oakhaven's dockhands were stubborn. Hold the stones, lads — nobody passes!"
+          "text": "Captain Henrik warned us Oakhaven's lock-hands were stubborn. Hold the cobbles — nobody passes."
         },
         {
           "type": "start_battle",
@@ -99,25 +99,25 @@
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "That clears the Highbridge road clean. Those poor levies weren't keen on dying for a ten-crown toll either."
+          "text": "Roadblock's cleared. Notice how fast those levies threw down their pikes once the sergeant went down?"
         },
         {
           "type": "say",
           "speaker": "Sera",
           "portrait": "sera_neutral",
           "side": "right",
-          "text": "They dropped their tally-ledger in the dust. Look — Veren doubled the grain duty at Highbridge too."
+          "text": "They dropped a dispatch seal in the dust. Read this — Veren doubled the grain duty at Highbridge too."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Then Nadia's walking into a hornets' nest up there. Let's secure Bellwater Keep first so the towns have somewhere to rally."
+          "text": "We still can't march east until Bellwater's causeway is safe and the flooded Salt Pans stop choking the canal. Let's check the Keep."
         },
         {
           "type": "set_objective",
-          "text": "Cross the southern canal bridge into Bellwater Keep."
+          "text": "Defend Bellwater Keep from Clara's Strategy Table and drain the Salt Pans of Mire."
         }
       ]
     },
@@ -133,42 +133,35 @@
           "speaker": "Elena",
           "portrait": "elena_neutral",
           "side": "right",
-          "text": "Two strokes on the rising tide. It's been four winters since anyone crossed that bridge with mud on their boots."
+          "text": "Two strokes on the rising tide. Four winters since anyone crossed that stone bridge with work on their mind."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Still smells like salt limestone and old cedar beams. My uncle used to bring me here when the spring gales flooded Oakhaven."
+          "text": "Still smells like salt limestone and cedar beams. My uncle brought me out here whenever the autumn gales topped the Oakhaven wall."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "High water cuts this island off twice a day. Give us twenty good hands and Veren couldn't take these steps with a fleet."
+          "text": "High water cuts this rock off twice a day. Give us twenty stubborn hands and Veren couldn't take those steps in a month."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_neutral",
           "side": "right",
-          "text": "Good walls only buy you time, helmsman. You still need grain, iron, clean water, and boats that outrun Veren galleys."
+          "text": "Walls only buy you a week, helmsman. After that you need fresh water, iron bolts, flour, and clean soundings."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Then help us build it, Clara. Every craftsperson we gather along the coast gets a hearth and a voice under this bell."
-        },
-        {
-          "type": "say",
-          "speaker": "Elena",
-          "portrait": "elena_neutral",
-          "side": "right",
-          "text": "Come speak with both of us in the courtyard, Tomas. The abbey doors are open."
+          "text": "Then help us build it properly, Clara. Speak with us in the courtyard — and Maren back at Oakhaven Inn might bring her kettle up here too."
         },
         {
           "type": "set_flag",
@@ -177,7 +170,7 @@
         },
         {
           "type": "set_objective",
-          "text": "Recruit Elena and Clara at Bellwater Keep, then inspect the Strategy Table inside the Hall."
+          "text": "Recruit Elena and Clara in Bellwater Courtyard, then open the Strategy Table inside the Hall."
         }
       ]
     },
@@ -189,7 +182,7 @@
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Every tide-mark, roadblock, and Veren banner from Oakhaven to the Citadel is pinned right here on oak and parchment."
+          "text": "Every tide-mark and Veren picket from Oakhaven to the Citadel sits pinned on this oak table. What's our next move, Tomas?"
         },
         {
           "type": "choice",
@@ -197,23 +190,34 @@
           "options": [
             {
               "label": "Defend Bellwater Causeway (War-Room Battle 1)",
-              "next_scene": "launch_war_causeway"
+              "next_scene": "launch_war_causeway",
+              "require_flag": "bellwater_keep_arrived",
+              "hide_if_flag": "war_causeway_won"
             },
             {
               "label": "Break the Sluice Harbor Blockade (War-Room Battle 2)",
-              "next_scene": "launch_war_harbor"
+              "next_scene": "launch_war_harbor",
+              "require_flag": "duel_henrik_won",
+              "hide_if_flag": "war_sluice_harbor_won"
             },
             {
-              "label": "Ask Clara how the coastal coalition stands",
+              "label": "Review Keep Coalition Status",
               "next_scene": "clara_keep_status"
             },
             {
-              "label": "Discuss Margrave Aldric's inland supply lines",
+              "label": "Discuss Margrave Aldric's inland supply crisis",
               "next_scene": "clara_aldric_brief"
             },
             {
-              "label": "Review Keep Milestones (Tier 2 & Tier 3)",
-              "next_scene": "keep_council_tier3"
+              "label": "Hold Tier 2 Keep Council",
+              "next_scene": "keep_council_tier2",
+              "min_tier": 2,
+              "hide_if_flag": "tier2_council_seen"
+            },
+            {
+              "label": "Hold Tier 3 Free Coast Council",
+              "next_scene": "keep_council_tier3",
+              "min_tier": 3
             },
             {
               "label": "Step back from the table",
@@ -231,35 +235,35 @@
           "speaker": "Clara",
           "portrait": "clara_neutral",
           "side": "right",
-          "text": "Aldric isn't a madman, Tomas — that's what makes him dangerous. Two dry summers left Veren's inland hills short on salt and fish."
+          "text": "Aldric isn't cruel for sport, Tomas. That's what makes him harder to beat. Two dry summers left Veren's upland valleys short of preserved fish and salt."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "So instead of paying harbor rates, he seized the upriver floodgates to squeeze the three towns into signing his charter."
+          "text": "So instead of paying coastal market prices, he seized the upriver floodgates to squeeze the three harbors into signing his charter."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Exactly. If we only fight him with sticks, he calls us rioters. If all three towns stand together under one compact, he has to bargain."
+          "text": "Exactly. If we only fight him with boat-hooks, his lords call us smugglers. If all three towns stand behind one charter, he has to bargain."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Never heard a chart-maker talk so much sense. Salt pays for wheat; wheat pays for salt. Neither side eats alone."
+          "text": "Salt pays for wheat; wheat pays for salt. Neither valley eats if the locks stay rusted shut."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_neutral",
           "side": "right",
-          "text": "Remember that when you face Nadia again, Tomas. She isn't wrong about winter hunger — she's just wrong about the price of safety."
+          "text": "Keep that in mind when you face Nadia again. She isn't wrong about winter hunger — only about surrendering the keys."
         }
       ]
     },
@@ -271,21 +275,21 @@
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Henrik's vanguard just crossed the olive ridge toward our stone bridge. They're trying to bottle us on the island before high tide."
+          "text": "Henrik's vanguard just crossed Olive Ridge toward our causeway. If any Veren regiment reaches Abbey Gate, they seal us on this rock."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "If we lose the causeway, every boat bringing supplies to Bellwater is cut off. How do we hold?"
+          "text": "Then Abbey Gate holds at all costs. Bram, keep your harbor skiffs in the south shallows — they fight far stronger on water."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Anchor the bridgehead with your main column and swing flankers through the southern shallows. Push them off the stones!"
+          "text": "My crossbows can fire volleys from behind the gate wall without taking counter-blows. Sound the bell!"
         },
         {
           "type": "start_warroom",
@@ -305,32 +309,32 @@
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "The causeway held! Look down at the pier — three fishing boats from East Cove are already unloading salt cod and pine oars."
+          "text": "The causeway held. Three fishing skiffs from East Cove already tied up at our pier with salt cod and oars."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Word travels faster than tides on this coast. Folks heard an apprentice lock-keeper sent a Veren banner packing."
+          "text": "Word moves faster than tidewater along this coast. Half of Oakhaven heard an apprentice lock-keeper held off Henrik's vanguard."
         },
         {
           "type": "say",
           "speaker": "Sera",
           "portrait": "sera_determined",
           "side": "right",
-          "text": "Don't celebrate too long. A courier from the Salt Pans says Veren backed the upriver canal right over the brine dikes."
+          "text": "Don't unpack yet. A salt-raker from Mire just rowed in — Veren shut the lower weir and flooded the Salt Pans."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "If those dikes flood, the autumn salt harvest rots. Let's drain the Salt Pans first, then head east to Highbridge for Nadia."
+          "text": "If the curing beds drown, nobody preserves fish for winter. Clear the roadblock and drain the Salt Pans before we head to Highbridge."
         },
         {
           "type": "set_objective",
-          "text": "Drain the Salt Pans of Mire and travel east to Highbridge Market."
+          "text": "Clear Veren's roadblock on Sluice-Gate Road and drain the Salt Pans of Mire."
         }
       ]
     },
@@ -342,28 +346,21 @@
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "This is the big push, Tomas. Veren stretched an iron boom-chain across the harbor mouth beneath Sluice Citadel."
-        },
-        {
-          "type": "say",
-          "speaker": "Pietro",
-          "portrait": "pietro_determined",
-          "side": "right",
-          "text": "My refitted sloop is caulked and riding light. Give me a clear wind lane and we'll put Dario's sappers straight on that chain-pier."
+          "text": "Veren stretched a heavy iron boom-chain across the harbor mouth beneath Sluice Citadel. Break that chain and their landing opens."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "No burning merchant hulls — target the boom-moorings and the garrison barges only. We're opening a harbor, not wrecking one."
+          "text": "Send our skiffs straight down the outer channel while our vanguard pins their pikemen on West Lock Bastion. Don't burn merchant hulls."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Tokens are set. Sound the bell and break the blockade!"
+          "text": "Seize the Iron Boom-Chain or rout their fleet — and keep Bellwater Pier secure behind us. Raise the harbor lantern!"
         },
         {
           "type": "start_warroom",
@@ -383,25 +380,25 @@
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Did you hear that iron chain snap? Half the gulls in the bay jumped six feet straight up!"
+          "text": "Hear that iron chain snap? Half the gulls in the bay jumped ten feet off the pilings."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "The landing steps beneath the Twin Floodgates are open. Three towns' worth of skiffs are holding the outer bay behind us."
+          "text": "The landing steps beneath the Twin Floodgates are open. Fishing boats from three harbors are holding the outer bay behind us."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Then Aldric can look out his gatehouse window and see the whole coast. Let's climb to the Citadel and bring Nadia home."
+          "text": "Good. Now Aldric can look out his gatehouse window and see the whole coast. Let's climb to the Citadel and bring Nadia home."
         },
         {
           "type": "set_objective",
-          "text": "Ascend The Sluice Citadel to face the Iron Sluice-Ram and Nadia."
+          "text": "Advance across The Sluice Citadel, break the Iron Sluice-Ram, and confront Nadia."
         }
       ]
     },
@@ -413,21 +410,21 @@
           "speaker": "Clara",
           "portrait": "clara_neutral",
           "side": "right",
-          "text": "Gather at least fourteen companions along the coast before you confront the Margrave at the Sluice Citadel."
+          "text": "Gather at least fourteen companions along the coast before you face Margrave Aldric at the Citadel gatehouse."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Check Sluice-Gate Road, the flooded Salt Pans, Highbridge Market, and the Citadel bastion. Every trade represented here strengthens our Charter."
+          "text": "Check Oakhaven Inn for Maren, Sluice-Gate Road, the Salt Pans of Mire, Highbridge Market, and the Citadel bastion. Every craft strengthens our Compact."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "And every workshop that opens in our courtyard shows the harbor councils we can feed ourselves without Veren's padlock."
+          "text": "And every workshop running inside this courtyard proves the three harbors can feed themselves without Veren's padlock."
         }
       ]
     },
@@ -439,18 +436,18 @@
           "speaker": "Dario",
           "portrait": "dario_neutral",
           "side": "right",
-          "text": "Charcoal's white-hot and the water-trough is brimming, Tomas. Need iron tempered, or just here to warm your hands?"
+          "text": "Coal's white-hot and the quenching trough is full. Need your crew's iron tempered, Tomas?"
         },
         {
           "type": "choice",
           "prompt": "Dario's Courtyard Smithy:",
           "options": [
             {
-              "label": "Temper Active Squad Weapons (80 Crowns, +4 ATK)",
+              "label": "Temper Roster Weapons (+4 ATK)",
               "action": "upgrade_weapons"
             },
             {
-              "label": "Ask Dario about refusing Veren's chain order",
+              "label": "Ask why he walked away from Veren's silver",
               "next_scene": "banter_dario_chains"
             },
             {
@@ -458,7 +455,7 @@
               "next_scene": "banter_dario_craft"
             },
             {
-              "label": "Keep the forge burning, Dario",
+              "label": "Keep the bellows moving, Dario",
               "action": "close"
             }
           ]
@@ -473,7 +470,7 @@
           "speaker": "Maren",
           "portrait": "maren_neutral",
           "side": "right",
-          "text": "Hauled my big copper kettle up from Oakhaven before Veren could tax the stew. Pull up a bench, Tomas."
+          "text": "Hauled my big copper kettle up from Oakhaven before Veren could tax the broth. Sit by the abbey fire, Tomas."
         },
         {
           "type": "choice",
@@ -488,7 +485,7 @@
               "next_scene": "banter_maren_oakhaven"
             },
             {
-              "label": "Ask Maren about Nadia's childhood visits",
+              "label": "Ask about Nadia's childhood visits",
               "next_scene": "banter_maren_nadia"
             },
             {
@@ -507,7 +504,7 @@
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Smoke curling from Bellwater's chimneys again, and bread baking downstairs. Almost makes my bad knee stop complaining."
+          "text": "Smoke curling from Bellwater's chimneys again, and warm bread downstairs. Almost makes my bad knee stop groaning."
         },
         {
           "type": "choice",
@@ -522,8 +519,9 @@
               "next_scene": "banter_bram_nadia"
             },
             {
-              "label": "Talk about tomorrow's march on the Citadel",
-              "next_scene": "citadel_eve_camp"
+              "label": "Talk about marching on the Citadel",
+              "next_scene": "citadel_eve_camp",
+              "require_flag": "duel_henrik_won"
             },
             {
               "label": "Remember Tomas's uncle at Oakhaven Lock",
@@ -545,7 +543,7 @@
           "speaker": "Lukas",
           "portrait": "lukas_neutral",
           "side": "right",
-          "text": "Oiled the abbey cistern gears with olive pressings. Fresh rainwater for two hundred folk if Veren tries a winter siege."
+          "text": "Greased the abbey cistern gears with olive pressings. Clean rainwater for two hundred people if Veren tries a siege."
         },
         {
           "type": "choice",
@@ -575,14 +573,14 @@
           "speaker": "Elena",
           "portrait": "elena_neutral",
           "side": "right",
-          "text": "Tessa and I lined the cloister shelves with dried thyme and clean linen. Fewer scrapes today, thank the tide."
+          "text": "The abbey cloister feels warm again. Fewer scrapes on the watch today, thank the tide."
         },
         {
           "type": "choice",
           "prompt": "Talk with Elena:",
           "options": [
             {
-              "label": "Ask about the old Bellwater tide-bell",
+              "label": "Ask about the bronze Bellwater tide-bell",
               "next_scene": "banter_elena_bell"
             },
             {
@@ -605,22 +603,22 @@
           "speaker": "Noemi",
           "portrait": "noemi_neutral",
           "side": "right",
-          "text": "I've been copying every harbor receipt from Oakhaven and Highbridge into one open ledger. Numbers don't lie when everyone can read them."
+          "text": "Every toll receipt my skiff smuggled out of Highbridge sits right here on this bench. Clara's using them to map Veren's pockets."
         },
         {
           "type": "choice",
           "prompt": "Talk with Noemi:",
           "options": [
             {
-              "label": "Ask what the Veren toll books revealed",
+              "label": "Ask what the Veren toll slips revealed",
               "next_scene": "banter_noemi_books"
             },
             {
-              "label": "Ask about smuggling grain through fog",
+              "label": "Ask about running grain through fog",
               "next_scene": "banter_noemi_fog"
             },
             {
-              "label": "Keep the ink dry, Noemi",
+              "label": "See you on the pier, Noemi",
               "action": "close"
             }
           ]
@@ -635,18 +633,18 @@
           "speaker": "Pietro",
           "portrait": "pietro_neutral",
           "side": "right",
-          "text": "Look at that hull riding the chop, Tomas. Tightened every cedar rib myself — fastest keel between Oakhaven and the Citadel."
+          "text": "Watch how that cedar hull rides the chop, Tomas. Caulked every seam myself — fastest keel between here and the Citadel."
         },
         {
           "type": "choice",
           "prompt": "Talk with Pietro:",
           "options": [
             {
-              "label": "Ask about building boats for the free coast",
+              "label": "Ask how coastal boats beat Veren galleys",
               "next_scene": "banter_pietro_boats"
             },
             {
-              "label": "Ask about his rivalry with Bram on the water",
+              "label": "Ask about his old wager with Bram",
               "next_scene": "banter_pietro_bram"
             },
             {
@@ -680,7 +678,7 @@
               "next_scene": "banter_rosa_maren"
             },
             {
-              "label": "Smells wonderful, Rosa",
+              "label": "Smells good, Rosa",
               "action": "close"
             }
           ]
@@ -695,35 +693,39 @@
           "speaker": "Farid",
           "portrait": "farid_neutral",
           "side": "right",
-          "text": "Salt, lamp oil, rosemary salve, and clean linen moving without a single Veren tax stamp. Stock up before you sail, Tomas!"
+          "text": "Honest weights, zero Veren tariff stamps, and dry bandages. Stock your satchel before crossing the bridge, Tomas."
         },
         {
           "type": "choice",
           "prompt": "Farid's Coastal Chandlery:",
           "options": [
             {
-              "label": "Buy Rosemary Salve (25 Crowns — +65 HP)",
+              "label": "Buy Rosemary Salve (25 Crowns — +55 HP)",
               "action": "buy_item",
               "item_id": "rosemary_salve",
-              "qty": 1
+              "qty": 1,
+              "return_scene": "keep_farid_stall"
             },
             {
-              "label": "Buy Hearth Loaf (45 Crowns — +45 HP all)",
+              "label": "Buy Hearth Loaf (60 Crowns — +40 HP all)",
               "action": "buy_item",
               "item_id": "hearth_loaf",
-              "qty": 1
+              "qty": 1,
+              "return_scene": "keep_farid_stall"
             },
             {
-              "label": "Buy Brine Tonic (30 Crowns — +20 SP)",
+              "label": "Buy Brine Tonic (45 Crowns — +24 SP)",
               "action": "buy_item",
               "item_id": "brine_tonic",
-              "qty": 1
+              "qty": 1,
+              "return_scene": "keep_farid_stall"
             },
             {
-              "label": "Buy Harbor Salts (40 Crowns — Revive)",
+              "label": "Buy Harbor Salts (80 Crowns — Revive)",
               "action": "buy_item",
               "item_id": "smelling_salts",
-              "qty": 1
+              "qty": 1,
+              "return_scene": "keep_farid_stall"
             },
             {
               "label": "Ask Farid about coastal trade routes",
@@ -741,11 +743,16 @@
       "id": "keep_tessa_herbs",
       "steps": [
         {
+          "type": "jump_if_flag",
+          "flag": "tessa_daily_salve_given",
+          "scene": "keep_tessa_herbs_chat"
+        },
+        {
           "type": "say",
           "speaker": "Tessa",
           "portrait": "tessa_neutral",
           "side": "right",
-          "text": "The wild sage took right to Bellwater's terrace wall. Take a fresh salve before you step back onto the road."
+          "text": "The wild sage took right to Bellwater's terrace wall. Take one fresh salve for the road — bring me back stories after your next skirmish."
         },
         {
           "type": "give_item",
@@ -753,19 +760,40 @@
           "qty": 1
         },
         {
+          "type": "set_flag",
+          "flag": "tessa_daily_salve_given",
+          "value": true
+        },
+        {
+          "type": "jump_scene",
+          "scene": "keep_tessa_herbs_chat"
+        }
+      ]
+    },
+    "keep_tessa_herbs_chat": {
+      "id": "keep_tessa_herbs_chat",
+      "steps": [
+        {
+          "type": "say",
+          "speaker": "Tessa",
+          "portrait": "tessa_neutral",
+          "side": "right",
+          "text": "Next batch of rosemary poultice is still steeping. Need anything else before you head out, Tomas?"
+        },
+        {
           "type": "choice",
           "prompt": "Talk with Tessa:",
           "options": [
             {
-              "label": "Ask about growing up running coastal mail",
+              "label": "Ask about tending bruised dockhands in Highbridge",
               "next_scene": "banter_tessa_mail"
             },
             {
-              "label": "Ask how Sera's sling lessons are going",
+              "label": "Ask how Sera's sling practice is going",
               "next_scene": "banter_tessa_sera"
             },
             {
-              "label": "Thanks for the salve, Tessa",
+              "label": "Stay safe, Tessa",
               "action": "close"
             }
           ]
@@ -780,7 +808,7 @@
           "speaker": "Noemi",
           "portrait": "noemi_neutral",
           "side": "right",
-          "text": "Oars are shipped and tide's running clean, Tomas. Where along the Brine Coast do you need a fast skiff?"
+          "text": "Oars are shipped and the chop's light, Tomas. Where along the open coast do you need a fast skiff?"
         },
         {
           "type": "choice",
@@ -796,19 +824,29 @@
               "label": "Sail to Salt Pans of Mire",
               "action": "travel",
               "target_map": "salt_pans",
-              "target_spawn": "from_road"
+              "target_spawn": "from_road",
+              "require_flag": "war_causeway_won"
             },
             {
               "label": "Sail to Highbridge Market",
               "action": "travel",
               "target_map": "highbridge_market",
-              "target_spawn": "from_road"
+              "target_spawn": "from_road",
+              "require_all_flags": [
+                "sluice_road_cleared",
+                "war_causeway_won",
+                "salt_pans_boss_won"
+              ]
             },
             {
               "label": "Sail to The Sluice Citadel",
               "action": "travel",
               "target_map": "sluice_citadel",
-              "target_spawn": "from_highbridge"
+              "target_spawn": "from_highbridge",
+              "require_all_flags": [
+                "duel_henrik_won",
+                "war_sluice_harbor_won"
+              ]
             },
             {
               "label": "Stay at Bellwater Keep",
@@ -826,18 +864,18 @@
           "speaker": "Goran",
           "portrait": "goran_neutral",
           "side": "right",
-          "text": "Re-mortared twelve loose blocks along the east parapet this morning. Veren's rams could chew on that stone till spring."
+          "text": "Re-mortared twelve loose blocks along the east parapet this morning. Veren's rams could chew on that limestone till spring."
         },
         {
           "type": "choice",
           "prompt": "Talk with Goran:",
           "options": [
             {
-              "label": "Ask about the old quarries along the coast",
+              "label": "Ask about the old limestone quarries",
               "next_scene": "banter_goran_stone"
             },
             {
-              "label": "Ask how the sea-wall looks at high tide",
+              "label": "Ask how the sea-wall held at high tide",
               "next_scene": "banter_goran_tide"
             },
             {
@@ -856,7 +894,7 @@
           "speaker": "Ines",
           "portrait": "ines_neutral",
           "side": "right",
-          "text": "Wind's backing southeast off the salt flats. Keep our bowmen on the high wall and no scout skiff slips past unnoticed."
+          "text": "Wind's backing southeast off the flats. Keep our bowmen on the high curb and no scout boat slips past unnoticed."
         },
         {
           "type": "choice",
@@ -867,7 +905,7 @@
               "next_scene": "banter_ines_marsh"
             },
             {
-              "label": "Ask how she spots Veren signal flags",
+              "label": "Ask how she reads Veren signal flags",
               "next_scene": "banter_ines_signals"
             },
             {
@@ -886,7 +924,7 @@
           "speaker": "Matteo",
           "portrait": "matteo_neutral",
           "side": "right",
-          "text": "Fitted clean amber glass in the bell-tower lantern. Now Oakhaven's fishing boats can read our tide signals in thick spray."
+          "text": "Fitted clean amber panes in the bell-tower lantern. Now Oakhaven's fishing boats can read our tide signals in heavy spray."
         },
         {
           "type": "choice",

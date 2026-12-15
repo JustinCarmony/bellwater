@@ -6,9 +6,10 @@
   "actor_scale": 1.12,
   "ground_texture": "res://assets/art/maps/bellwater_keep_ground.png",
   "map_size": [2048, 1152],
-  "walk_bounds": [180, 260, 1680, 960],
+  "walk_bounds": [200, 235, 1660, 1020],
   "walk_polygons": [
-    [[220, 520], [450, 315], [1540, 315], [1560, 620], [1580, 945], [1160, 945], [1140, 645], [220, 660]]
+    [[225, 535], [370, 340], [1165, 240], [1545, 365], [1515, 505], [1225, 555], [1245, 645], [1100, 665], [1065, 575], [565, 645], [415, 595], [225, 625]],
+    [[1085, 540], [1280, 520], [1645, 925], [1425, 1015], [1115, 665]]
   ],
   "ambient": {
     "tint": [1.0, 0.98, 0.94, 1.0],
@@ -20,35 +21,40 @@
     "from_road": [345, 560, "right"],
     "from_hall": [775, 360, "down"]
   },
-  "colliders": [],
+  "colliders": [
+    {"name": "smithy_col", "rect": [1355, 390, 110, 55]},
+    {"name": "bakery_col", "rect": [635, 470, 95, 45]},
+    {"name": "stall_col", "rect": [455, 420, 100, 50]},
+    {"name": "herbs_col", "rect": [1125, 340, 95, 45]}
+  ],
   "props": [
     {"id": "keep_smithy_prop", "texture": "res://assets/art/props/keep_smithy.png", "pos": [1405, 425], "scale": 0.80, "shadow_scale": [2.0, 0.8], "require_recruited": "dario"},
     {"id": "keep_bakery_prop", "texture": "res://assets/art/props/keep_bakery_table.png", "pos": [685, 495], "scale": 0.78, "shadow_scale": [1.4, 0.6], "require_recruited": "rosa"},
     {"id": "keep_stall_prop", "texture": "res://assets/art/props/market_stall.png", "pos": [505, 445], "scale": 0.74, "shadow_scale": [1.4, 0.55], "require_recruited": "farid"},
     {"id": "keep_herbs_prop", "texture": "res://assets/art/props/herb_garden_bed.png", "pos": [1175, 365], "scale": 0.76, "shadow_scale": [1.4, 0.55], "require_recruited": "tessa"},
     {"id": "keep_sloop_prop", "texture": "res://assets/art/props/keep_sloop.png", "pos": [1735, 860], "scale": 0.92, "bob": true, "shadow_scale": [1.8, 0.7], "require_recruited": "pietro"},
-    {"id": "tier2_banner_l", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1095, 595], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 2},
-    {"id": "tier2_banner_r", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1295, 550], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 2},
+    {"id": "tier2_banner_l", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1095, 545], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 2},
+    {"id": "tier2_banner_r", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1295, 515], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 2},
     {"id": "tier3_banner_l", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [615, 365], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 3},
-    {"id": "tier3_banner_r", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1475, 495], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 3},
+    {"id": "tier3_banner_r", "texture": "res://assets/art/props/keep_banner_stand.png", "pos": [1475, 475], "scale": 0.74, "shadow_scale": [0.5, 0.3], "min_tier": 3},
     {"id": "tier3_lantern_1", "texture": "res://assets/art/props/stone_lantern.png", "pos": [895, 370], "scale": 0.52, "shadow_scale": [0.4, 0.25], "min_tier": 2}
   ],
   "npcs": [
-    {"id": "elena", "name": "Elena", "sprite": "res://assets/art/sprites/elena_overworld.png", "pos": [845, 355], "facing": "down", "dialogue_id": "recruit_elena"},
+    {"id": "elena", "name": "Elena", "sprite": "res://assets/art/sprites/elena_overworld.png", "pos": [845, 355], "facing": "down", "dialogue_id": "recruit_elena", "hide_if_recruited": "elena"},
     {"id": "clara", "name": "Clara", "sprite": "res://assets/art/sprites/clara_overworld.png", "pos": [1015, 425], "facing": "left", "dialogue_id": "recruit_clara", "hide_if_recruited": "clara"},
-    {"id": "dario_keep", "name": "Dario", "sprite": "res://assets/art/sprites/dario_overworld.png", "pos": [1325, 455], "facing": "left", "dialogue_id": "keep_dario_smithy", "require_recruited": "dario"},
-    {"id": "pietro_keep", "name": "Pietro", "sprite": "res://assets/art/sprites/pietro_overworld.png", "pos": [1345, 795], "facing": "right", "dialogue_id": "keep_pietro_pier", "require_recruited": "pietro"},
-    {"id": "rosa_keep", "name": "Rosa", "sprite": "res://assets/art/sprites/rosa_overworld.png", "pos": [755, 520], "facing": "left", "dialogue_id": "keep_rosa_hearth", "require_recruited": "rosa"},
-    {"id": "farid_keep", "name": "Farid", "sprite": "res://assets/art/sprites/farid_overworld.png", "pos": [580, 480], "facing": "right", "dialogue_id": "keep_farid_stall", "require_recruited": "farid"},
-    {"id": "tessa_keep", "name": "Tessa", "sprite": "res://assets/art/sprites/tessa_overworld.png", "pos": [1175, 415], "facing": "down", "dialogue_id": "keep_tessa_herbs", "require_recruited": "tessa"},
-    {"id": "noemi_keep", "name": "Noemi", "sprite": "res://assets/art/sprites/noemi_overworld.png", "pos": [1255, 725], "facing": "down", "dialogue_id": "keep_noemi_skiff", "require_recruited": "noemi"},
-    {"id": "goran_keep", "name": "Goran", "sprite": "res://assets/art/sprites/goran_overworld.png", "pos": [935, 585], "facing": "up", "dialogue_id": "keep_goran_wall", "require_recruited": "goran"},
-    {"id": "ines_keep", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [1070, 500], "facing": "left", "dialogue_id": "keep_ines_yard", "require_recruited": "ines"},
-    {"id": "matteo_keep", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1385, 525], "facing": "left", "dialogue_id": "keep_matteo_watch", "require_recruited": "matteo"}
+    {"id": "dario_keep", "name": "Dario", "sprite": "res://assets/art/sprites/dario_overworld.png", "pos": [1325, 465], "facing": "left", "dialogue_id": "keep_dario_smithy", "require_recruited": "dario"},
+    {"id": "pietro_keep", "name": "Pietro", "sprite": "res://assets/art/sprites/pietro_overworld.png", "pos": [1365, 815], "facing": "right", "dialogue_id": "keep_pietro_pier", "require_recruited": "pietro"},
+    {"id": "rosa_keep", "name": "Rosa", "sprite": "res://assets/art/sprites/rosa_overworld.png", "pos": [765, 515], "facing": "left", "dialogue_id": "keep_rosa_hearth", "require_recruited": "rosa"},
+    {"id": "farid_keep", "name": "Farid", "sprite": "res://assets/art/sprites/farid_overworld.png", "pos": [585, 495], "facing": "right", "dialogue_id": "keep_farid_stall", "require_recruited": "farid"},
+    {"id": "tessa_keep", "name": "Tessa", "sprite": "res://assets/art/sprites/tessa_overworld.png", "pos": [1175, 425], "facing": "down", "dialogue_id": "keep_tessa_herbs", "require_recruited": "tessa"},
+    {"id": "noemi_keep", "name": "Noemi", "sprite": "res://assets/art/sprites/noemi_overworld.png", "pos": [1265, 725], "facing": "down", "dialogue_id": "keep_noemi_skiff", "require_recruited": "noemi"},
+    {"id": "goran_keep", "name": "Goran", "sprite": "res://assets/art/sprites/goran_overworld.png", "pos": [935, 560], "facing": "up", "dialogue_id": "keep_goran_wall", "require_recruited": "goran"},
+    {"id": "ines_keep", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [1055, 485], "facing": "left", "dialogue_id": "keep_ines_yard", "require_recruited": "ines"},
+    {"id": "matteo_keep", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1345, 515], "facing": "left", "dialogue_id": "keep_matteo_watch", "require_recruited": "matteo"}
   ],
   "exits": [
-    {"id": "enter_abbey_hall", "label": "Enter Bellwater Hearth & War-Room Hall", "pos": [775, 320], "radius": 72, "target_map": "bellwater_hall", "target_spawn": "from_courtyard"},
-    {"id": "west_to_road", "label": "Cross Causeway to Sluice-Gate Road", "pos": [280, 560], "radius": 86, "target_map": "sluice_road", "target_spawn": "from_keep"}
+    {"id": "enter_abbey_hall", "label": "Enter Bellwater Hearth & War-Room Hall", "pos": [775, 325], "radius": 76, "target_map": "bellwater_hall", "target_spawn": "from_courtyard"},
+    {"id": "west_to_road", "label": "Cross Causeway to Sluice-Gate Road", "pos": [285, 565], "radius": 86, "target_map": "sluice_road", "target_spawn": "from_keep"}
   ],
   "on_enter_cutscene": {
     "flag_not_set": "bellwater_keep_arrived",

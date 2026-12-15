@@ -40,8 +40,20 @@
          "text": "Tomas! Still got harbor salt in your hair. Sit a minute if you want hot broth and clean linen."},
         {"type": "choice", "prompt": "What do you say to Maren?", "options": [
           {"label": "Rest by the hearth (Restore HP & SP)", "action": "rest_inn"},
+          {"label": "Invite Maren to run Bellwater Keep's hearth", "next_scene": "recruit_maren_keep", "require_flag": "bellwater_keep_arrived", "hide_if_recruited": "maren"},
           {"label": "Ask about Veren's toll-men", "next_scene": "maren_veren_info"},
           {"label": "Maybe later, Maren", "action": "close"}
+        ]}
+      ]
+    },
+    "inn_hearth_alone": {
+      "id": "inn_hearth_alone",
+      "steps": [
+        {"type": "say", "speaker": "Tomas", "portrait": "tomas_warm", "side": "left",
+         "text": "Maren's sister left fresh broth simmering on the Oakhaven hearth while Maren runs the abbey kitchen."},
+        {"type": "choice", "prompt": "Lantern & Rope Hearth:", "options": [
+          {"label": "Rest by the hearth (Restore HP & SP)", "action": "rest_inn", "speaker": "Tomas", "portrait": "tomas_warm", "rest_text": "Warm broth and dry timber. Everyone's back at full strength."},
+          {"label": "Head back out", "action": "close"}
         ]}
       ]
     },
@@ -114,9 +126,13 @@
          "text": "Ha! Henrik's toll-guard is pulling back up the causeway. You've still got steady hands, lad."},
         {"type": "say", "speaker": "Nadia", "portrait": "nadia_troubled", "side": "left",
          "text": "They'll be back with a full company, Tomas. We bought Oakhaven one tide — not a peace."},
+        {"type": "say", "speaker": "Nadia", "portrait": "nadia_determined", "side": "left",
+         "text": "I'm riding east to Highbridge to catch Captain Henrik before he sends for siege barges. Someone has to keep the grain talks open."},
         {"type": "say", "speaker": "Tomas", "portrait": "tomas_determined", "side": "left",
-         "text": "Then we take the road to Bellwater Keep before dusk. If the three harbor towns stand together, Veren can't take the locks."},
-        {"type": "set_objective", "text": "Prepare at Oakhaven Pier and chart the road to Bellwater Keep."}
+         "text": "Then we take the road to Bellwater Keep before dusk. If the three harbor towns stand together, you won't have to bargain on your knees."},
+        {"type": "story_lock_hero", "hero_id": "nadia"},
+        {"type": "set_flag", "flag": "nadia_rode_to_highbridge", "value": true},
+        {"type": "set_objective", "text": "Take the eastern pier gate to Sluice-Gate Road and establish Bellwater Keep."}
       ]
     }
   }

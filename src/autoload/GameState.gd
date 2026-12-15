@@ -5,6 +5,8 @@ signal state_changed
 
 var active_party: Array[String] = []        # Up to 6 hero IDs
 var recruited_roster: Array[String] = []    # All recruited companions (up to 18)
+var story_locked_heroes: Array[String] = [] # Temporarily unavailable due to story (e.g. Nadia at Highbridge)
+var unlocked_seals: Array[String] = []      # Tide-Seals unlocked through recruited companions
 var hero_state: Dictionary = {}             # id -> {level, exp, hp, max_hp, sp, max_sp, atk, def, mag, spd, row, seal_id}
 var inventory: Dictionary = {}              # item_id -> count
 var crowns: int = 120
@@ -74,6 +76,8 @@ func _process(delta: float) -> void:
 func new_game() -> void:
 	active_party.clear()
 	recruited_roster.clear()
+	story_locked_heroes.clear()
+	unlocked_seals.clear()
 	hero_state.clear()
 	inventory.clear()
 	flags.clear()
@@ -104,6 +108,10 @@ func recruit_hero(cid: String, add_to_active: bool = true) -> void:
 		return
 	if not recruited_roster.has(cid):
 		recruited_roster.append(cid)
+	story_locked_heroes.erase(cid)
+	var def_seal := str(cdef.get("default_seal", ""))
+	if def_seal != "" and not unlocked_seals.has(def_seal):
+		unlocked_seals.append(def_seal)
 	if not hero_state.has(cid):
 		var bs: Dictionary = cdef.get("base_stats", {})
 		var mhp := safe_int(bs.get("max_hp", 100), 100)
@@ -150,9 +158,24 @@ func remove_from_active(cid: String) -> void:
 	state_changed.emit()
 
 
+func story_lock_hero(cid: String) -> void:
+	if cid == "tomas":
+		return
+	active_party.erase(cid)
+	if not story_locked_heroes.has(cid):
+		story_locked_heroes.append(cid)
+	state_changed.emit()
+
+
+func is_story_locked(cid: String) -> bool:
+	return story_locked_heroes.has(cid)
+
+
 func toggle_active_member(cid: String) -> String:
 	if cid == "tomas":
 		return "Tomas must lead the active squad."
+	if story_locked_heroes.has(cid):
+		return "%s is currently away along the coast." % str(DataRegistry.get_character(cid).get("name", cid))
 	if not recruited_roster.has(cid):
 		return ""
 	if active_party.has(cid):
@@ -169,16 +192,32 @@ func toggle_active_member(cid: String) -> String:
 		return "Added %s to active squad." % str(DataRegistry.get_character(cid).get("name", cid))
 
 
-func upgrade_party_weapons(cost: int = 80) -> String:
+func get_next_temper_cost() -> int:
+	var tier := safe_int(flags.get("weapons_tempered_count", 0), 0)
+	match tier:
+		0:
+			return 80
+		1:
+			return 140
+		2:
+			return 220
+		_:
+			return -1
+
+
+func upgrade_party_weapons() -> String:
+	var tier := safe_int(flags.get("weapons_tempered_count", 0), 0)
+	var cost := get_next_temper_cost()
+	if cost < 0:
+		return "Every weapon in Bellwater is already tempered to Tier III — finest edge my forge can turn."
 	if crowns < cost:
-		return "Need %d Crowns for Dario's forge tempering." % cost
+		return "Need %d Crowns for Tier %d forge tempering (you have %d)." % [cost, tier + 1, crowns]
 	crowns -= cost
-	for cid in active_party:
-		if hero_state.has(cid):
-			hero_state[cid]["atk"] = safe_int(hero_state[cid]["atk"], 20) + 4
-	set_flag("weapons_tempered_count", safe_int(flags.get("weapons_tempered_count", 0), 0) + 1)
+	for cid in hero_state.keys():
+		hero_state[cid]["atk"] = safe_int(hero_state[cid]["atk"], 20) + 4
+	set_flag("weapons_tempered_count", tier + 1)
 	state_changed.emit()
-	return "Dario tempered every active companion's weapon (+4 ATK)!"
+	return "Dario completed Tier %d tempering across the entire roster (+4 ATK) for %d Crowns!" % [tier + 1, cost]
 
 
 func get_hero(cid: String) -> Dictionary:
@@ -196,6 +235,8 @@ func toggle_hero_row(cid: String) -> void:
 func equip_seal(cid: String, seal_id: String) -> String:
 	if not hero_state.has(cid):
 		return ""
+	if not unlocked_seals.has(seal_id):
+		return "That Tide-Seal has not been unlocked yet."
 	var sdef := DataRegistry.get_seal(seal_id)
 	if sdef.is_empty():
 		return ""
@@ -314,6 +355,7 @@ func rest_party() -> void:
 
 func grant_battle_rewards(exp_gain: int, crowns_gain: int) -> Array[String]:
 	crowns += maxi(0, crowns_gain)
+	flags["tessa_daily_salve_given"] = false
 	var level_ups: Array[String] = []
 	for cid in active_party:
 		var h: Dictionary = hero_state[cid]
@@ -380,9 +422,11 @@ func apply_window_mode() -> void:
 
 func serialize() -> Dictionary:
 	return {
-		"version": 1,
+		"version": 2,
 		"active_party": active_party.duplicate(),
 		"recruited_roster": recruited_roster.duplicate(),
+		"story_locked_heroes": story_locked_heroes.duplicate(),
+		"unlocked_seals": unlocked_seals.duplicate(),
 		"hero_state": hero_state.duplicate(true),
 		"inventory": inventory.duplicate(true),
 		"crowns": crowns,
@@ -405,6 +449,17 @@ func deserialize(data: Dictionary) -> void:
 	recruited_roster.clear()
 	for x in data.get("recruited_roster", []):
 		recruited_roster.append(str(x))
+	story_locked_heroes.clear()
+	for x in data.get("story_locked_heroes", []):
+		story_locked_heroes.append(str(x))
+	unlocked_seals.clear()
+	for x in data.get("unlocked_seals", []):
+		unlocked_seals.append(str(x))
+	if unlocked_seals.is_empty():
+		for cid in recruited_roster:
+			var ds := str(DataRegistry.get_character(cid).get("default_seal", ""))
+			if ds != "" and not unlocked_seals.has(ds):
+				unlocked_seals.append(ds)
 
 	hero_state.clear()
 	var raw_hs: Variant = data.get("hero_state", {})

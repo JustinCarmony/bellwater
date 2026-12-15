@@ -6,7 +6,14 @@
   "actor_scale": 1.10,
   "ground_texture": "res://assets/art/maps/sluice_citadel_ground.png",
   "map_size": [2048, 1152],
-  "walk_bounds": [340, 260, 1780, 960],
+  "walk_bounds": [360, 300, 1580, 985],
+  "walk_polygons": [
+    [[465, 985], [385, 665], [535, 635], [645, 675], [815, 985]],
+    [[365, 415], [475, 415], [585, 685], [455, 695]],
+    [[535, 635], [1385, 495], [1425, 575], [645, 735]],
+    [[385, 335], [1045, 305], [1075, 415], [385, 445]],
+    [[1285, 485], [1565, 535], [1525, 635], [1265, 585]]
+  ],
   "ambient": {
     "tint": [0.98, 0.94, 0.90, 1.0],
     "particles": "sunlit_sea_mist"
@@ -14,22 +21,23 @@
   "spawns": {
     "default": [575, 815, "up"],
     "from_highbridge": [575, 815, "up"],
-    "after_battle": [565, 675, "right"],
-    "after_duel": [865, 345, "up"]
+    "after_battle": [615, 685, "right"],
+    "after_duel": [745, 395, "up"]
   },
   "colliders": [],
   "props": [
-    {"id": "cit_banner_1", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [485, 595], "scale": 0.72, "shadow_scale": [0.5, 0.3]},
-    {"id": "cit_banner_2", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [1415, 560], "scale": 0.70, "shadow_scale": [0.5, 0.3]},
-    {"id": "cit_valve", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [745, 675], "scale": 0.68, "shadow_scale": [0.7, 0.35]}
+    {"id": "cit_banner_1", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [485, 655], "scale": 0.72, "shadow_scale": [0.5, 0.3]},
+    {"id": "cit_banner_2", "texture": "res://assets/art/props/veren_banner_stand.png", "pos": [1355, 535], "scale": 0.70, "shadow_scale": [0.5, 0.3]},
+    {"id": "cit_valve", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [735, 665], "scale": 0.66, "shadow_scale": [0.7, 0.35]}
   ],
   "npcs": [
-    {"id": "henrik_citadel", "name": "Captain Henrik", "sprite": "res://assets/art/sprites/henrik_overworld.png", "pos": [525, 765], "facing": "right", "dialogue_id": "recruit_henrik_citadel", "hide_if_recruited": "henrik"},
-    {"id": "nadia_walkway", "name": "Nadia", "sprite": "res://assets/art/sprites/nadia_overworld.png", "pos": [665, 675], "facing": "left", "dialogue_id": "event_citadel_climax", "hide_if_flag": "duel_nadia_won"},
-    {"id": "aldric_gate", "name": "Margrave Aldric", "sprite": "res://assets/art/sprites/aldric_overworld.png", "pos": [855, 360], "facing": "down", "dialogue_id": "event_final_council"}
+    {"id": "henrik_citadel", "name": "Captain Henrik", "sprite": "res://assets/art/sprites/henrik_overworld.png", "pos": [535, 765], "facing": "right", "dialogue_id": "recruit_henrik_citadel", "hide_if_recruited": "henrik"},
+    {"id": "citadel_vanguard", "name": "Citadel Bridge Guard", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [845, 615], "facing": "left", "dialogue_id": "event_citadel_vanguard", "hide_if_flag": "citadel_outer_gate_won"},
+    {"id": "nadia_walkway", "name": "Nadia", "sprite": "res://assets/art/sprites/nadia_overworld.png", "pos": [1035, 585], "facing": "left", "dialogue_id": "event_citadel_climax", "require_flag": "citadel_outer_gate_won", "hide_if_flag": "duel_nadia_won"},
+    {"id": "aldric_gate", "name": "Margrave Aldric", "sprite": "res://assets/art/sprites/aldric_overworld.png", "pos": [735, 365], "facing": "down", "dialogue_id": "event_final_council", "require_flag": "duel_nadia_won"}
   ],
   "exits": [
-    {"id": "south_highbridge", "label": "Fall Back to Highbridge Market", "pos": [585, 920], "radius": 84, "target_map": "highbridge_market", "target_spawn": "from_citadel"}
+    {"id": "south_highbridge", "label": "Fall Back to Highbridge Market", "pos": [595, 920], "radius": 86, "target_map": "highbridge_market", "target_spawn": "from_citadel"}
   ],
   "on_enter_cutscene": {
     "flag_not_set": "citadel_intro_seen",

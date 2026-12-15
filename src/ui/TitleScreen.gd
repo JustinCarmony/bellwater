@@ -272,7 +272,7 @@ func _on_new_game() -> void:
 func _on_continue() -> void:
 	for s in [1, 2, 3]:
 		if SaveManager.load_slot(s):
-			SceneRouter.go_to_overworld(GameState.current_map_id, "default")
+			SceneRouter.go_to_overworld(GameState.current_map_id, "__saved__")
 			return
 
 

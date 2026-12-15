@@ -6,34 +6,44 @@
   "actor_scale": 1.10,
   "ground_texture": "res://assets/art/maps/salt_pans_ground.png",
   "map_size": [2048, 1152],
-  "walk_bounds": [140, 180, 1920, 980],
+  "walk_bounds": [120, 75, 1955, 920],
+  "walk_polygons": [
+    [[145, 345], [460, 275], [1575, 745], [1505, 815], [1145, 620], [815, 595], [350, 370], [135, 425]],
+    [[245, 895], [1605, 165], [1765, 205], [1725, 295], [1135, 595], [840, 575], [385, 885]],
+    [[815, 465], [1155, 465], [1155, 615], [815, 615]],
+    [[160, 250], [1085, 65], [1135, 130], [535, 295], [220, 385]],
+    [[720, 145], [1385, 85], [1755, 200], [1685, 260], [1325, 155], [760, 215]],
+    [[1605, 175], [1935, 265], [1915, 345], [1405, 710], [1345, 645], [1785, 285]],
+    [[145, 495], [275, 515], [515, 795], [375, 895], [175, 725]]
+  ],
   "ambient": {
     "tint": [0.97, 0.99, 1.0, 1.0],
     "particles": "sunlit_sea_mist"
   },
   "spawns": {
-    "default": [345, 765, "right"],
-    "from_road": [345, 765, "right"],
-    "after_battle": [995, 585, "up"]
+    "default": [365, 815, "right"],
+    "from_road": [365, 815, "right"],
+    "after_battle": [985, 555, "up"]
   },
   "colliders": [],
   "props": [
-    {"id": "valve_a", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [555, 445], "scale": 0.72, "shadow_scale": [0.7, 0.35]},
-    {"id": "valve_b", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [1065, 290], "scale": 0.72, "shadow_scale": [0.7, 0.35]},
-    {"id": "valve_c", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [1535, 435], "scale": 0.72, "shadow_scale": [0.7, 0.35]},
-    {"id": "crates_salt", "texture": "res://assets/art/props/crates_barrels.png", "pos": [1740, 265], "scale": 0.58, "shadow_scale": [0.75, 0.35]}
+    {"id": "valve_a", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [595, 395], "scale": 0.68, "shadow_scale": [0.7, 0.35]},
+    {"id": "valve_b", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [1035, 195], "scale": 0.68, "shadow_scale": [0.7, 0.35]},
+    {"id": "valve_c", "texture": "res://assets/art/props/sluice_valve_wheel.png", "pos": [1345, 675], "scale": 0.66, "shadow_scale": [0.7, 0.35]},
+    {"id": "crates_salt", "texture": "res://assets/art/props/crates_barrels.png", "pos": [1765, 245], "scale": 0.54, "shadow_scale": [0.75, 0.35]}
   ],
   "npcs": [
-    {"id": "ines", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [585, 365], "facing": "down", "dialogue_id": "recruit_ines", "hide_if_recruited": "ines"},
-    {"id": "matteo", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1655, 275], "facing": "left", "dialogue_id": "recruit_matteo", "hide_if_recruited": "matteo"},
-    {"id": "lukas", "name": "Lukas", "sprite": "res://assets/art/sprites/lukas_overworld.png", "pos": [1265, 735], "facing": "left", "dialogue_id": "recruit_lukas", "hide_if_recruited": "lukas"}
+    {"id": "ines", "name": "Ines", "sprite": "res://assets/art/sprites/ines_overworld.png", "pos": [685, 215], "facing": "down", "dialogue_id": "recruit_ines", "hide_if_recruited": "ines"},
+    {"id": "matteo", "name": "Matteo", "sprite": "res://assets/art/sprites/matteo_overworld.png", "pos": [1665, 225], "facing": "left", "dialogue_id": "recruit_matteo", "hide_if_recruited": "matteo"},
+    {"id": "lukas", "name": "Lukas", "sprite": "res://assets/art/sprites/lukas_overworld.png", "pos": [1125, 565], "facing": "left", "dialogue_id": "recruit_lukas", "hide_if_recruited": "lukas"},
+    {"id": "marsh_patrol", "name": "Mire Salt-Crabs", "sprite": "res://assets/art/sprites/enemy_salt_crab_battle.png", "hframes": 2, "vframes": 2, "pos": [1285, 365], "facing": "left", "dialogue_id": "event_salt_pans_skirmish", "hide_if_flag": "salt_pans_patrol_won"}
   ],
   "exits": [
-    {"id": "valve_a_trig", "label": "Turn West Sluice Valve (A)", "pos": [555, 445], "radius": 68, "dialogue_id": "salt_valve_a"},
-    {"id": "valve_b_trig", "label": "Turn North Sluice Valve (B)", "pos": [1065, 290], "radius": 68, "dialogue_id": "salt_valve_b"},
-    {"id": "valve_c_trig", "label": "Turn East Sluice Valve (C)", "pos": [1535, 435], "radius": 68, "dialogue_id": "salt_valve_c"},
-    {"id": "salt_boss_trig", "label": "Approach Central Brine Basin (Boss)", "pos": [1005, 545], "radius": 84, "dialogue_id": "event_salt_pans_boss", "hide_if_flag": "salt_pans_boss_won"},
-    {"id": "exit_to_road", "label": "Return South to Sluice-Gate Road", "pos": [295, 835], "radius": 88, "target_map": "sluice_road", "target_spawn": "from_salt_pans"}
+    {"id": "valve_a_trig", "label": "Inspect West Sluice Wheel (A)", "pos": [595, 395], "radius": 72, "dialogue_id": "salt_valve_a"},
+    {"id": "valve_b_trig", "label": "Inspect North Sluice Wheel (B)", "pos": [1035, 195], "radius": 72, "dialogue_id": "salt_valve_b"},
+    {"id": "valve_c_trig", "label": "Inspect East Sluice Wheel (C)", "pos": [1345, 675], "radius": 72, "dialogue_id": "salt_valve_c"},
+    {"id": "salt_boss_trig", "label": "Inspect Central Brine Culvert", "pos": [985, 535], "radius": 82, "dialogue_id": "event_salt_pans_boss", "hide_if_flag": "salt_pans_boss_won"},
+    {"id": "exit_to_road", "label": "Return South to Sluice-Gate Road", "pos": [325, 845], "radius": 88, "target_map": "sluice_road", "target_spawn": "from_salt_pans"}
   ],
   "on_enter_cutscene": {
     "flag_not_set": "salt_pans_intro_seen",

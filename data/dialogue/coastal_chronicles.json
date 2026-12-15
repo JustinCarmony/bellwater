@@ -8,32 +8,37 @@
           "sfx": "bell_toll"
         },
         {
+          "type": "set_flag",
+          "flag": "tier2_council_seen",
+          "value": true
+        },
+        {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Seven companions under one roof, Tomas! Look out the arch — banners on the sea-wall and lanterns lit down the pier."
+          "text": "Seven companions under Bellwater's roof, Tomas. Look out the arch — banners on the sea-wall and lanterns burning down the stone pier."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "It doesn't feel like an empty ruin anymore. People are actually laughing while they mend nets in the yard."
+          "text": "Doesn't feel like a forgotten abbey anymore. Folks are laughing while they mend nets in the yard."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Even old Oakhaven councilors sent a boat across with two sacks of dried figs and a note asking when the next grain run sails."
+          "text": "Oakhaven's elders even sent a skiff across with dried figs and a note asking when the next grain run sails."
         },
         {
           "type": "say",
           "speaker": "Sera",
           "portrait": "sera_warm",
           "side": "right",
-          "text": "If Nadia could see this courtyard tonight, she'd know the coast isn't waiting to be rescued by Veren."
+          "text": "Wish Nadia could see this courtyard tonight. She'd see the coast isn't waiting for Veren to save us."
         }
       ]
     },
@@ -49,28 +54,28 @@
           "speaker": "Elena",
           "portrait": "elena_neutral",
           "side": "right",
-          "text": "Hear that chime, Tomas? Thirteen trades from three harbors working side by side — smithy, bakery, slipway, clinic, and chandlery."
+          "text": "Hear that bronze chime, Tomas? Thirteen trades from three harbors working side by side — smithy, bakery, slipway, clinic, and chandlery."
         },
         {
           "type": "say",
           "speaker": "Clara",
           "portrait": "clara_determined",
           "side": "right",
-          "text": "Margrave Aldric can't call Bellwater a dockyard riot anymore. This is the Free Coast in miniature."
+          "text": "Margrave Aldric can't dismiss Bellwater as a dockyard mob anymore. This courtyard is the Free Coast in miniature."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Good. Then when we stand beneath the Twin Floodgates, we won't be begging for mercy — we'll be offering an honest peace."
+          "text": "Good. When we stand beneath the Twin Floodgates, we won't be begging — we'll be offering an honest peace."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Here's to the Eighteen of Bellwater — every single stubborn hand along this shoreline!"
+          "text": "Here's to every stubborn hand along this shoreline."
         }
       ]
     },
@@ -82,21 +87,21 @@
           "speaker": "Bram",
           "portrait": "bram_neutral",
           "side": "right",
-          "text": "Notice how quiet the lock-house looks without your uncle's lamp in the upper window?"
+          "text": "Notice how quiet Oakhaven's lock-house looks without your uncle's oil lamp in the upper sill?"
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "He taught me every tooth on those brass gears before he passed. Said a lock-keeper's job is letting water and neighbors pass fair."
+          "text": "He taught me every brass tooth on those gears before he passed. Said a lock-keeper's job is letting water and neighbors pass fair."
         },
         {
           "type": "say",
           "speaker": "Sera",
           "portrait": "sera_warm",
           "side": "right",
-          "text": "Then you're doing him proud today, Tomas. Come on — the tide's high and Bellwater's waiting."
+          "text": "Then you're keeping his word today, Tomas. Come on — the tide's turning."
         }
       ]
     },
@@ -105,24 +110,24 @@
       "steps": [
         {
           "type": "say",
-          "speaker": "Farid",
-          "portrait": "farid_neutral",
+          "speaker": "Highbridge Grocer",
+          "portrait": "maren_troubled",
           "side": "right",
-          "text": "Highbridge used to stay lit till midnight every Friday — olive wagons from the hills trading straight with salt skiffs from Mire."
+          "text": "Friday market used to stay lit till midnight — olive wagons from the hills trading straight with salt skiffs from Mire."
         },
         {
           "type": "say",
-          "speaker": "Rosa",
-          "portrait": "rosa_neutral",
+          "speaker": "Highbridge Grocer",
+          "portrait": "maren_neutral",
           "side": "right",
-          "text": "Now Veren's bell rings curfew at dusk and everybody bolts their wooden shutters."
+          "text": "Now Veren rings curfew at dusk and fines anyone carrying flour over two pounds without a bailiff stamp."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Not for much longer. Once the Citadel floodgates open at two crowns a hull, Friday market comes back."
+          "text": "Hold on a little longer. Once the Citadel floodgates open at two crowns a hull, Friday market comes back."
         }
       ]
     },
@@ -141,28 +146,28 @@
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Never could the night before a big channel run. Even less when half our friends are sharpening hooks for a fortress wall."
+          "text": "Never could the night before a rough channel run. Less so when half our friends are whetting steel for a fortress wall."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "What if Nadia doesn't listen tomorrow? What if she stands right in front of Aldric's gatehouse door?"
+          "text": "What if Nadia stands right in front of Aldric's gatehouse door tomorrow and refuses to move?"
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_neutral",
           "side": "right",
-          "text": "Then you talk to her like the friend who pulled her out of Oakhaven mud when you were twelve. Don't swing in anger, lad."
+          "text": "Then you talk to her like the friend who pulled her out of Oakhaven silt when you were ten. Don't swing in anger, lad."
         },
         {
           "type": "say",
           "speaker": "Sera",
           "portrait": "sera_warm",
           "side": "right",
-          "text": "And remember — eighteen of us are standing right behind you. You don't have to carry Oakhaven alone anymore, Tomas."
+          "text": "And remember you aren't carrying Oakhaven alone anymore. We're right behind you on that bridge."
         },
         {
           "type": "say",
@@ -181,35 +186,35 @@
           "speaker": "Captain Henrik",
           "portrait": "henrik_neutral",
           "side": "right",
-          "text": "Twenty-two years wearing Veren's coat, and I never expected to take supper in a coastal abbey beside the lad who broke my padlock."
+          "text": "Twenty-two years in Veren's coat, and I never pictured taking supper in a coastal abbey beside the lad who broke my padlock."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Maren saved you the corner bowl with extra rosemary crust. She still remembers you paying fair silver for your levies' bread."
+          "text": "Maren saved you the corner bowl with extra rosemary crust. She still remembers you paying silver for your levies' bread."
         },
         {
           "type": "say",
           "speaker": "Captain Henrik",
           "portrait": "henrik_neutral",
           "side": "right",
-          "text": "A soldier who steals from the baker deserves to march hungry. Margrave Aldric forgot that simple rule when the inland harvest failed."
+          "text": "A soldier who steals from the baker deserves to march hungry. Margrave Aldric forgot that simple rule when the upland harvest failed."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "When the Compact is signed, the three harbors will need a watch captain both sides trust. Think about it, Henrik."
+          "text": "Once the Compact is signed, the three harbors will need a watch captain both sides trust. Think about it, Henrik."
         },
         {
           "type": "say",
           "speaker": "Captain Henrik",
-          "portrait": "henrik_stern",
+          "portrait": "henrik_determined",
           "side": "right",
-          "text": "Let's survive the Citadel first, lock-keeper — then we'll talk about new badges."
+          "text": "Let's finish at the Citadel first, lock-keeper. Then we'll talk about new badges."
         }
       ]
     }

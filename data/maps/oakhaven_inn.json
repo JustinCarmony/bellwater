@@ -38,10 +38,19 @@
       "sprite": "res://assets/art/sprites/maren_overworld.png",
       "pos": [905, 388],
       "facing": "down",
-      "dialogue_id": "npc_maren_inn"
+      "dialogue_id": "npc_maren_inn",
+      "hide_if_recruited": "maren"
     }
   ],
   "exits": [
+    {
+      "id": "inn_hearth_rest",
+      "label": "Rest by the Inn Hearth",
+      "pos": [485, 385],
+      "radius": 68,
+      "dialogue_id": "inn_hearth_alone",
+      "require_recruited": "maren"
+    },
     {
       "id": "door_to_pier",
       "label": "Step Out to Oakhaven Pier",

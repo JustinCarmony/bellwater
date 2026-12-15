@@ -15,7 +15,7 @@
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "Fifty crowns is two months' coal and good pig-iron, Dario. Most smiths would've taken the coin and looked down."
+          "text": "Fifty crowns is two months of good coal and pig-iron, Dario. Most smiths would've taken the coin and looked down."
         },
         {
           "type": "say",
@@ -29,14 +29,14 @@
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "When this is settled, the three towns will need new hinges for every lock on the coast. You'll have work for ten years."
+          "text": "When this settles, three harbors will need fresh hinges for every lock on the coast. You'll have honest work for ten years."
         },
         {
           "type": "say",
           "speaker": "Dario",
           "portrait": "dario_neutral",
           "side": "right",
-          "text": "Hah — just see that Noemi puts that in writing in her harbor ledger!"
+          "text": "Hah — just make sure Clara writes that down in the harbor compact."
         }
       ]
     },
@@ -48,21 +48,21 @@
           "speaker": "Dario",
           "portrait": "dario_neutral",
           "side": "right",
-          "text": "Pietro complains my sparks drift toward his fresh pine pitch, and Goran complains my anvil shakes his fresh limestone mortar."
+          "text": "Pietro gripes when my sparks drift near his pine pitch, and Goran gripes when my hammer rattles his fresh mortar."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Sounds like every workshop street back in Oakhaven."
+          "text": "Sounds like every workshop alley back in Oakhaven."
         },
         {
           "type": "say",
           "speaker": "Dario",
           "portrait": "dario_determined",
           "side": "right",
-          "text": "Better! Yesterday Pietro cut me a new ash hammer-haft, and Goran built me a wind-hood out of scrap slate. Best neighbors I've ever had."
+          "text": "Better. Yesterday Pietro turned me a new ash haft, and Goran fitted a slate wind-hood over my chimney. Best neighbors I've ever had."
         }
       ]
     },
@@ -74,28 +74,28 @@
           "speaker": "Maren",
           "portrait": "maren_neutral",
           "side": "right",
-          "text": "Piero's flour skiff got through yesterday evening under fog, so the harbor ovens are smoking again. Half the wharf cheered when the shutters opened."
+          "text": "Pietro's flour skiff slipped into Oakhaven last evening under sea-mist, so the harbor ovens are smoking again. Half the wharf cheered."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Good. Did anyone give your inn trouble after you brought the big kettle up here?"
+          "text": "Did Veren's garrison bother your sister at the Lantern and Rope after you came up here?"
         },
         {
           "type": "say",
           "speaker": "Maren",
           "portrait": "maren_neutral",
           "side": "right",
-          "text": "My sister's watching the taproom, and even the Veren levy boys know better than to pick a fight where they buy their soup."
+          "text": "Not once. Even the inland levy boys know better than to start trouble where they buy their supper."
         },
         {
           "type": "say",
           "speaker": "Maren",
           "portrait": "maren_neutral",
           "side": "right",
-          "text": "Funny thing, Tomas — half those inland guards are just farm-boys from Veren's dry valleys who signed on for three meals a day."
+          "text": "Funny thing, Tomas — half those young guards are just farm-hands from Veren's dry hills who signed on for three warm meals a day."
         }
       ]
     },
@@ -107,7 +107,7 @@
           "speaker": "Maren",
           "portrait": "maren_neutral",
           "side": "right",
-          "text": "Remember when you and Nadia were twelve and tried to mend the magistrate's leaky skiff with olive-press wax?"
+          "text": "Remember when you and Nadia were ten and tried to patch the magistrate's leaky skiff with olive-press wax?"
         },
         {
           "type": "say",
@@ -121,14 +121,14 @@
           "speaker": "Maren",
           "portrait": "maren_neutral",
           "side": "right",
-          "text": "And she carried all the soaked flour bags back up the steps herself so her father wouldn't blame you. Don't forget who she is, Tomas."
+          "text": "And she hauled every soaked flour bag back up the stone steps herself so her father wouldn't blame you. Don't forget who she is, Tomas."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "I haven't forgotten, Maren. She's trying to carry three towns on her own shoulders again — we just have to remind her she doesn't have to."
+          "text": "I haven't forgotten, Maren. She's trying to carry three harbors alone again — we just have to show her she doesn't have to."
         }
       ]
     },
@@ -140,7 +140,7 @@
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Thirty years hauling grain barges through the Oakhaven cut, and only cracked my knee once — slipping on a stray mackerel in ninety-four."
+          "text": "Thirty years towing grain barges through the Oakhaven cut, and only wrecked my knee once — slipping on a stray mackerel in ninety-four."
         },
         {
           "type": "say",
@@ -154,14 +154,14 @@
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Keep your voice down, lad! A retired helmsman is entitled to polish his legends once in a while."
+          "text": "Keep your voice down, lad. A retired helmsman is entitled to polish his legends once in a while."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_neutral",
           "side": "right",
-          "text": "Truth is, I watched your uncle run those locks fair through two storms and a lean harvest. Good seeing his brass hook still keeping the channel open."
+          "text": "Truth is, I watched your uncle run those locks fair through two gales and a lean harvest. Good seeing his brass hook still keeping the cut open."
         }
       ]
     },
@@ -173,28 +173,28 @@
           "speaker": "Bram",
           "portrait": "bram_stern",
           "side": "right",
-          "text": "Don't let Sera's temper fool you — she misses Nadia too. We all do."
+          "text": "Don't let Sera's sharp tongue fool you — she misses Nadia too. All of us do."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "Sometimes I wonder if she's right, Bram. What if Veren really does march a whole army down the aqueduct in spring?"
+          "text": "Sometimes I wonder if she's right, Bram. What if Veren really marches a full army down the aqueduct in spring?"
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_neutral",
           "side": "right",
-          "text": "Armies eat three times a day, Tomas, and Veren's inland roads turn to mud every March. Aldric needs our salt and our boats as bad as we need his grain."
+          "text": "Armies eat three times a day, Tomas, and Veren's clay roads turn to bog every March. Aldric needs coastal salt as bad as we need his grain."
         },
         {
           "type": "say",
           "speaker": "Bram",
           "portrait": "bram_warm",
           "side": "right",
-          "text": "Stand firm, keep the towns fed, and don't burn a single granary. That's how you win a peace that actually lasts."
+          "text": "Stand firm, keep the towns fed, and don't torch a single granary. That's how you win a peace that holds."
         }
       ]
     },
@@ -206,28 +206,28 @@
           "speaker": "Lukas",
           "portrait": "lukas_neutral",
           "side": "right",
-          "text": "Sixty years ago, Oakhaven, Highbridge, and Mire each paid one-third of the brass castings for the Twin Sluices."
+          "text": "Sixty years back, Oakhaven, Highbridge, and Mire each paid one-third of the bronze castings for the Twin Sluices."
         },
         {
           "type": "say",
           "speaker": "Lukas",
           "portrait": "lukas_neutral",
           "side": "right",
-          "text": "Veren's old Margrave signed as guarantor in exchange for two crowns a hull — enough to keep the oak gates greased and the watch paid."
+          "text": "Veren's old Margrave signed as guarantor for two crowns a hull — just enough to grease the oak doors and pay the watch."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "So Aldric didn't even build the Citadel locks. Our grandparents did."
+          "text": "So Veren didn't even build the Citadel locks. Our grandparents paid for them."
         },
         {
           "type": "say",
           "speaker": "Lukas",
           "portrait": "lukas_determined",
           "side": "right",
-          "text": "Stamped our town marks right inside the bronze wheel-rims. Show Nadia those stamps if Aldric ever claims the stone belongs to Veren alone."
+          "text": "Stamped all three town marks right inside the bronze wheel-rims. Remind Aldric of those stamps when you reach his gatehouse."
         }
       ]
     },
@@ -239,21 +239,21 @@
           "speaker": "Lukas",
           "portrait": "lukas_neutral",
           "side": "right",
-          "text": "The Twin Floodgates balance on two limestone counterweights hidden in the north pier. Smooth as butter when nobody jams them with siege-iron."
+          "text": "The Twin Floodgates balance on limestone counterweights tucked inside the north pier. Smooth as butter when soldiers aren't jamming iron wedges in them."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "If Aldric rolls a ram onto the bridge deck, will the arches hold?"
+          "text": "If Aldric rolls a siege ram onto the deck, will the stone arches hold?"
         },
         {
           "type": "say",
           "speaker": "Lukas",
           "portrait": "lukas_determined",
           "side": "right",
-          "text": "The limestone arches will hold a herd of oxen, lad — it's the brass gear-box you have to protect. Break his ram before it touches the wheelhouse."
+          "text": "The arches will hold a herd of oxen, lad — protect the brass gear-box. Break his ram before it touches the wheelhouse."
         }
       ]
     },
@@ -265,7 +265,7 @@
           "speaker": "Elena",
           "portrait": "elena_neutral",
           "side": "right",
-          "text": "They cast Bellwater's bronze bell from melted beacon-braziers after the Great Gale of '62. You can hear it four miles out in clean fog."
+          "text": "They cast Bellwater's bronze bell from melted beacon-braziers after the Great Gale of '62. You can hear it four miles out in thick fog."
         },
         {
           "type": "say",
@@ -291,21 +291,21 @@
           "speaker": "Elena",
           "portrait": "elena_neutral",
           "side": "right",
-          "text": "Folks in Oakhaven thought I was odd staying out on a tidal rock once the last abbey scholars moved inland."
+          "text": "Folks in Oakhaven thought I was odd staying out on a tidal island once the old abbey scholars moved inland."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "Didn't it get lonely when the winter storms cut off the causeway for a week at a time?"
+          "text": "Didn't it get lonely when winter storms cut off the stone causeway for a week straight?"
         },
         {
           "type": "say",
           "speaker": "Elena",
           "portrait": "elena_neutral",
           "side": "right",
-          "text": "A little. But every time a fishing boat answered my fog-bell with a lantern flash from the bay, I knew somebody made it home to supper."
+          "text": "Sometimes. Yet every night a fishing skiff answered my fog-bell with a lantern flash from the bay, I knew somebody made it home to supper."
         }
       ]
     },
@@ -317,21 +317,21 @@
           "speaker": "Noemi",
           "portrait": "noemi_neutral",
           "side": "right",
-          "text": "Look at these toll slips from Highbridge. Veren collected four thousand crowns in six weeks — and spent less than two hundred on lock repairs."
+          "text": "Look at these toll slips I pulled off Highbridge Wharf. Veren collected four thousand crowns in six weeks — and spent under two hundred on lock upkeep."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "The rest went straight inland to buy grain from southern barons at double price."
+          "text": "The rest went straight inland to buy barley from southern barons at double rate."
         },
         {
           "type": "say",
           "speaker": "Noemi",
           "portrait": "noemi_determined",
           "side": "right",
-          "text": "Exactly. Put this ledger right on Margrave Aldric's desk when you reach the Citadel. Even his own captains won't defend rigged books."
+          "text": "Set those receipts right on Aldric's desk when you reach the Citadel. Even his own captains won't defend rigged books."
         }
       ]
     },
@@ -343,7 +343,7 @@
           "speaker": "Noemi",
           "portrait": "noemi_neutral",
           "side": "right",
-          "text": "Trick to rowing past a Veren cutter in coastal fog? Wrap your oar-locks in greased wool and count six heartbeats between strokes."
+          "text": "Trick to rowing past a Veren cutter in coastal fog? Wrap your oar-locks in oiled wool and count six heartbeats between strokes."
         },
         {
           "type": "say",
@@ -357,7 +357,7 @@
           "speaker": "Noemi",
           "portrait": "noemi_determined",
           "side": "right",
-          "text": "A girl has to know the tides around her own coast, Tomas. Just be glad I'm ferrying flour for Bellwater instead of racing you!"
+          "text": "A pilot has to know every cove on her own shore, Tomas. Be glad I'm ferrying grain for Bellwater instead of racing you."
         }
       ]
     },
@@ -369,21 +369,21 @@
           "speaker": "Pietro",
           "portrait": "pietro_neutral",
           "side": "right",
-          "text": "Veren builds tall-sided river galleys — impressive from a bridge, miserable in coastal cross-chop. They roll like barrels once they hit salt swell."
+          "text": "Veren builds tall-sided river galleys — grand from a stone bridge, miserable in coastal chop. They wallow like tubs once they hit salt swell."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Whereas your low-keeled sloop cuts right inside the shoal markers."
+          "text": "While your shallow-keeled sloop slips straight across the shoal markers."
         },
         {
           "type": "say",
           "speaker": "Pietro",
           "portrait": "pietro_determined",
           "side": "right",
-          "text": "Eighteen inches of draft and twin lateen yards. We can tack right under their boom-chain before their helmsman finishes shouting an order!"
+          "text": "Eighteen inches of draft and twin lateen yards. We can tack right up to their boom-chain before their helmsman finishes shouting."
         }
       ]
     },
@@ -395,7 +395,7 @@
           "speaker": "Pietro",
           "portrait": "pietro_neutral",
           "side": "right",
-          "text": "Bram tells everybody I shave my planks too thin, yet whose boat did he borrow every autumn to race the Highbridge regatta?"
+          "text": "Bram tells everybody I plane my planks too thin, yet whose boat did he borrow every autumn to race the Highbridge regatta?"
         },
         {
           "type": "say",
@@ -409,7 +409,7 @@
           "speaker": "Pietro",
           "portrait": "pietro_determined",
           "side": "right",
-          "text": "Three times! And he still owes me two jugs of rosemary cider from ninety-eight. Don't let him forget it."
+          "text": "Three times. And he still owes me two jugs of rosemary cider from ninety-eight."
         }
       ]
     },
@@ -421,21 +421,21 @@
           "speaker": "Rosa",
           "portrait": "rosa_neutral",
           "side": "right",
-          "text": "My grandmother planted those silver-leaf trees above Highbridge right after the sixty-year charter was signed."
+          "text": "My grandmother planted those silver-leaf groves above Highbridge right after the sixty-year charter was signed."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_neutral",
           "side": "left",
-          "text": "Did Veren's garrison damage the groves when they marched in?"
+          "text": "Did Veren's garrison damage the trees when they marched in?"
         },
         {
           "type": "say",
           "speaker": "Rosa",
           "portrait": "rosa_determined",
           "side": "right",
-          "text": "Captain Henrik posted orders fining any soldier who cut a fruit bough for firewood. Say what you will about his uniform, the man respects an orchard."
+          "text": "Captain Henrik posted orders fining any soldier who cut a fruit bough for campfires. Say what you will about his coat, the man respects an orchard."
         }
       ]
     },
@@ -447,21 +447,21 @@
           "speaker": "Rosa",
           "portrait": "rosa_neutral",
           "side": "right",
-          "text": "Maren runs the copper soup kettle inside the hall, and I run the stone bread-oven out here in the yard. Not a single cross word yet."
+          "text": "Maren runs the copper broth kettle inside the hall, and I run the stone bread-oven out here. Not a single sharp word between us."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "I noticed the whole watch lines up ten minutes early whenever the wind blows west."
+          "text": "I noticed the watch lines up ten minutes early whenever the breeze blows west."
         },
         {
           "type": "say",
           "speaker": "Rosa",
           "portrait": "rosa_neutral",
           "side": "right",
-          "text": "Fresh rosemary crust and hot bean broth do more for morale than any brass trumpet, Tomas."
+          "text": "Warm rosemary crust and bean soup hold a garrison together better than brass trumpets, Tomas."
         }
       ]
     },
@@ -473,21 +473,21 @@
           "speaker": "Farid",
           "portrait": "farid_neutral",
           "side": "right",
-          "text": "You know what built the Brine Coast, Tomas? Not kings — honest weights, dry warehouses, and neighbors who honor a handshake at low tide."
+          "text": "You know what built the Brine Coast, Tomas? Not crowns — honest scales, dry warehouses, and neighbors who keep a handshake at low tide."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "I noticed you've been slipping extra salt packets into the Oakhaven relief crates without writing them on the bill."
+          "text": "I saw you slipping extra salt packets into the Oakhaven relief crates without writing them on the bill."
         },
         {
           "type": "say",
           "speaker": "Farid",
           "portrait": "farid_determined",
           "side": "right",
-          "text": "Shh! Don't ruin my reputation as a ruthless merchant. Call it a long-term investment in customers who survive the winter."
+          "text": "Quiet — don't ruin my reputation as a hard bargainer. Call it keeping future customers alive through winter."
         }
       ]
     },
@@ -499,7 +499,7 @@
           "speaker": "Tessa",
           "portrait": "tessa_neutral",
           "side": "right",
-          "text": "Before the blockade, I ran leather mail-pouches between Highbridge and Oakhaven twice a week. Knew every goat-path and stone stile on the ridge."
+          "text": "Before the blockade I walked herb satchels between Oakhaven and Highbridge twice a week. Learned every dry stone stile along the olive ridge."
         },
         {
           "type": "say",
@@ -513,7 +513,7 @@
           "speaker": "Tessa",
           "portrait": "tessa_determined",
           "side": "right",
-          "text": "Their boots are too heavy for the terraced walls. By the time a sentry turns around, I'm already two olive rows down."
+          "text": "Their iron boots are too clumsy for terraced walls. By the time a sentry turns around, I'm two olive rows down."
         }
       ]
     },
@@ -525,21 +525,21 @@
           "speaker": "Tessa",
           "portrait": "tessa_neutral",
           "side": "right",
-          "text": "Sera's got the quickest wrist with a braided sling I've seen since the harbor fairs. Knocked a pine cone off the east wall at forty paces yesterday."
+          "text": "Sera's got the quickest wrist with a braided sling I've seen since the harbor fairs. Clipped a pine cone off the east wall at forty paces."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "She used to practice by knocking seagull feathers off Bram's cap when he napped on the jetty."
+          "text": "She used to practice by knocking gull feathers off Bram's cap when he napped on the jetty."
         },
         {
           "type": "say",
           "speaker": "Tessa",
           "portrait": "tessa_neutral",
           "side": "right",
-          "text": "Hah! Good thing I've got plenty of sage poultices ready if she ever misses."
+          "text": "Good thing I keep plenty of sage poultices handy if she ever aims an inch low."
         }
       ]
     },
@@ -551,21 +551,21 @@
           "speaker": "Goran",
           "portrait": "goran_neutral",
           "side": "right",
-          "text": "Good coastal limestone breathes with the salt air — you cut it along the grain and lay it dry-fitted where the spray hits hardest."
+          "text": "Good coastal limestone breathes with salt air — cut it along the grain and lay it dry-fitted where winter spray hits hardest."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "My uncle always said the Oakhaven seawall stood through sixty winters because masons like you didn't rush the footing."
+          "text": "My uncle always said the Oakhaven seawall stood sixty winters because masons didn't rush the base course."
         },
         {
           "type": "say",
           "speaker": "Goran",
           "portrait": "goran_determined",
           "side": "right",
-          "text": "Same with a treaty, boy. Lay the stones crooked in a hurry and the whole wall buckles come first frost."
+          "text": "Same with a harbor charter, boy. Lay the footing crooked in a hurry and the whole wall buckles come first frost."
         }
       ]
     },
@@ -577,7 +577,7 @@
           "speaker": "Goran",
           "portrait": "goran_neutral",
           "side": "right",
-          "text": "Watched the spring high tide crest the causeway steps last night. Water stopped three inches below my new curb-stone — dry as toast."
+          "text": "Watched last night's spring tide crest the causeway steps. Water stopped three inches below my new curb-stone — dry as toast."
         },
         {
           "type": "say",
@@ -603,21 +603,21 @@
           "speaker": "Ines",
           "portrait": "ines_neutral",
           "side": "right",
-          "text": "People look at the Salt Pans and think it's all mud and reeds. Truth is, there's twelve miles of solid shell-bar underneath if you read the ripples."
+          "text": "Outsiders stare at Mire and see mud. Underneath sit twelve miles of solid shell-bar if you know how to read wind ripples."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Saved us from walking straight into a six-foot brine sinkhole."
+          "text": "Saved us from stepping straight into a six-foot brine sinkhole."
         },
         {
           "type": "say",
           "speaker": "Ines",
           "portrait": "ines_determined",
           "side": "right",
-          "text": "Wait till Clara sees the soundings I sketched. Veren's flatboats won't dare chase our skiffs into Mire ever again."
+          "text": "Wait till Clara pins my soundings to the war table. Veren's flatboats won't dare chase our skiffs into Mire again."
         }
       ]
     },
@@ -629,21 +629,21 @@
           "speaker": "Ines",
           "portrait": "ines_neutral",
           "side": "right",
-          "text": "Veren scouts fly blue pennants when the road's clear and yellow when a supply barge is pulling out of Highbridge."
+          "text": "Veren pickets hoist blue pennants when the road's quiet and yellow when a supply barge pulls out of Highbridge."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_determined",
           "side": "left",
-          "text": "Matteo confirmed the same code from the bell-tower."
+          "text": "Matteo read the exact same code from the bell-tower."
         },
         {
           "type": "say",
           "speaker": "Ines",
           "portrait": "ines_neutral",
           "side": "right",
-          "text": "Good man, Matteo. Quiet as a heron once he sheds that heavy iron coat."
+          "text": "Good man, Matteo. Quiet as a marsh heron once he sheds that heavy coat."
         }
       ]
     },
@@ -655,7 +655,7 @@
           "speaker": "Matteo",
           "portrait": "matteo_neutral",
           "side": "right",
-          "text": "I grew up forty miles inland in a dry barley valley, Tomas. Half my patrol thought coastal folk were rich smugglers hoarding silver."
+          "text": "I grew up forty miles inland in a dry barley valley, Tomas. Half my patrol thought coastal towns were hoarding silver."
         },
         {
           "type": "say",
@@ -669,14 +669,14 @@
           "speaker": "Matteo",
           "portrait": "matteo_neutral",
           "side": "right",
-          "text": "Watching an old woman in Mire scoop wet salt off a flooded dike with her bare hands so her grandkids could trade for flour. Nobody's hoarding silver down here."
+          "text": "Watching an old salt-raker in Mire scoop wet brine off a flooded dike bare-handed so her grandkids could trade for flour. Nobody's hoarding silver down here."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Glad you're up in our bell-tower, Matteo. Folks in both valleys deserve better than rumors."
+          "text": "Glad you're up in our bell-tower, Matteo. Both valleys deserve better than rumors."
         }
       ]
     },
@@ -688,21 +688,21 @@
           "speaker": "Matteo",
           "portrait": "matteo_neutral",
           "side": "right",
-          "text": "If anyone in Veren's garrison can still listen to reason, it's Captain Henrik. He paid out of his own pocket when his recruits broke a baker's cart."
+          "text": "If anyone in Veren's garrison still listens to conscience, it's Captain Henrik. He paid out of his own pouch when recruits broke a baker's cart."
         },
         {
           "type": "say",
           "speaker": "Tomas",
           "portrait": "tomas_warm",
           "side": "left",
-          "text": "Maren noticed the same thing at Oakhaven Inn. He hates this blockade almost as much as we do."
+          "text": "Maren noticed the same thing back in Oakhaven. He hates this blockade almost as much as we do."
         },
         {
           "type": "say",
           "speaker": "Matteo",
           "portrait": "matteo_determined",
           "side": "right",
-          "text": "Don't hold back if you cross blades with him, Tomas — he respects honesty more than obedience."
+          "text": "Don't hold back if you cross blades with him, Tomas — he respects honesty over obedience."
         }
       ]
     }

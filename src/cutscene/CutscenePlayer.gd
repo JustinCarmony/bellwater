@@ -121,18 +121,24 @@ func _build_ui() -> void:
 	ThemeHelper.style_label(_speaker_lbl, 20, ThemeHelper.CREAM_TEXT, "display")
 	_speaker_panel.add_child(_speaker_lbl)
 
-	# Choice Box (floating cleanly above right side of dialogue panel)
+	# Choice Box (scrollable warm container floating cleanly above DialoguePanel — never overflows even with 6+ options!)
+	var choice_scroll := ScrollContainer.new()
+	choice_scroll.name = "ChoiceScroll"
+	choice_scroll.anchor_left = 0.46
+	choice_scroll.anchor_right = 0.94
+	choice_scroll.anchor_top = 1.0
+	choice_scroll.anchor_bottom = 1.0
+	choice_scroll.offset_top = -475
+	choice_scroll.offset_bottom = -188
+	choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_root.add_child(choice_scroll)
+
 	_choice_box = VBoxContainer.new()
 	_choice_box.name = "ChoiceBox"
-	_choice_box.anchor_left = 0.50
-	_choice_box.anchor_right = 0.92
-	_choice_box.anchor_top = 1.0
-	_choice_box.anchor_bottom = 1.0
-	_choice_box.offset_top = -360
-	_choice_box.offset_bottom = -190
-	_choice_box.add_theme_constant_override("separation", 8)
+	_choice_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choice_box.add_theme_constant_override("separation", 6)
 	_choice_box.visible = false
-	_root.add_child(_choice_box)
+	choice_scroll.add_child(_choice_box)
 
 
 func is_running() -> bool:
@@ -244,6 +250,8 @@ func _run_next_step() -> void:
 					GameState.add_journal("%s joined the Eighteen of Bellwater (%d / 18)." % [rname, GameState.recruited_roster.size()])
 			"remove_party_member":
 				GameState.remove_from_active(str(step.get("hero_id", "")))
+			"story_lock_hero":
+				GameState.story_lock_hero(str(step.get("hero_id", "")))
 			"give_item":
 				GameState.add_item(str(step.get("item_id", "")), GameState.safe_int(step.get("qty", 1), 1))
 			"give_crowns":
@@ -302,6 +310,28 @@ func _run_next_step() -> void:
 	_finish()
 
 
+func _option_eligible(opt: Dictionary) -> bool:
+	var hflag := str(opt.get("hide_if_flag", ""))
+	if hflag != "" and GameState.has_flag(hflag):
+		return false
+	var rflag := str(opt.get("require_flag", ""))
+	if rflag != "" and not GameState.has_flag(rflag):
+		return false
+	for raf in opt.get("require_all_flags", []):
+		if not GameState.has_flag(str(raf)):
+			return false
+	var rrec := str(opt.get("require_recruited", ""))
+	if rrec != "" and not GameState.is_recruited(rrec):
+		return false
+	var hrec := str(opt.get("hide_if_recruited", ""))
+	if hrec != "" and GameState.is_recruited(hrec):
+		return false
+	var mtier := GameState.safe_int(opt.get("min_tier", 0), 0)
+	if mtier > 0 and GameState.keep_tier < mtier:
+		return false
+	return true
+
+
 func _show_choices(step: Dictionary) -> void:
 	_waiting_choice = true
 	_dialogue_panel.visible = true
@@ -310,10 +340,17 @@ func _show_choices(step: Dictionary) -> void:
 	ThemeHelper.safe_clear_children(_choice_box, _discard_bin)
 	var first_btn: Button = null
 	for opt in step.get("options", []):
+		if not _option_eligible(opt):
+			continue
 		var b := Button.new()
-		b.text = str(opt.get("label", "..."))
-		b.custom_minimum_size = Vector2(0, 44)
-		ThemeHelper.style_button(b, 19, false)
+		var lbl := str(opt.get("label", "..."))
+		if str(opt.get("action", "")) == "upgrade_weapons":
+			var nc := GameState.get_next_temper_cost()
+			var nt := GameState.safe_int(GameState.flags.get("weapons_tempered_count", 0), 0)
+			lbl = "Weapons Fully Tempered (Tier III)" if nc < 0 else "Temper Roster Weapons — Tier %d (%d Crowns, +4 ATK)" % [nt + 1, nc]
+		b.text = lbl
+		b.custom_minimum_size = Vector2(0, 38)
+		ThemeHelper.style_button(b, 17, false)
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_confirm")
 			_on_choice_picked(opt)
@@ -333,19 +370,22 @@ func _on_choice_picked(opt: Dictionary) -> void:
 	if act == "rest_inn":
 		GameState.rest_party()
 		AudioManager.play_sfx("heal_chime")
+		var spk_r := str(opt.get("speaker", "Maren"))
+		var port_r := str(opt.get("portrait", "maren_neutral"))
+		var txt_r := str(opt.get("rest_text", "Fresh bread and warm cider. Everyone's back on their feet — mind the wet stones out there."))
 		_steps = [{
 			"type": "say",
-			"speaker": "Maren",
-			"portrait": "maren_neutral",
+			"speaker": spk_r,
+			"portrait": port_r,
 			"side": "right",
-			"text": "Fresh bread and warm cider. Everyone's back on their feet — mind the wet stones out there."
+			"text": txt_r
 		}]
 		_step_idx = 0
 		_run_next_step()
 		return
 	elif act == "upgrade_weapons":
-		var umsg := GameState.upgrade_party_weapons(80)
-		AudioManager.play_sfx("hit_heavy")
+		var umsg := GameState.upgrade_party_weapons()
+		AudioManager.play_sfx("hit_heavy" if umsg.begins_with("Dario") else "ui_cancel")
 		_steps = [{"type": "say", "speaker": "Dario", "portrait": "dario_neutral", "side": "right", "text": umsg}]
 		_step_idx = 0
 		_run_next_step()
@@ -355,7 +395,10 @@ func _on_choice_picked(opt: Dictionary) -> void:
 		AudioManager.play_sfx("ui_confirm" if bmsg.begins_with("Bought") else "ui_cancel")
 		var spk := str(opt.get("speaker", "Farid"))
 		var port := str(opt.get("portrait", "farid_neutral"))
-		_steps = [{"type": "say", "speaker": spk, "portrait": port, "side": "right", "text": bmsg}]
+		_steps = [{"type": "say", "speaker": spk, "portrait": port, "side": "right", "text": "%s (Remaining: %d Crowns)" % [bmsg, GameState.crowns]}]
+		var ret_sc := str(opt.get("return_scene", ""))
+		if ret_sc != "":
+			_steps.append({"type": "jump_scene", "scene": ret_sc})
 		_step_idx = 0
 		_run_next_step()
 		return
